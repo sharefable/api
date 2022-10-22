@@ -13,6 +13,7 @@ import com.sharefable.api.common.req.ReqParamMissingException;
 import com.sharefable.api.common.resp.ProxyAssetMappingResp;
 import com.sharefable.api.entity.AssetContent;
 import com.sharefable.api.entity.AssetMapping;
+import com.sharefable.api.entity.EndpointConfig;
 import com.sharefable.api.entity.Project;
 import com.sharefable.api.repo.ProjectRepo;
 import com.sharefable.api.repo.ProxyAssetRepo;
@@ -33,7 +34,7 @@ import java.util.stream.Stream;
 @Service
 @Slf4j
 public class ProjectAssetService {
-    ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = new ObjectMapper();
 
     private final ProjectRepo projectRepo;
 
@@ -142,8 +143,10 @@ public class ProjectAssetService {
 
     @Transactional
     public AssetMapping createAssetMapping(Long projectId, NewProxyAssetReqBodyParsed body) throws ReqParamMissingException {
-        String assetPath = Utils.removeTrailingPathSeparator(body.getUrl().getPath());
-        String assetName = Utils.getAssetNameFromAssetPath(assetPath);
+        String path = Utils.removeTrailingPathSeparator(body.getUrl().getPath());
+        String assetName = Utils.getAssetNameFromAssetPath(path);
+        String assetPath = Utils.getQualifiedAssetPath(body.getUrl());
+        String originPath = Utils.getQualifiedAssetPath(body.getOrigin());
         AssetMapping matchedMapping = findAssetMapping(projectId, assetName, assetPath);
 
         boolean newMappingCreated = false;
@@ -155,11 +158,13 @@ public class ProjectAssetService {
                 .projectId(projectId)
                 .assetPath(assetPath)
                 .assetName(assetName)
-                .origin(body.getOrigin().getPath())
+                .origin(originPath)
                 .status(body.getStatus())
                 .method(body.getMethod())
                 .contentType(body.getContentType().toString())
                 .meta(body.getMeta())
+                // So far, by default all URLs are enabled
+                .endpointConfig(EndpointConfig.builder().build())
                 .build();
 
             matchedMapping = proxyAssetRepo.save(matchedMapping);
@@ -218,6 +223,11 @@ public class ProjectAssetService {
         }
 
         return matchedMapping;
+    }
+
+    @Transactional(readOnly = true)
+    public List<AssetMapping> getProxyMap(Long projectId) {
+        return proxyAssetRepo.findAssetMappingByProjectId(projectId);
     }
 
     @Transactional(readOnly = true)

@@ -2,6 +2,8 @@ package com.sharefable.api.common;
 
 import org.springframework.http.MediaType;
 
+import java.net.URISyntaxException;
+import java.net.URL;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -80,6 +82,17 @@ public interface Utils {
             path = path.substring(0, i + 1);
         }
 
-        return path;
+        return path.equalsIgnoreCase("") ? "/" : path;
+    }
+
+    static String getQualifiedAssetPath(URL url) {
+        String host = url.getHost();
+        String path = url.getPath();
+        int port = url.getPort();
+
+        if (port == -1) {
+            return host + path;
+        }
+        return host + ":" + port + path;
     }
 }

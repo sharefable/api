@@ -24,6 +24,7 @@ import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -56,6 +57,19 @@ public class ProxyAssetController {
                 .errCode(ApiResp.ErrorCode.NotFound).build();
         }
         return ApiResp.builder().status(ApiResp.ResponseStatus.Success).data("ok").build();
+    }
+
+    @RequestMapping(
+        value = Routes.GET_ALL_PROXY_MAPPING,
+        method = { RequestMethod.GET }
+    )
+    public ApiResp getAllProxyMappingForProject(@PathVariable("id") Long projectId)  {
+        log.info("{} is called with projectId {}", Routes.GET_ALL_PROXY_MAPPING, projectId);
+        List<AssetMapping> proxyMap = projectAssetService.getProxyMap(projectId);
+        return ApiResp.builder()
+            .status(ApiResp.ResponseStatus.Success)
+            .data(proxyMap)
+            .build();
     }
 
     @RequestMapping(

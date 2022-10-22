@@ -17,5 +17,7 @@ public interface Routes {
 
     String GET_PROXY_ASSET = "/asset/get/{id}/{*proxy}";
 
+    String GET_ALL_PROXY_MAPPING = "/assets/project/{id}";
+
     String GET_CMN_ASSET = "/asset/cmn/{type}/{name}";
 }

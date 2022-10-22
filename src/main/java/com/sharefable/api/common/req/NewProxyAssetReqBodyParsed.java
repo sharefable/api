@@ -9,9 +9,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import java.io.UnsupportedEncodingException;
 import java.net.MalformedURLException;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -58,9 +61,22 @@ public class NewProxyAssetReqBodyParsed extends NewProxyAssetReqBody {
         parsedBody.setContentType(parsedMediaType);
 
         try {
-            parsedBody.setQueryParams(
-                UriComponentsBuilder.fromUri(parsedBody.getUrl().toURI()).build().getQueryParams().toSingleValueMap()
-            );
+            // Parse query parameter and url decode the values
+            // With encoded value the ES matching of tokens becomes inaccurate
+            Map<String, String> queryParams =
+                UriComponentsBuilder.fromUri(parsedBody.getUrl().toURI()).build().getQueryParams().toSingleValueMap();
+            for (String key : queryParams.keySet()) {
+                String value = queryParams.get(key);
+                if (value != null) {
+                    try {
+                        String decodedValue = URLDecoder.decode(value, StandardCharsets.UTF_8.name());
+                        queryParams.put(key, decodedValue);
+                    } catch (UnsupportedEncodingException e) {
+                        log.error("Could not decode query param [{}={}]. Message: {}", key, value, e.getMessage());
+                    }
+                }
+            }
+            parsedBody.setQueryParams(queryParams);
         } catch (URISyntaxException e) {
             log.error("Error while extracting query parameters from proxy url link. Msg: {}", e.getMessage());
             parsedBody.setQueryParams(new HashMap<>());
