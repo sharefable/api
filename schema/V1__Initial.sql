@@ -22,17 +22,18 @@ CREATE TABLE project
 
 CREATE TABLE asset_mapping
 (
-    id           BIGINT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
-    created_at   TIMESTAMP    NOT NULL,
-    updated_at   TIMESTAMP    NOT NULL,
-    project_id   BIGINT UNSIGNED,
-    asset_name   VARCHAR(255) NOT NULL,
-    http_status  INT          NOT NULL,
-    asset_path   TEXT         NOT NULL,
-    origin       TEXT         NOT NULL,
-    method       VARCHAR(100),
-    content_type VARCHAR(100),
-    meta         JSON,
+    id              BIGINT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
+    created_at      TIMESTAMP    NOT NULL,
+    updated_at      TIMESTAMP    NOT NULL,
+    project_id      BIGINT UNSIGNED,
+    asset_name      VARCHAR(255) NOT NULL,
+    http_status     INT          NOT NULL,
+    asset_path      TEXT         NOT NULL,
+    origin          TEXT         NOT NULL,
+    method          VARCHAR(100),
+    content_type    VARCHAR(100),
+    meta            JSON,
+    endpoint_config JSON,
 
     CONSTRAINT FK_project FOREIGN KEY (project_id) REFERENCES project (id)
 );

@@ -57,4 +57,8 @@ public class AssetMapping {
     @Column(columnDefinition = "json")
     @Type(type = "json")
     private Map<String, Object> meta;
+
+    @Column(columnDefinition = "json")
+    @Type(type = "json")
+    private EndpointConfig endpointConfig;
 }
