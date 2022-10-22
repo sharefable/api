@@ -3,13 +3,19 @@
 include env.now
 
 teardown:
-	docker-compose down;
+	docker-compose down
 
 setup:
 	docker-compose --profile ${APP_ENV} up -d
+	@echo ""
+	@echo "=== NOTE ==="
+	@echo "If you are setting up for the first time,"
+	@echo "make sure you migrate db schema and create elasticsearch index"
+	@echo "=== fin ==="
+	@echo ""
 
 db-schema-migrate:
-	docker-compose up schema;
+	docker-compose up schema
 
 
 # --------------------------------------------------------------
