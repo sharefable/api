@@ -4,7 +4,7 @@ services:
     schema:
         image: flyway/flyway
         container_name: fable-db-flyway
-        command: -url=${DB_CONN_URL} -schemas=migration -user=${DB_USER} -password=${DB_PWD} -connectRetries=60 migrate
+        command: -url=${DB_CONN_URL_DOCKER_COMPOSE} -schemas=migration -user=${DB_USER} -password=${DB_PWD} -connectRetries=60 migrate
         volumes:
             - ./schema:/flyway/sql
         profiles:
@@ -18,7 +18,7 @@ services:
             - MYSQL_ROOT_PASSWORD=${DB_PWD}
             - MYSQL_ROOT_HOST=%
         volumes:
-            - /usr/local/etc/mysql_data:/var/lib/mysql
+            - mysql-data:/var/lib/mysql
         ports:
             - "3306:3306"
         profiles:
@@ -66,3 +66,4 @@ services:
 volumes:
     elasticsearch-data:
         driver: local
+    mysql-data:
