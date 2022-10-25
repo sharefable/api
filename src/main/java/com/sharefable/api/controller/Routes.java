@@ -17,7 +17,11 @@ public interface Routes {
 
     String GET_PROXY_ASSET = "/asset/get/{id}/{*proxy}";
 
+    String GET_PROXY_ASSET_BY_ID = "/asset/get/{projectId}/{assetId}";
+
     String GET_ALL_PROXY_MAPPING = "/assets/project/{id}";
 
     String GET_CMN_ASSET = "/asset/cmn/{type}/{name}";
+
+    String CMN_REQ_BLOCKED = "/cmn/reqblocked";
 }
