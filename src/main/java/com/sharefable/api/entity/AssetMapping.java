@@ -38,17 +38,16 @@ public class AssetMapping {
     private Long projectId;
 
     @Column(nullable = false)
-    private String assetName;
-
-    @Column(nullable = false)
     private String assetPath;
 
     @Column(nullable = false)
     private String origin;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "http_status", nullable = false)
     private HttpStatus status;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private HttpMethod method;
 

@@ -22,12 +22,13 @@ import java.util.stream.Collectors;
 @ToString
 @Builder
 public class Project {
-    public enum FieldRef {DisplayName, Thumbnail}
+    public enum FieldRef {DisplayName, Thumbnail, RootAssetId }
 
     @JsonIgnore
     public static final List<FieldRef> UPDATABLE_FIELDS = Arrays.stream(new FieldRef[]{
         FieldRef.DisplayName,
-        FieldRef.Thumbnail
+        FieldRef.Thumbnail,
+        FieldRef.RootAssetId
     }).collect(Collectors.toList());
 
     @Id
@@ -55,8 +56,9 @@ public class Project {
     @Column(nullable = false)
     private String title;
 
+    // For a project, rootAssetId is id of index.html file in asset mapping
     @Column(nullable = false)
-    private String proxyOrigin;
+    private Long rootAssetId;
 
     @Override
     public boolean equals(Object o) {

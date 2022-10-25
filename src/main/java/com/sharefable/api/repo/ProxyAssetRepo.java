@@ -8,7 +8,5 @@ import java.util.List;
 
 @Repository
 public interface ProxyAssetRepo extends PagingAndSortingRepository<AssetMapping, Long> {
-    List<AssetMapping> findAssetMappingByProjectIdAndAssetName(Long projectId, String assetName);
-
     List<AssetMapping> findAssetMappingByProjectId(Long projectId);
 }

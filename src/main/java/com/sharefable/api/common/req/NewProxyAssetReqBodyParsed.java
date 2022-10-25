@@ -1,5 +1,6 @@
 package com.sharefable.api.common.req;
 
+import com.sharefable.api.common.Utils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -30,6 +31,8 @@ public class NewProxyAssetReqBodyParsed extends NewProxyAssetReqBody {
     private URL url;
     private Map<String, String> queryParams;
     private Map<String, Object> meta;
+    // An asset / resource is marked root if it's the html page for the origin (namely index.html)
+    private boolean isRoot = false;
 
     public static final String FALLBACK_MEDIA_TYPE = "fable/fallback-mime";
 
@@ -50,6 +53,7 @@ public class NewProxyAssetReqBodyParsed extends NewProxyAssetReqBody {
         statusRaw = statusRaw == 304 ? 200 : statusRaw;
         HttpStatus status = HttpStatus.resolve(statusRaw);
         parsedBody.setStatus(status);
+        parsedBody.setRoot(rawBody.getOriginNotParsed().trim().equalsIgnoreCase(rawBody.getUrlNotParsed().trim()));
 
         MediaType parsedMediaType;
         try {
@@ -65,17 +69,7 @@ public class NewProxyAssetReqBodyParsed extends NewProxyAssetReqBody {
             // With encoded value the ES matching of tokens becomes inaccurate
             Map<String, String> queryParams =
                 UriComponentsBuilder.fromUri(parsedBody.getUrl().toURI()).build().getQueryParams().toSingleValueMap();
-            for (String key : queryParams.keySet()) {
-                String value = queryParams.get(key);
-                if (value != null) {
-                    try {
-                        String decodedValue = URLDecoder.decode(value, StandardCharsets.UTF_8.name());
-                        queryParams.put(key, decodedValue);
-                    } catch (UnsupportedEncodingException e) {
-                        log.error("Could not decode query param [{}={}]. Message: {}", key, value, e.getMessage());
-                    }
-                }
-            }
+            Utils.decodeQueryParamsInPlace(queryParams);
             parsedBody.setQueryParams(queryParams);
         } catch (URISyntaxException e) {
             log.error("Error while extracting query parameters from proxy url link. Msg: {}", e.getMessage());

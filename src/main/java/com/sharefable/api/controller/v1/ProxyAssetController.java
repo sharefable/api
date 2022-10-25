@@ -1,6 +1,7 @@
 package com.sharefable.api.controller.v1;
 
 
+import co.elastic.clients.elasticsearch.nodes.Http;
 import com.sharefable.api.common.ApiResp;
 import com.sharefable.api.common.Utils;
 import com.sharefable.api.common.req.NewProxyAssetReqBody;
@@ -20,9 +21,11 @@ import org.springframework.web.util.UriUtils;
 
 import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
@@ -61,9 +64,9 @@ public class ProxyAssetController {
 
     @RequestMapping(
         value = Routes.GET_ALL_PROXY_MAPPING,
-        method = { RequestMethod.GET }
+        method = {RequestMethod.GET}
     )
-    public ApiResp getAllProxyMappingForProject(@PathVariable("id") Long projectId)  {
+    public ApiResp getAllProxyMappingForProject(@PathVariable("id") Long projectId) {
         log.info("{} is called with projectId {}", Routes.GET_ALL_PROXY_MAPPING, projectId);
         List<AssetMapping> proxyMap = projectAssetService.getProxyMap(projectId);
         return ApiResp.builder()
@@ -73,22 +76,20 @@ public class ProxyAssetController {
     }
 
     @RequestMapping(
-        value = Routes.GET_PROXY_ASSET,
-        method = { RequestMethod.GET, RequestMethod.POST, RequestMethod.DELETE, RequestMethod.PUT, RequestMethod.PATCH }
+        value = Routes.GET_PROXY_ASSET_BY_ID,
+        method = {RequestMethod.GET, RequestMethod.POST, RequestMethod.DELETE, RequestMethod.PUT, RequestMethod.PATCH}
     )
-    public ResponseEntity<byte[]> getProxyAsset(
-        @PathVariable("id") Long projectId,
-        @PathVariable("proxy") String proxyPath,
+    public ResponseEntity<byte[]> getProxyAssetById(
+        @PathVariable("projectId") Long projectId,
+        @PathVariable("assetId") Long assetId,
         HttpServletRequest req) {
-        log.info("Asset request uri: {}, method: {}", req.getRequestURI(), req.getMethod());
+        log.info("Asset request by id uri: {}, method: {}", req.getRequestURI(), req.getMethod());
 
-        proxyPath = Utils.removeTrailingPathSeparator(UriUtils.encodePath(proxyPath, StandardCharsets.UTF_8));
-        // Delete trailing / (slash) characters
-
-        AssetMapping asset = AssetMapping.builder()
-            .assetPath(proxyPath)
-            .projectId(projectId)
-            .build();
+        AssetMapping asset = projectAssetService.getAssetById(assetId, projectId);
+        if (asset == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new byte[]{});
+        }
 
         try {
             Map<String, String> reqParams = null;
@@ -99,8 +100,9 @@ public class ProxyAssetController {
                     .build()
                     .getQueryParams()
                     .toSingleValueMap();
-            }
 
+                Utils.decodeQueryParamsInPlace(reqParams);
+            }
             String reqBody = req.getReader().lines().collect(Collectors.joining(System.lineSeparator()));
             QueryProxyAssetReqBody body = QueryProxyAssetReqBody.builder()
                 .method(HttpMethod.resolve(req.getMethod()))
@@ -124,13 +126,8 @@ public class ProxyAssetController {
             return ResponseEntity.status(mapping.getProxy().getStatus())
                 .headers(headers)
                 .body(mapping.getBody());
-
-        } catch (MalformedURLException | URISyntaxException e) {
+        } catch (URISyntaxException | IOException e) {
             log.error("Could not form url for searching. Error: {}", e.getMessage());
-            e.printStackTrace();
-            return ResponseEntity.status(500).body(null);
-        } catch (IOException e) {
-            log.error("Could not read request from body. Error: {}", e.getMessage());
             e.printStackTrace();
             return ResponseEntity.status(500).body(null);
         }

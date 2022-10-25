@@ -26,6 +26,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.Nullable;
 import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -64,7 +65,7 @@ public class ProjectAssetService {
             .displayName(displayName)
             .origin(origin)
             .title(title)
-            .proxyOrigin("") // todo fix this
+            .rootAssetId(-1L)
             .build();
 
         return projectRepo.save(project);
@@ -81,8 +82,10 @@ public class ProjectAssetService {
 
     @Transactional
     public Optional<Project> updateProject(Long projectId,
-                                           Map<UpdateLog.UpdateType, List<UpdateLog<Project.FieldRef>>> updateLogCollection) {
-        List<UpdateLog<Project.FieldRef>> updateLogImgProp = updateLogCollection.get(UpdateLog.UpdateType.Img);
+                                           Map<UpdateLog.UpdateType,
+                                           List<UpdateLog<Project.FieldRef>>> updateLogCollection) {
+        List<UpdateLog<Project.FieldRef>> updateLogImgProp =
+            updateLogCollection.getOrDefault(UpdateLog.UpdateType.Img, new ArrayList<>());
         // Upload the image content to s3 and replace the image content with filename
         List<UpdateLog<Project.FieldRef>> updateLogsWithImgLoc = new ArrayList<>();
         for (UpdateLog<Project.FieldRef> log : updateLogImgProp) {
@@ -104,8 +107,6 @@ public class ProjectAssetService {
         List<UpdateLog<Project.FieldRef>> collection = changeLog.filter(log -> updatableFields.contains(log.getField()))
             .collect(Collectors.toList());
 
-        // WARN Extra db call to find the entity. Fix this later. Make the update work with partially constructed
-        //  entity i.e. null values for non-updatable field
         Optional<Project> projectWrap = projectRepo.findById(projectId);
         if (projectWrap.isPresent()) {
             Project project = projectWrap.get();
@@ -119,6 +120,10 @@ public class ProjectAssetService {
                         project.setThumbnail((String) log.getValue());
                         break;
 
+                    case RootAssetId:
+                        project.setRootAssetId((Long) log.getValue());
+                        break;
+
                     default:
                         break;
                 }
@@ -128,8 +133,8 @@ public class ProjectAssetService {
         return Optional.empty();
     }
 
-    private AssetMapping findAssetMapping(Long projectId, String assetName, String assetPath) {
-        List<AssetMapping> mappings = proxyAssetRepo.findAssetMappingByProjectIdAndAssetName(projectId, assetName);
+    private AssetMapping findAssetMapping(Long projectId, String assetPath) {
+        List<AssetMapping> mappings = proxyAssetRepo.findAssetMappingByProjectId(projectId);
         AssetMapping matchedMapping = null;
         for (AssetMapping mapping : mappings) {
             // For long assetPath (more than 255 chars) the assetName might be same
@@ -144,10 +149,9 @@ public class ProjectAssetService {
     @Transactional
     public AssetMapping createAssetMapping(Long projectId, NewProxyAssetReqBodyParsed body) throws ReqParamMissingException {
         String path = Utils.removeTrailingPathSeparator(body.getUrl().getPath());
-        String assetName = Utils.getAssetNameFromAssetPath(path);
         String assetPath = Utils.getQualifiedAssetPath(body.getUrl());
         String originPath = Utils.getQualifiedAssetPath(body.getOrigin());
-        AssetMapping matchedMapping = findAssetMapping(projectId, assetName, assetPath);
+        AssetMapping matchedMapping = findAssetMapping(projectId, assetPath);
 
         boolean newMappingCreated = false;
         if (matchedMapping == null) {
@@ -157,7 +161,6 @@ public class ProjectAssetService {
             matchedMapping = AssetMapping.builder()
                 .projectId(projectId)
                 .assetPath(assetPath)
-                .assetName(assetName)
                 .origin(originPath)
                 .status(body.getStatus())
                 .method(body.getMethod())
@@ -168,6 +171,18 @@ public class ProjectAssetService {
                 .build();
 
             matchedMapping = proxyAssetRepo.save(matchedMapping);
+
+            if (body.isRoot()) {
+                Map<UpdateLog.UpdateType, List<UpdateLog<Project.FieldRef>>> updateMap = new HashMap<>();
+                ArrayList<UpdateLog<Project.FieldRef>> list = new ArrayList<>();
+                UpdateLog<Project.FieldRef> log = new UpdateLog<>();
+                log.setType(UpdateLog.UpdateType.Str);
+                log.setField(Project.FieldRef.RootAssetId);
+                log.setValue(matchedMapping.getId());
+                list.add(log);
+                updateMap.put(UpdateLog.UpdateType.Str, list);
+                updateProject(projectId, updateMap);
+            }
         }
 
         // If status != 302 then there would always be response body
@@ -203,6 +218,7 @@ public class ProjectAssetService {
             .respDataUri(fileName)
             .build();
 
+
         if (newMappingCreated) {
             // If mapping is not found in db, means there won't be an entry in elasticsearch,
             // so we directly insert the document in elasticsearch
@@ -230,16 +246,19 @@ public class ProjectAssetService {
         return proxyAssetRepo.findAssetMappingByProjectId(projectId);
     }
 
-    @Transactional(readOnly = true)
-    public ProxyAssetMappingResp getAssetByName(AssetMapping reqAsset, QueryProxyAssetReqBody body) {
-        String assetName = Utils.getAssetNameFromAssetPath(reqAsset.getAssetPath());
-        AssetMapping asset = findAssetMapping(reqAsset.getProjectId(), assetName, reqAsset.getAssetPath());
-
-        ProxyAssetMappingResp.ProxyAssetMappingRespBuilder proxyBuilder = ProxyAssetMappingResp.builder();
-        if (asset == null) {
-            log.warn("Request for asset mapping not found. ReqAsset {} body {}", reqAsset, body);
-            return proxyBuilder.isFound(false).build();
+    @Nullable
+    public AssetMapping getAssetById(Long assetId, Long projectId) {
+        AssetMapping assetMapping = proxyAssetRepo.findById(assetId).orElse(null);
+        if (assetMapping != null && !Objects.equals(assetMapping.getProjectId(), projectId)) {
+            return null;
         }
+
+        return assetMapping;
+    }
+
+    @Transactional(readOnly = true)
+    public ProxyAssetMappingResp getAssetByName(AssetMapping asset, QueryProxyAssetReqBody body) {
+        ProxyAssetMappingResp.ProxyAssetMappingRespBuilder proxyBuilder = ProxyAssetMappingResp.builder();
 
         AssetContent content = AssetContent.builder()
             .assetId(asset.getId())
@@ -258,12 +277,11 @@ public class ProjectAssetService {
 
         proxyBuilder.isFound(true).proxy(asset).content(content);
 
-
         AssetContent target = matchedDocuments.get(0);
         String respLocation = target.getRespDataUri();
         byte[] bodyContent;
         if (!(respLocation == null || respLocation.equals(""))) {
-            String fullQualifiedFileName = "project/" + reqAsset.getProjectId() + "/" + respLocation;
+            String fullQualifiedFileName = "project/" + asset.getProjectId() + "/" + respLocation;
             try {
                 bodyContent = s3Service.getObjectContent(fullQualifiedFileName);
                 proxyBuilder.body(bodyContent);

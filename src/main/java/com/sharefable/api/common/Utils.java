@@ -2,8 +2,10 @@ package com.sharefable.api.common;
 
 import org.springframework.http.MediaType;
 
-import java.net.URISyntaxException;
+import java.io.UnsupportedEncodingException;
 import java.net.URL;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -94,5 +96,19 @@ public interface Utils {
             return host + path;
         }
         return host + ":" + port + path;
+    }
+
+    static void decodeQueryParamsInPlace(Map<String, String> queryParams) {
+        for (String key : queryParams.keySet()) {
+            String value = queryParams.get(key);
+            if (value != null) {
+                try {
+                    String decodedValue = URLDecoder.decode(value, StandardCharsets.UTF_8.name());
+                    queryParams.put(key, decodedValue);
+                } catch (UnsupportedEncodingException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
     }
 }
