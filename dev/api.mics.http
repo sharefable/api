@@ -1,0 +1,4 @@
+### health
+GET {{api-host}}/health
+Accept: application/json
+

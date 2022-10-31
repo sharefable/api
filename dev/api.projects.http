@@ -1,0 +1,48 @@
+###
+# @name=create_new
+POST {{api-host}}{{api-path}}/project/new
+Content-Type: application/json
+
+{
+  "name": "Remote Project - 2",
+  "origin": "https://analytics.google.com",
+  "title": "Google analytics - Home"
+}
+
+###
+# @name=create_new_with_failure
+POST {{api-host}}{{api-path}}/project/new
+Content-Type: application/json
+
+{}
+
+###
+# @name=get_a_single_project
+GET {{api-host}}{{api-path}}/project/1
+Accept: application/json
+
+###
+# @name=get_all
+GET {{api-host}}{{api-path}}/projects
+Accept: application/json
+
+
+###
+# #name=update_existing
+POST {{api-host}}{{api-path}}/project/update/5
+Content-Type: application/json
+
+{
+  "change": [
+    {
+      "field": "DisplayName",
+      "value": "New Name3",
+      "type": "Str"
+    },
+    {
+      "field": "Thumbnail",
+      "value": "Some Image Content",
+      "type": "Img"
+    }
+  ]
+}
