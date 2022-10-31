@@ -1,7 +1,8 @@
 package com.sharefable.api.controller;
 
 public interface Routes {
-    String API_V1 = "/api/v1";
+    // sfa -> [s]hare[f]able [a]pi 20[22]; avr1 -> [a]pi [v]e[r]sion
+    String API_V1 = "/sfa22/avr1";
 
     String HEALTH = "/health";
 
@@ -15,9 +16,9 @@ public interface Routes {
 
     String NEW_ASSET = "/asset/new/{id}";
 
-    String GET_PROXY_ASSET = "/asset/get/{id}/{*proxy}";
-
     String GET_PROXY_ASSET_BY_ID = "/asset/get/{projectId}/{assetId}";
+
+    String GET_ASSET_MAPPING_BY_ID = "/asset/mapping/{projectId}/{assetId}";
 
     String GET_ALL_PROXY_MAPPING = "/assets/project/{id}";
 
