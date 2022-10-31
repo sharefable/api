@@ -61,12 +61,6 @@ public interface Utils {
         return largestScoreIndex;
     }
 
-    static String getAssetNameFromAssetPath(String assetPath) {
-        // In db the asset path is trimmed to 255 char so that it can't be indexed for a faster lookup.
-        // check asset_mapping table in sql ddl file
-        return assetPath.substring(0, Math.min(255, assetPath.length()));
-    }
-
     static boolean isStrEmpty(String str) {
         return str == null || str.trim().equals("");
     }
@@ -87,15 +81,34 @@ public interface Utils {
         return path.equalsIgnoreCase("") ? "/" : path;
     }
 
-    static String getQualifiedAssetPath(URL url) {
+    static String getOriginStr(URL url) {
         String host = url.getHost();
-        String path = url.getPath();
         int port = url.getPort();
 
         if (port == -1) {
-            return host + path;
+            return host;
         }
-        return host + ":" + port + path;
+        return host + ":" + port;
+    }
+
+    static String getQualifiedAssetPath(URL url, boolean shouldPrefixHost) {
+        String path = url.getPath();
+        if (shouldPrefixHost) {
+            return path;
+        }
+        return getOriginStr(url) + path;
+    }
+
+    static boolean isSameOrigin(URL url1, URL url2) {
+        boolean sameHost = url1.getHost().equalsIgnoreCase(url2.getHost());
+        boolean samePort = url1.getPort() == url2.getPort();
+        return sameHost && samePort;
+    }
+
+    static boolean isSameUrl(URL url1, URL url2) {
+        boolean sameOrigin = isSameOrigin(url1, url2);
+        boolean samePath = url1.getPath().equalsIgnoreCase(url2.getPath());
+        return sameOrigin && samePath;
     }
 
     static void decodeQueryParamsInPlace(Map<String, String> queryParams) {

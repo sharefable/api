@@ -19,7 +19,7 @@ public class NewProxyAssetReqBody {
     private HttpMethod method;
 
     @JsonProperty("origin")
-    private String originNotParsed;
+    private String sourcePageNotParsed;
 
     @JsonProperty("status")
     private int statusNotParsed;

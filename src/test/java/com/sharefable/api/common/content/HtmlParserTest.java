@@ -33,7 +33,7 @@ class HtmlParserTest {
         BaseAssetBodyParser parser = new HtmlParser(
             new ProxyAssetFileNameResolver(
                 new URL("https://cdn.letsflyby.com/app"),
-                new URL("https://cdn.letsflyby.com/app")
+                true
             ),
             htmlStr,
             false

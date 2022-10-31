@@ -8,14 +8,15 @@ import java.util.StringJoiner;
 
 @Slf4j
 public class ProxyAssetFileNameResolver extends FileNameResolver {
-    private final URL origin;
     private final URL url;
+
+    private final boolean isRoot;
 
     public static final String INDEX_FILE = "index";
 
-    public ProxyAssetFileNameResolver(URL origin, URL url) {
-        this.origin = origin;
+    public ProxyAssetFileNameResolver(URL url, boolean isRoot) {
         this.url = url;
+        this.isRoot = isRoot;
         this.fileName = generateFileName();
     }
 
@@ -40,15 +41,6 @@ public class ProxyAssetFileNameResolver extends FileNameResolver {
         }
 
         return path;
-    }
-
-    private boolean isOriginAndUrlSame() {
-        if (origin.sameFile(url)) {
-            return true;
-        }
-        String originPath = normalizePathSeparator(origin.getPath());
-        String urlPath = normalizePathSeparator(url.getPath());
-        return originPath.equals(urlPath);
     }
 
     @Override
@@ -80,7 +72,7 @@ public class ProxyAssetFileNameResolver extends FileNameResolver {
         }
 
         String escapedPath = joiner.toString();
-        if (isOriginAndUrlSame()) {
+        if (isRoot) {
             escapedPath = escapedPath.isEmpty() ? INDEX_FILE : escapedPath + "_" + INDEX_FILE;
         }
         String fileName = namePostfix(escapedPath);

@@ -10,9 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.io.UnsupportedEncodingException;
 import java.net.*;
-import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -24,25 +22,34 @@ import java.util.Map;
 public class NewProxyAssetReqBodyParsed extends NewProxyAssetReqBody {
     private MediaType contentType;
     private HttpStatus status;
-    private URL origin;
+    private URL sourcePage;
     private URL url;
     private Map<String, String> queryParams;
     private Map<String, Object> meta;
     // An asset / resource is marked root if it's the html page for the origin (namely index.html)
     private boolean isRoot = false;
+    // Flag to indicate if a request url host is different from origin url host then
+    // Like if the url to resource is fonts.googleapis.com/css2 but originated from localhost:8080/usage
+    // then this is false, otherwise true
+    private boolean isSameOrigin = false;
+    private String urlOrigin = "";
 
     public static final String FALLBACK_MEDIA_TYPE = "fable/fallback-mime";
 
     public static NewProxyAssetReqBodyParsed from(NewProxyAssetReqBody rawBody) throws MalformedURLException {
         NewProxyAssetReqBodyParsed parsedBody = new NewProxyAssetReqBodyParsed();
 
+        rawBody.setUrlNotParsed(rawBody.getUrlNotParsed().trim());
+
         parsedBody.setMethod(rawBody.getMethod());
         parsedBody.setReqBody(rawBody.getReqBody());
         parsedBody.setRespBody(rawBody.getRespBody());
-        parsedBody.setOrigin(new URL(rawBody.getOriginNotParsed()));
+        parsedBody.setSourcePage(new URL(rawBody.getSourcePageNotParsed()));
         parsedBody.setUrl(new URL(rawBody.getUrlNotParsed()));
         parsedBody.setReqHeaders(rawBody.getReqHeaders());
         parsedBody.setRespHeaders(rawBody.getRespHeaders());
+        parsedBody.setSameOrigin(Utils.isSameOrigin(parsedBody.url, parsedBody.sourcePage));
+        parsedBody.setUrlOrigin(Utils.getOriginStr(parsedBody.url));
 
         int statusRaw = rawBody.getStatusNotParsed();
         // We would ideally not send 304 while serving a request
@@ -50,7 +57,7 @@ public class NewProxyAssetReqBodyParsed extends NewProxyAssetReqBody {
         statusRaw = statusRaw == 304 ? 200 : statusRaw;
         HttpStatus status = HttpStatus.resolve(statusRaw);
         parsedBody.setStatus(status);
-        parsedBody.setRoot(rawBody.getOriginNotParsed().trim().equalsIgnoreCase(rawBody.getUrlNotParsed().trim()));
+        parsedBody.setRoot(Utils.isSameUrl(parsedBody.url, parsedBody.sourcePage));
 
         MediaType parsedMediaType;
         try {
@@ -75,7 +82,6 @@ public class NewProxyAssetReqBodyParsed extends NewProxyAssetReqBody {
 
         Map<String, Object> meta = new HashMap<>();
         meta.put("origUrl", rawBody.getUrlNotParsed());
-        meta.put("origOrigin", rawBody.getOriginNotParsed());
         if (parsedBody.isRoot()) {
             // For html pages we add additional content from the url so that when client is requesting the html
             // it can use those url components if necessary

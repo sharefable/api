@@ -4,10 +4,9 @@ import lombok.SneakyThrows;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
-import org.springframework.web.util.UriUtils;
 
+import java.net.URI;
 import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -66,7 +65,7 @@ class UtilsTest {
     @Test
     void removeTrailingPathSeparatorTest() {
         String path = Utils.removeTrailingPathSeparator("/new/project");
-        Assertions.assertEquals( "/new/project", path);
+        Assertions.assertEquals("/new/project", path);
 
         path = Utils.removeTrailingPathSeparator("/new/project/");
         Assertions.assertEquals("/new/project", path);
@@ -75,7 +74,7 @@ class UtilsTest {
         Assertions.assertEquals("/new/project", path);
 
         path = Utils.removeTrailingPathSeparator("/");
-        Assertions.assertEquals( "/", path);
+        Assertions.assertEquals("/", path);
 
         path = Utils.removeTrailingPathSeparator("");
         Assertions.assertEquals("/", path);
@@ -83,28 +82,94 @@ class UtilsTest {
 
     @SneakyThrows
     @Test
-        void getFullQualifiedAssetPathTest() {
-        String path = Utils.getQualifiedAssetPath(new URL("https://home.acme.com/hello?a=1"));
+    void getFullQualifiedAssetPathTest() {
+        String path = Utils.getQualifiedAssetPath(new URL("https://home.acme.com/hello?a=1"), false);
         Assertions.assertEquals("home.acme.com/hello", path);
-        path = Utils.getQualifiedAssetPath(new URL("http://home.acme.com:8081/hello#frag?a=1"));
+
+        path = Utils.getQualifiedAssetPath(new URL("http://home.acme.com:8081/hello#frag?a=1"), false);
         Assertions.assertEquals("home.acme.com:8081/hello", path);
+
+        path = Utils.getQualifiedAssetPath(new URL("https://home.acme.com/hello?a=1"), true);
+        Assertions.assertEquals("/hello", path);
+
+        path = Utils.getQualifiedAssetPath(new URL("http://home.acme.com:8081/hello#frag?a=1"), true);
+        Assertions.assertEquals("/hello", path);
     }
 
-    //    @Test
-    void test() {
-        String proxyPath = "/_next/static/chunks/pages/[[...params]].js";
-        String dec = UriUtils.encodePath(proxyPath, StandardCharsets.UTF_8);
-        System.out.println(dec);
+    @Test
+    @SneakyThrows
+    void isSameOriginTest() {
+        boolean sameOrigin = Utils.isSameOrigin(
+            new URL("http://localhost:8080/home"),
+            new URL("http://localhost:8080")
+        );
+        Assertions.assertTrue(sameOrigin);
+
+        sameOrigin = Utils.isSameOrigin(
+            new URL("http://localhost:8080/home"),
+            new URL("http://localhost:8080/query.js")
+        );
+        Assertions.assertTrue(sameOrigin);
+
+        sameOrigin = Utils.isSameOrigin(
+            new URL("http://localhost:8080/home"),
+            new URL("http://localhost/query.js")
+        );
+        Assertions.assertFalse(sameOrigin);
+
+        sameOrigin = Utils.isSameOrigin(
+            new URL("http://localhost:8080/home"),
+            new URL("http://api.shf.com/query.js")
+        );
+        Assertions.assertFalse(sameOrigin);
     }
 
-        @Test
+    @Test
+    @SneakyThrows
+    void isSameUrl() {
+        boolean sameUrl = Utils.isSameUrl(
+            new URL("http://localhost:8080/home"),
+            new URL("http://localhost:8080")
+        );
+        Assertions.assertFalse(sameUrl);
+
+        sameUrl = Utils.isSameUrl(
+            new URL("http://localhost:8080/home"),
+            new URL("http://localhost/home")
+        );
+        Assertions.assertFalse(sameUrl);
+
+        sameUrl = Utils.isSameUrl(
+            new URL("http://localhost:8080/home"),
+            new URL("http://localhost:8080/home ")
+        );
+        Assertions.assertTrue(sameUrl);
+
+        sameUrl = Utils.isSameUrl(
+            new URL("http://localhost:8080/home#abc?a=1"),
+            new URL("http://localhost:8080/home#cde?b=c&d")
+        );
+        Assertions.assertTrue(sameUrl);
+    }
+
+    @Test
     @SneakyThrows
     void test2() {
-        URL url = new URL("https://api.acme.com");
-        System.out.println(url.getPath());
-        System.out.println(url.getHost());
-        System.out.println(url.getPort());
-        System.out.println(url.toURI().getHost());
+//        String urlStr = "http://localhost:8080/some/path/1#123?a=1&b=2&c";
+        String urlStr = "http://localhost:3000/usage";
+
+        URI uri = new URI(urlStr);
+        System.out.println(uri.getFragment());
+        System.out.println(uri.getRawQuery());
+//        System.out.println(uri.getHost());
+//        System.out.println(uri.getPath());
+//        System.out.println(uri.getFragment());
+//        System.out.println(uri.g());
+//        URL url = new URL(urlStr);
+//        System.out.println(url.getPath());
+//        System.out.println(url.getHost());
+//        System.out.println(url.getPort());
+//        System.out.println(url.toURI().getHost());
 
 //            String str = "count=1&ofs=1&req0_data=%5B%22AnalyticsRealtimeReport%2Frt-realtime%22%2C%22t%3A%3A1%3A0%3A%2Cot%3A%3A0%3A4%3A%2Ct%3A10%3A1%3A5%3A%22%2C%22%22%2C%22a175445601w243254508p226541679%22%5D";
 //            String s = new String(Base64.getDecoder().decode(str));

@@ -13,7 +13,7 @@ public class ContentTypeParser {
             throw new ReqParamMissingException("Required param body is missing for req");
         }
 
-        ProxyAssetFileNameResolver fileNameResolver = new ProxyAssetFileNameResolver(body.getOrigin(), body.getUrl());
+        ProxyAssetFileNameResolver fileNameResolver = new ProxyAssetFileNameResolver(body.getUrl(), body.isRoot());
         return ContentTypeParser.parse(body.getContentType(), fileNameResolver, respBody);
     }
 

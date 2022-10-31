@@ -40,8 +40,13 @@ public class AssetMapping {
     @Column(nullable = false)
     private String assetPath;
 
+    // origin of the url https://api.sharefable.com/health -> api.sharefable.com
     @Column(nullable = false)
-    private String origin;
+    private String urlOrigin;
+
+    // from which source page the resource was called
+    @Column(nullable = false)
+    private String sourcePage;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "http_status", nullable = false)

@@ -148,9 +148,8 @@ public class ProjectAssetService {
 
     @Transactional
     public AssetMapping createAssetMapping(Long projectId, NewProxyAssetReqBodyParsed body) throws ReqParamMissingException {
-        String path = Utils.removeTrailingPathSeparator(body.getUrl().getPath());
-        String assetPath = Utils.getQualifiedAssetPath(body.getUrl());
-        String originPath = Utils.getQualifiedAssetPath(body.getOrigin());
+        String assetPath = Utils.getQualifiedAssetPath(body.getUrl(), body.isSameOrigin());
+        String sourcePage = Utils.getQualifiedAssetPath(body.getSourcePage(), false);
         AssetMapping matchedMapping = findAssetMapping(projectId, assetPath);
 
         boolean newMappingCreated = false;
@@ -161,7 +160,8 @@ public class ProjectAssetService {
             matchedMapping = AssetMapping.builder()
                 .projectId(projectId)
                 .assetPath(assetPath)
-                .origin(originPath)
+                .sourcePage(sourcePage)
+                .urlOrigin(Utils.getOriginStr(body.getUrl()))
                 .status(body.getStatus())
                 .method(body.getMethod())
                 .contentType(body.getContentType().toString())
