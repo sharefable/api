@@ -27,10 +27,10 @@ public class AssetContent {
     private Long assetId;
 
     @ESQueryable(type = ESQueryable.SearchType.Term)
-    private String assetPath;
-
-    @ESQueryable(type = ESQueryable.SearchType.Term)
     private String method;
+
+    @ESQueryable(exclude = true)
+    private String assetPath;
 
     @ESQueryable(exclude = true)
     private Object reqParams;
