@@ -29,6 +29,7 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @RestController
@@ -72,6 +73,39 @@ public class ProxyAssetController {
         return ApiResp.builder()
             .status(ApiResp.ResponseStatus.Success)
             .data(proxyMap)
+            .build();
+    }
+
+
+    @RequestMapping(
+        value = Routes.GET_ASSET_MAPPING_BY_ID,
+        method = {RequestMethod.GET}
+    )
+    public ApiResp getAssetMappingById(
+        @PathVariable("projectId") Long projectId,
+        @PathVariable("assetId") Long assetId) {
+        log.info("Asset mapping request for id {}", assetId);
+
+        AssetMapping asset = projectAssetService.getAssetById(assetId, projectId);
+        if (asset == null) {
+            log.error("Asset mapping {} requested but not found", assetId);
+            return ApiResp.builder()
+                .status(ApiResp.ResponseStatus.Failure)
+                .errCode(ApiResp.ErrorCode.NotFound)
+                .errStr("Asset not found")
+                .build();
+        }
+        if (!Objects.equals(asset.getProjectId(), projectId)) {
+            log.error("Asset mapping {} found but not part of project {}", assetId, projectId);
+            return ApiResp.builder()
+                .status(ApiResp.ResponseStatus.Failure)
+                .errCode(ApiResp.ErrorCode.NotFound)
+                .errStr("Asset not found")
+                .build();
+        }
+        return ApiResp.builder()
+            .status(ApiResp.ResponseStatus.Success)
+            .data(asset)
             .build();
     }
 
