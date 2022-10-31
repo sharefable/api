@@ -8,9 +8,6 @@
       "assetId": {
         "type": "keyword"
       },
-      "assetPath": {
-        "type": "keyword"
-      },
       "method": {
         "type": "keyword"
       },
@@ -32,6 +29,9 @@
             "type": "keyword"
           }
         }
+      },
+      "assetPath": {
+        "enabled": false
       },
       "reqHeaders": {
         "enabled": false
