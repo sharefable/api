@@ -11,10 +11,7 @@ import org.springframework.http.MediaType;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.io.UnsupportedEncodingException;
-import java.net.MalformedURLException;
-import java.net.URISyntaxException;
-import java.net.URL;
-import java.net.URLDecoder;
+import java.net.*;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
@@ -79,6 +76,27 @@ public class NewProxyAssetReqBodyParsed extends NewProxyAssetReqBody {
         Map<String, Object> meta = new HashMap<>();
         meta.put("origUrl", rawBody.getUrlNotParsed());
         meta.put("origOrigin", rawBody.getOriginNotParsed());
+        if (parsedBody.isRoot()) {
+            // For html pages we add additional content from the url so that when client is requesting the html
+            // it can use those url components if necessary
+            try {
+                URI uri = new URI(rawBody.getUrlNotParsed());
+                meta.put("urlPath", uri.getPath());
+                String f = uri.getFragment();
+                String q = uri.getRawQuery();
+                if (f == null && q == null) {
+                    meta.put("f", "");
+                } else if (f == null) {
+                    meta.put("f", "?" + q);
+                } else {
+                    meta.put("f", "#" + f);
+                }
+            } catch (URISyntaxException e) {
+                e.printStackTrace();
+                log.warn("Couldn't set additional meta property for *.html page with url {}", rawBody.getUrlNotParsed());
+            }
+
+        }
         parsedBody.setMeta(meta);
 
         return parsedBody;
