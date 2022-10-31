@@ -1,6 +1,7 @@
 package com.sharefable.api.common.content;
 
 import com.sharefable.api.common.Utils;
+import com.sharefable.api.controller.Routes;
 import lombok.Builder;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
@@ -55,28 +56,7 @@ public class HtmlParser extends GenericTextAssetParser {
         PROXY_TAG_CONFIG.put("link", new TagOpConfig[]{linkTagConfigHref, linkTagConfigRel});
     }
 
-    public static final String DOMAIN;
-
-    static {
-        String env = System.getenv("APP_ENV");
-        if (env == null || env.trim().equalsIgnoreCase("")) {
-            throw new RuntimeException("APP_ENV must be set and have a valid value [dev, staging, prod]");
-        }
-
-        switch (env.toLowerCase()) {
-            case "staging":
-                DOMAIN = "https://api-staging1.sharefable.com";
-                break;
-            case "prod":
-                throw new RuntimeException("TODO: not yet implemented");
-            case "dev":
-            default:
-                DOMAIN = "http://localhost:8080";
-        }
-    }
-
-    public static final String PROXY_SCRIPT_SRC = DOMAIN + "/api/v1/asset/cmn/js/sw_installer.js";
-
+    public static final String PROXY_SCRIPT_SRC = Routes.API_V1 + "/asset/cmn/js/sw_installer.js";
 
     static final String PROXY_SCRIPT = "<script type=\"text/javascript\" src=\"" + PROXY_SCRIPT_SRC + "\"></script>";
 
