@@ -120,6 +120,9 @@ public class HtmlParser extends GenericTextAssetParser {
             html.append("<body>" + PROXY_SCRIPT + "</body>");
         }
 
+        // By default, jsoup formats the document. This could create problem during SSR hydration when next/react
+        // detects the html has been changed
+        doc.outputSettings().prettyPrint(false);
         content = doc.html().getBytes(StandardCharsets.UTF_8);
     }
 }
