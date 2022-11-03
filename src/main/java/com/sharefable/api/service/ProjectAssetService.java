@@ -66,6 +66,7 @@ public class ProjectAssetService {
             .origin(origin)
             .title(title)
             .rootAssetId(-1L)
+            .assetVersion(0L)
             .build();
 
         return projectRepo.save(project);
@@ -86,6 +87,14 @@ public class ProjectAssetService {
                                            List<UpdateLog<Project.FieldRef>>> updateLogCollection) {
         List<UpdateLog<Project.FieldRef>> updateLogImgProp =
             updateLogCollection.getOrDefault(UpdateLog.UpdateType.Img, new ArrayList<>());
+        List<UpdateLog<Project.FieldRef>> updateLogTxtProp =
+            updateLogCollection.getOrDefault(UpdateLog.UpdateType.Txt, new ArrayList<>());
+
+        Optional<Project> projectWrap = projectRepo.findById(projectId);
+        if (updateLogImgProp.size() + updateLogTxtProp.size() == 0) {
+            return projectWrap;
+        }
+
         // Upload the image content to s3 and replace the image content with filename
         List<UpdateLog<Project.FieldRef>> updateLogsWithImgLoc = new ArrayList<>();
         for (UpdateLog<Project.FieldRef> log : updateLogImgProp) {
@@ -103,11 +112,10 @@ public class ProjectAssetService {
 
         // Merge the Str update stream and image stream which now contains the filename uploaded to s3
         Stream<UpdateLog<Project.FieldRef>> changeLog =
-            Stream.concat(updateLogCollection.get(UpdateLog.UpdateType.Str).stream(), updateLogsWithImgLoc.stream());
+            Stream.concat(updateLogTxtProp.stream(), updateLogsWithImgLoc.stream());
         List<UpdateLog<Project.FieldRef>> collection = changeLog.filter(log -> updatableFields.contains(log.getField()))
             .collect(Collectors.toList());
 
-        Optional<Project> projectWrap = projectRepo.findById(projectId);
         if (projectWrap.isPresent()) {
             Project project = projectWrap.get();
             for (UpdateLog<Project.FieldRef> log : collection) {
@@ -122,6 +130,10 @@ public class ProjectAssetService {
 
                     case RootAssetId:
                         project.setRootAssetId((Long) log.getValue());
+                        break;
+
+                    case AssetVersion:
+                        project.setAssetVersion((Long) log.getValue());
                         break;
 
                     default:
@@ -147,7 +159,17 @@ public class ProjectAssetService {
     }
 
     @Transactional
+    @Nullable
     public AssetMapping createAssetMapping(Long projectId, NewProxyAssetReqBodyParsed body) throws ReqParamMissingException {
+        Project project = projectRepo.findById(projectId).orElse(null);
+        if (project == null) {
+            log.error("Project with id={} does not exists", projectId);
+            return null;
+        }
+
+        Map<UpdateLog.UpdateType, List<UpdateLog<Project.FieldRef>>> projectUpdatePropMap = new HashMap<>();
+        ArrayList<UpdateLog<Project.FieldRef>> projectUpdatePropList = new ArrayList<>();
+
         String assetPath = Utils.getQualifiedAssetPath(body.getUrl(), body.isSameOrigin());
         String sourcePage = Utils.getQualifiedAssetPath(body.getSourcePage(), false);
         AssetMapping matchedMapping = findAssetMapping(projectId, assetPath);
@@ -172,17 +194,22 @@ public class ProjectAssetService {
 
             matchedMapping = proxyAssetRepo.save(matchedMapping);
 
-            if (body.isRoot()) {
-                Map<UpdateLog.UpdateType, List<UpdateLog<Project.FieldRef>>> updateMap = new HashMap<>();
-                ArrayList<UpdateLog<Project.FieldRef>> list = new ArrayList<>();
+            // If the asset is root (index.html) and the project root is not set then set it.
+            // If a document contains multiple iframe then there would be multiple root per page. This guards against
+            // all those conditions
+            // WARN this might create problems if the iframe htmls are received before the root html
+            if (project.getRootAssetId() == -1 && body.isRoot()) {
                 UpdateLog<Project.FieldRef> log = new UpdateLog<>();
-                log.setType(UpdateLog.UpdateType.Str);
+                log.setType(UpdateLog.UpdateType.Txt);
                 log.setField(Project.FieldRef.RootAssetId);
                 log.setValue(matchedMapping.getId());
-                list.add(log);
-                updateMap.put(UpdateLog.UpdateType.Str, list);
-                updateProject(projectId, updateMap);
+                projectUpdatePropList.add(log);
             }
+            UpdateLog<Project.FieldRef> log = new UpdateLog<>();
+            log.setType(UpdateLog.UpdateType.Txt);
+            log.setField(Project.FieldRef.AssetVersion);
+            log.setValue(project.getAssetVersion() + 1);
+            projectUpdatePropList.add(log);
         }
 
         // If status != 302 then there would always be response body
@@ -237,6 +264,9 @@ public class ProjectAssetService {
                 esService.updateDocument(updateDoc);
             }
         }
+
+        projectUpdatePropMap.put(UpdateLog.UpdateType.Txt, projectUpdatePropList);
+        updateProject(projectId, projectUpdatePropMap);
 
         return matchedMapping;
     }

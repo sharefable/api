@@ -22,13 +22,14 @@ import java.util.stream.Collectors;
 @ToString
 @Builder
 public class Project {
-    public enum FieldRef {DisplayName, Thumbnail, RootAssetId }
+    public enum FieldRef {DisplayName, Thumbnail, RootAssetId, AssetVersion}
 
     @JsonIgnore
     public static final List<FieldRef> UPDATABLE_FIELDS = Arrays.stream(new FieldRef[]{
         FieldRef.DisplayName,
         FieldRef.Thumbnail,
-        FieldRef.RootAssetId
+        FieldRef.RootAssetId,
+        FieldRef.AssetVersion
     }).collect(Collectors.toList());
 
     @Id
@@ -55,6 +56,11 @@ public class Project {
 
     @Column(nullable = false)
     private String title;
+
+    // Every time an asset gets updated / inserted this needs to be updated
+    // with UTC timestamp
+    @Column(name="asset_ver", nullable = false)
+    private Long assetVersion = 0L;
 
     // For a project, rootAssetId is id of index.html file in asset mapping
     @Column(nullable = false)

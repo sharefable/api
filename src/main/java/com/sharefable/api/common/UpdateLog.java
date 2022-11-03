@@ -25,7 +25,7 @@ public class UpdateLog<T> {
         return newLog;
     }
 
-    public enum UpdateType { Str, Img }
+    public enum UpdateType { Txt, Img }
 
     private T field;
     private Object value;

@@ -7,14 +7,15 @@ USE fable_app;
 CREATE TABLE project
 (
     id            BIGINT UNSIGNED PRIMARY KEY AUTO_INCREMENT,
-    created_at    TIMESTAMP    NOT NULL,
-    updated_at    TIMESTAMP    NOT NULL,
-    name          VARCHAR(255) NOT NULL,
-    display_name  TEXT         NOT NULL,
+    created_at    TIMESTAMP       NOT NULL,
+    updated_at    TIMESTAMP       NOT NULL,
+    asset_ver     BIGINT UNSIGNED NOT NULL default 0,
+    name          VARCHAR(255)    NOT NULL,
+    display_name  TEXT            NOT NULL,
     thumbnail     TEXT,
-    origin        TEXT         NOT NULL,
-    title         TEXT         NOT NULL,
-    root_asset_id BIGINT       NOT NULL
+    origin        TEXT            NOT NULL,
+    title         TEXT            NOT NULL,
+    root_asset_id BIGINT          NOT NULL
 );
 
 -- ----------------------------------------------------------------------------
