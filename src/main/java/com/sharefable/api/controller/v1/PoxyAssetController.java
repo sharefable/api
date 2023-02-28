@@ -36,7 +36,7 @@ public class PoxyAssetController {
                 .errStr("Could not create proxy asset").build();
         }
 
-        RespProxyAsset proxyAsset = proxyAssetService.createProxyAsset(parsedBody.get());
+        RespProxyAsset proxyAsset = proxyAssetService.createProxyAsset(parsedBody.get(),body.getClientInfo());
         return ApiResp.<RespProxyAsset>builder().status(ApiResp.ResponseStatus.Success).data(proxyAsset).build();
     }
 }

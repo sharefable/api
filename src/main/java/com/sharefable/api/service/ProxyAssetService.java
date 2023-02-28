@@ -6,6 +6,7 @@ import com.sharefable.api.config.S3Config;
 import com.sharefable.api.entity.ProxyAsset;
 import com.sharefable.api.repo.ProxyAssetRepo;
 import com.sharefable.api.transport.ParsedReqProxyAsset;
+import com.sharefable.api.transport.ReqProxyAsset;
 import com.sharefable.api.transport.RespProxyAsset;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
@@ -20,10 +21,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestTemplate;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Service
 @Slf4j
@@ -42,7 +42,7 @@ public class ProxyAssetService {
     }
 
     @Transactional
-    public RespProxyAsset createProxyAsset(ParsedReqProxyAsset body) {
+    public RespProxyAsset  createProxyAsset(ParsedReqProxyAsset body,String clientInfo) {
         String origin = body.getOrigin();
         String hashedOrigin = DigestUtils.sha1Hex(origin);
         Optional<ProxyAsset> proxyAsset = proxyAssetRepo.findProxyAssetByRid(hashedOrigin);
@@ -65,37 +65,61 @@ public class ProxyAssetService {
             boolean isValidResponse = status >= 200 && status < 300;
             if (resp.getBody() != null && isValidResponse) {
                 String fileName = Utils.createUuidWord();
-                log.warn("f {} :: origin {} :: cookie {}", fileName, origin, body.getCookie());
-                HttpHeaders respHeaders = resp.getHeaders();
-                // Get the Content-Type information from response and set it directly into the s3 bucket
-                Map<String, String> metadata = new HashMap<>(3);
-                for (Map.Entry<String, List<String>> h : respHeaders.entrySet()) {
-                    String headerName = h.getKey();
-                    if (StringUtils.equalsIgnoreCase(headerName, HttpHeaders.CONTENT_TYPE)) {
-                        // https://stackoverflow.com/a/50405667
-                        String contentType = String.join(",", h.getValue());
-                        metadata.put(HttpHeaders.CONTENT_TYPE, contentType);
-                    } else if (StringUtils.equalsIgnoreCase(headerName, HttpHeaders.CONTENT_ENCODING)) {
-                        String contentEncoding = String.join(" ", h.getValue());
-                        metadata.put(HttpHeaders.CONTENT_ENCODING, contentEncoding);
+
+                String respbody = new String(resp.getBody());
+
+                ArrayList<String> nestedUrls = new ArrayList<>();
+
+                Pattern urlRegex = Pattern.compile("url\\((.*?)\\)");
+                Matcher urlMatcher = urlRegex.matcher(respbody);
+
+                while (urlMatcher.find()) {
+                    nestedUrls.add(urlMatcher.group(1));
+                }
+                if (!nestedUrls.isEmpty()) {
+                    for (String url : nestedUrls) {
+
+                        ReqProxyAsset nestedUrlBody = new ReqProxyAsset(url, clientInfo);
+                        Optional<ParsedReqProxyAsset> parsedNestedUrl = ParsedReqProxyAsset.from(nestedUrlBody);
+                        RespProxyAsset nestedProxyUri = createProxyAsset(parsedNestedUrl.get(), clientInfo);
+                        respbody = respbody.replace(url, nestedProxyUri.getProxyUri());
                     }
                 }
 
-                metadata.put("Orig-Url", origin);
+                    log.warn("f {} :: origin {} :: cookie {}", fileName, origin, body.getCookie());
+                    HttpHeaders respHeaders = resp.getHeaders();
+                    // Get the Content-Type information from response and set it directly into the s3 bucket
+                    Map<String, String> metadata = new HashMap<>(3);
+                    for (Map.Entry<String, List<String>> h : respHeaders.entrySet()) {
+                        String headerName = h.getKey();
+                        if (StringUtils.equalsIgnoreCase(headerName, HttpHeaders.CONTENT_TYPE)) {
+                            // https://stackoverflow.com/a/50405667
+                            String contentType = String.join(",", h.getValue());
+                            metadata.put(HttpHeaders.CONTENT_TYPE, contentType);
+                        } else if (StringUtils.equalsIgnoreCase(headerName, HttpHeaders.CONTENT_ENCODING)) {
+                            String contentEncoding = String.join(" ", h.getValue());
+                            metadata.put(HttpHeaders.CONTENT_ENCODING, contentEncoding);
+                        }
+                    }
 
-                AssetFilePath assetFilePath = s3Config.getQualifiedPathFor(S3Config.AssetType.ProxyAsset, fileName);
-                assetFilePath = s3Service.upload(assetFilePath, resp.getBody(), metadata);
+                    metadata.put("Orig-Url", origin);
 
-                ProxyAsset asset = ProxyAsset.builder()
-                    .rid(hashedOrigin)
-                    .fullOriginUrl(origin)
-                    .proxyUri(assetFilePath.getFilePath())
-                    .httpStatus(status)
-                    .build();
+                    AssetFilePath assetFilePath = s3Config.getQualifiedPathFor(S3Config.AssetType.ProxyAsset, fileName);
+                    assetFilePath = s3Service.upload(assetFilePath, respbody.getBytes(), metadata);
 
-                ProxyAsset savedAsset = proxyAssetRepo.save(asset);
-                return RespProxyAsset.from(savedAsset, s3Config);
-            } else {
+                    ProxyAsset asset = ProxyAsset.builder()
+                            .rid(hashedOrigin)
+                            .fullOriginUrl(origin)
+                            .proxyUri(assetFilePath.getFilePath())
+                            .httpStatus(status)
+                            .build();
+
+                    ProxyAsset savedAsset = proxyAssetRepo.save(asset);
+                    return RespProxyAsset.from(savedAsset, s3Config);
+
+
+            }
+             else {
                 log.error("Cannot get asset {} . Empty body or not okay status. Status = {}", origin, status);
                 return RespProxyAsset.Empty();
             }
@@ -104,5 +128,6 @@ public class ProxyAssetService {
             ex.printStackTrace();
             return RespProxyAsset.Empty();
         }
-    }
+
+}
 }
