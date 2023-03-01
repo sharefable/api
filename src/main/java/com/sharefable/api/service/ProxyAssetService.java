@@ -81,6 +81,7 @@ public class ProxyAssetService {
             // if not then continue with previous code
 
             String contentType = Utils.getContentTypeFromHeader(resp.getHeaders());
+            String contentEncoding = Utils.getContentEncodingFromHeader(resp.getHeaders());
             int status = resp.getStatusCode().value();
             boolean isValidResponse = status >= 200 && status < 300;
             if (resp.getBody() != null && isValidResponse) {
@@ -89,7 +90,7 @@ public class ProxyAssetService {
 
                 byte[] contentBody = resp.getBody();
 
-                if (contentType.contains("css")) {
+                if (contentType.contains("css") && contentEncoding.isEmpty()) {
                     String resolvedBody = resolveNestedProxyForCssFile(new String(contentBody), body);
                     contentBody = resolvedBody.getBytes(StandardCharsets.UTF_8);
                 }
@@ -103,7 +104,6 @@ public class ProxyAssetService {
                         // https://stackoverflow.com/a/50405667
                         metadata.put(HttpHeaders.CONTENT_TYPE, contentType);
                     } else if (StringUtils.equalsIgnoreCase(headerName, HttpHeaders.CONTENT_ENCODING)) {
-                        String contentEncoding = String.join(" ", h.getValue());
                         metadata.put(HttpHeaders.CONTENT_ENCODING, contentEncoding);
                     }
                 }

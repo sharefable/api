@@ -155,6 +155,11 @@ public interface Utils {
         return contentTypes == null ? "" : String.join(",", contentTypes);
     }
 
+    static String getContentEncodingFromHeader(HttpHeaders headers) {
+        List<String> contentEncodings = headers.get(HttpHeaders.CONTENT_ENCODING);
+        return contentEncodings == null ? "" : String.join(",", contentEncodings);
+    }
+
     static boolean isUrlPresentInIgnoreList(URL nestedParsedOrigin, String[] ignoreList) {
         for (String host : ignoreList) {
             if (host.equalsIgnoreCase(nestedParsedOrigin.getHost())) {
