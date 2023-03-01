@@ -70,7 +70,7 @@ public class ParsedReqProxyAsset extends ReqProxyAsset {
             parsedReq.setOriginParsed(originParsed);
             parsedReq.setCookie(this.getCookie());
             parsedReq.setUserAgent(this.getUserAgent());
-            parsedReq.setOrigin(assetUrl);
+            parsedReq.setOrigin(originParsed.toString());
             parsedReq.setClientInfo(this.getClientInfo());
             return Optional.of(parsedReq);
         } catch (MalformedURLException | URISyntaxException e) {

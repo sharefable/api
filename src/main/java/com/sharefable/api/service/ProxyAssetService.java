@@ -148,7 +148,7 @@ public class ProxyAssetService {
         for (String url : nestedUrls) {
             Optional<ParsedReqProxyAsset> nestedParsedReqBody = body.updateUrl(url);
             if (nestedParsedReqBody.isEmpty()) continue;
-            RespProxyAsset nestedProxyUri = createProxyAsset(body);
+            RespProxyAsset nestedProxyUri = createProxyAsset(nestedParsedReqBody.get());
             respbody = respbody.replace("url(" + url + ")", "url(" + nestedProxyUri.getProxyUri() + ")");
         }
         return respbody;
