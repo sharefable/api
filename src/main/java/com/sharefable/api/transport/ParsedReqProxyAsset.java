@@ -63,14 +63,20 @@ public class ParsedReqProxyAsset extends ReqProxyAsset {
 
     public Optional<ParsedReqProxyAsset> updateUrl(String assetUrl) {
         try {
-            URL originParsed = new URL(assetUrl);
-            ParsedReqProxyAsset parsedReq = new ParsedReqProxyAsset();
-            parsedReq.setOriginParsed(originParsed);
-            parsedReq.setCookie(this.getCookie());
-            parsedReq.setUserAgent(this.getUserAgent());
-            parsedReq.setOrigin(assetUrl);
-            parsedReq.setClientInfo(this.getClientInfo());
-            return Optional.of(parsedReq);
+              URL as = new URL(getOrigin());
+              if(!assetUrl.contains("https://")) {
+                assetUrl = as.getProtocol()+"://"+as.getHost()+assetUrl;
+             }
+              URL originParsed = new URL(assetUrl);
+              ParsedReqProxyAsset parsedReq = new ParsedReqProxyAsset();
+              parsedReq.setOriginParsed(originParsed);
+              parsedReq.setCookie(this.getCookie());
+              parsedReq.setUserAgent(this.getUserAgent());
+              parsedReq.setOrigin(assetUrl);
+              parsedReq.setClientInfo(this.getClientInfo());
+              return Optional.of(parsedReq);
+
+
         } catch (MalformedURLException e) {
             log.error("Could not parse url because of error {}", e.getMessage());
             e.printStackTrace();

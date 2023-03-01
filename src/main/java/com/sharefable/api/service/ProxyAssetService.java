@@ -60,69 +60,97 @@ public class ProxyAssetService {
 
         try {
             ResponseEntity<byte[]> resp = this.restClient.exchange(origin, HttpMethod.GET, entity, byte[].class);
-            int status = resp.getStatusCode().value();
-            boolean isValidResponse = status >= 200 && status < 300;
-            if (resp.getBody() != null && isValidResponse) {
-                String fileName = Utils.createUuidWord();
-                // TODO ignore list common css registries like google font
-                //      we would only do nested url resolve for css files
-                //      if content type is gzipped or someother value we have to do decompress the file
-                String respbody = new String(resp.getBody());
-                ArrayList<String> nestedUrls = new ArrayList<>();
-                Pattern urlRegex = Pattern.compile("url\\((.*?)\\)");
-                Matcher urlMatcher = urlRegex.matcher(respbody);
+             HttpHeaders nestedRespHeaders = resp.getHeaders();
+             String respContentType = nestedRespHeaders.get(HttpHeaders.CONTENT_TYPE).toString();
+                int status = resp.getStatusCode().value();
+                boolean isValidResponse = status >= 200 && status < 300;
+                if (resp.getBody() != null && isValidResponse && respContentType.contains("text/css")) {
+                    String fileName = Utils.createUuidWord();
+                    // TODO ignore list common css registries like google font
+                    //      we would only do nested url resolve for css files
+                    //      if content type is gzipped or someother value we have to do decompress the file
+                    ArrayList<String> ignoreList = new ArrayList<>();
+                    ignoreList.add("fonts.googleapis.com");
 
-                while (urlMatcher.find()) {
-                    nestedUrls.add(urlMatcher.group(1));
-                }
+                    String respbody = new String(resp.getBody());
+                    ArrayList<String> nestedUrls = new ArrayList<>();
+                    Pattern urlRegex = Pattern.compile("url\\((.*?)\\)");
+                    Matcher urlMatcher = urlRegex.matcher(respbody);
 
-                for (String url : nestedUrls) {
-                    // TODO resolve relative url
-                    Optional<ParsedReqProxyAsset> nestedParsedReqBody = body.updateUrl(url);
-                    if (nestedParsedReqBody.isEmpty()) continue;
-                    RespProxyAsset nestedProxyUri = createProxyAsset(nestedParsedReqBody.get());
-                    // TODO check if the absolute path return is necessary or relative proxy path is required as we
-                    //      already return some proxy information as part of common call
-                    log.warn(">>> before {} after {}", url, nestedProxyUri.getProxyUri());
-                    respbody = respbody.replace("url( " + url + ")", "url(" + nestedProxyUri.getProxyUri() + ")");
-                }
-
-                log.warn("f {} :: origin {} :: cookie {}", fileName, origin, body.getCookie());
-                HttpHeaders respHeaders = resp.getHeaders();
-                // Get the Content-Type information from response and set it directly into the s3 bucket
-                Map<String, String> metadata = new HashMap<>(3);
-                for (Map.Entry<String, List<String>> h : respHeaders.entrySet()) {
-                    String headerName = h.getKey();
-                    if (StringUtils.equalsIgnoreCase(headerName, HttpHeaders.CONTENT_TYPE)) {
-                        // https://stackoverflow.com/a/50405667
-                        String contentType = String.join(",", h.getValue());
-                        metadata.put(HttpHeaders.CONTENT_TYPE, contentType);
-                    } else if (StringUtils.equalsIgnoreCase(headerName, HttpHeaders.CONTENT_ENCODING)) {
-                        String contentEncoding = String.join(" ", h.getValue());
-                        metadata.put(HttpHeaders.CONTENT_ENCODING, contentEncoding);
+                    while (urlMatcher.find()) {
+                        nestedUrls.add(urlMatcher.group(1));
                     }
+
+                    for (String url : nestedUrls) {
+                        // TODO resolve relative url
+                        boolean flag=false;
+                        Optional<ParsedReqProxyAsset> nestedParsedReqBody = body.updateUrl(url);
+                        if (nestedParsedReqBody.isEmpty()) continue;
+                        for (String mu : ignoreList) {
+                            if (url.contains(mu)) {
+                                flag = true;
+                                break;
+                            }
+                        }
+                        if(flag) {
+                            respbody = respbody.replace("url( " + url + ")", "url(" + nestedParsedReqBody.get().getOrigin() + ")");
+                        }
+                        else {
+
+                                RespProxyAsset nestedProxyUri = createProxyAsset(nestedParsedReqBody.get());
+                                log.warn(">>> before {} after {}", url, nestedProxyUri.getProxyUri());
+                                if(nestedProxyUri.getProxyUri() == null)
+                                {
+                                    respbody = respbody.replace("url( " + url + ")", "url(" + nestedParsedReqBody.get().getOrigin() + ")");
+                                }
+                                else {
+                                    respbody = respbody.replace("url( " + url + ")", "url(" + nestedProxyUri.getProxyUri() + ")");
+                                }
+
+                            // TODO check if the absolute path return is necessary or relative proxy path is required as we
+                            //      already return some proxy information as part of common call
+
+
+                        }
+                    }
+
+                    log.warn("f {} :: origin {} :: cookie {}", fileName, origin, body.getCookie());
+                    HttpHeaders respHeaders = resp.getHeaders();
+                    // Get the Content-Type information from response and set it directly into the s3 bucket
+                    Map<String, String> metadata = new HashMap<>(3);
+                    for (Map.Entry<String, List<String>> h : respHeaders.entrySet()) {
+                        String headerName = h.getKey();
+                        if (StringUtils.equalsIgnoreCase(headerName, HttpHeaders.CONTENT_TYPE)) {
+                            // https://stackoverflow.com/a/50405667
+                            String contentType = String.join(",", h.getValue());
+                            metadata.put(HttpHeaders.CONTENT_TYPE, contentType);
+                        } else if (StringUtils.equalsIgnoreCase(headerName, HttpHeaders.CONTENT_ENCODING)) {
+                            String contentEncoding = String.join(" ", h.getValue());
+                            metadata.put(HttpHeaders.CONTENT_ENCODING, contentEncoding);
+                        }
+                    }
+
+                    metadata.put("Orig-Url", origin);
+
+                    AssetFilePath assetFilePath = s3Config.getQualifiedPathFor(S3Config.AssetType.ProxyAsset, fileName);
+                    assetFilePath = s3Service.upload(assetFilePath, respbody.getBytes(), metadata);
+
+                    ProxyAsset asset = ProxyAsset.builder()
+                            .rid(hashedOrigin)
+                            .fullOriginUrl(origin)
+                            .proxyUri(assetFilePath.getFilePath())
+                            .httpStatus(status)
+                            .build();
+
+                    ProxyAsset savedAsset = proxyAssetRepo.save(asset);
+                    return RespProxyAsset.from(savedAsset, s3Config);
+
+
+                } else {
+                    log.error("Cannot get asset {} . Empty body or not okay status. Status = {}", origin, status);
+                    return RespProxyAsset.Empty();
                 }
 
-                metadata.put("Orig-Url", origin);
-
-                AssetFilePath assetFilePath = s3Config.getQualifiedPathFor(S3Config.AssetType.ProxyAsset, fileName);
-                assetFilePath = s3Service.upload(assetFilePath, respbody.getBytes(), metadata);
-
-                ProxyAsset asset = ProxyAsset.builder()
-                    .rid(hashedOrigin)
-                    .fullOriginUrl(origin)
-                    .proxyUri(assetFilePath.getFilePath())
-                    .httpStatus(status)
-                    .build();
-
-                ProxyAsset savedAsset = proxyAssetRepo.save(asset);
-                return RespProxyAsset.from(savedAsset, s3Config);
-
-
-            } else {
-                log.error("Cannot get asset {} . Empty body or not okay status. Status = {}", origin, status);
-                return RespProxyAsset.Empty();
-            }
         } catch (HttpStatusCodeException ex) {
             log.error("Cannot get asset {} [Status: {}, resp from server: {}]", origin, ex.getStatusCode(), ex.getResponseBodyAsString());
             ex.printStackTrace();

@@ -35,7 +35,7 @@ Accept: application/json
 
 
 ### proxy asset
-POST {{api-host}}/v1/f/proxyasset
+POST {{api-host}}/v1/proxyasset
 Content-Type: application/json
 
 {
