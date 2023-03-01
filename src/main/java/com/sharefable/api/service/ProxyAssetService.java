@@ -20,6 +20,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestTemplate;
 
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -31,6 +34,8 @@ public class ProxyAssetService {
     private final RestTemplate restClient;
     private final S3Service s3Service;
     private final S3Config s3Config;
+
+    String[] ignoreList = new String[]{"fonts.googleapis.com"};
 
     @Autowired
     public ProxyAssetService(ProxyAssetRepo proxyAssetRepo, RestTemplate restClient, S3Service s3Service, S3Config s3Config) {
@@ -44,6 +49,17 @@ public class ProxyAssetService {
     public RespProxyAsset createProxyAsset(ParsedReqProxyAsset body) {
         String origin = body.getOrigin();
         String hashedOrigin = DigestUtils.sha1Hex(origin);
+
+        try {
+            boolean shouldIgnore = Utils.isUrlPresentInIgnoreList(new URL(origin), ignoreList);
+            if (shouldIgnore) {
+                return RespProxyAsset.from(origin);
+            }
+        } catch (MalformedURLException e) {
+            log.error("Could not match with ignore list as the url {} could not be parsed to URL.", origin);
+            e.printStackTrace();
+        }
+
         Optional<ProxyAsset> proxyAsset = proxyAssetRepo.findProxyAssetByRid(hashedOrigin);
         if (proxyAsset.isPresent()) {
             return RespProxyAsset.from(proxyAsset.get(), s3Config);
@@ -60,51 +76,24 @@ public class ProxyAssetService {
 
         try {
             ResponseEntity<byte[]> resp = this.restClient.exchange(origin, HttpMethod.GET, entity, byte[].class);
-            HttpHeaders nestedRespHeaders = resp.getHeaders();
-            String respContentType = nestedRespHeaders.get(HttpHeaders.CONTENT_TYPE).toString();
+
+            // if css then convert the body to string and parse the body for further urls and process those again
+            // if not then continue with previous code
+
+            String contentType = Utils.getContentTypeFromHeader(resp.getHeaders());
             int status = resp.getStatusCode().value();
             boolean isValidResponse = status >= 200 && status < 300;
-            if (resp.getBody() != null && isValidResponse && respContentType.contains("text/css")) {
+            if (resp.getBody() != null && isValidResponse) {
                 String fileName = Utils.createUuidWord();
-                // TODO ignore list common css registries like google font
-                //      we would only do nested url resolve for css files
-                //      if content type is gzipped or someother value we have to do decompress the file
-                ArrayList<String> ignoreList = new ArrayList<>();
-                ignoreList.add("fonts.googleapis.com");
-                String respbody = new String(resp.getBody());
-                ArrayList<String> nestedUrls = new ArrayList<>();
-                Pattern urlRegex = Pattern.compile("url\\((.*?)\\)");
-                Matcher urlMatcher = urlRegex.matcher(respbody);
+                // TODO if content type is gzipped or someother value we have to do decompress the file
 
-                while (urlMatcher.find()) {
-                    nestedUrls.add(urlMatcher.group(1));
+                byte[] contentBody = resp.getBody();
+
+                if (contentType.contains("css")) {
+                    String resolvedBody = resolveNestedProxyForCssFile(new String(contentBody), body);
+                    contentBody = resolvedBody.getBytes(StandardCharsets.UTF_8);
                 }
-                for (String url : nestedUrls) {
-                    // TODO resolve relative url
-                    boolean flag = false;
-                    Optional<ParsedReqProxyAsset> nestedParsedReqBody = body.updateUrl(url);
-                    if (nestedParsedReqBody.isEmpty()) continue;
-                    for (String mu : ignoreList) {
-                        if (url.contains(mu)) {
-                            flag = true;
-                            break;
-                        }
-                    }
-                    if (flag) {
-                        respbody = respbody.replace("url( " + url + ")", "url(" + nestedParsedReqBody.get().getOrigin() + ")");
-                    } else {
-                        RespProxyAsset nestedProxyUri = createProxyAsset(nestedParsedReqBody.get());
-                        log.warn(">>> before {} after {}", url, nestedProxyUri.getProxyUri());
-                        if (nestedProxyUri.getProxyUri() == null) {
-                            respbody = respbody.replace("url( " + url + ")", "url(" + nestedParsedReqBody.get().getOrigin() + ")");
-                        } else {
-                            respbody = respbody.replace("url( " + url + ")", "url(" + nestedProxyUri.getProxyUri() + ")");
-                        }
-                        // TODO check if the absolute path return is necessary or relative proxy path is required as we
-                        //      already return some proxy information as part of common call
-                    }
-                }
-                log.warn("f {} :: origin {} :: cookie {}", fileName, origin, body.getCookie());
+
                 HttpHeaders respHeaders = resp.getHeaders();
                 // Get the Content-Type information from response and set it directly into the s3 bucket
                 Map<String, String> metadata = new HashMap<>(3);
@@ -112,7 +101,6 @@ public class ProxyAssetService {
                     String headerName = h.getKey();
                     if (StringUtils.equalsIgnoreCase(headerName, HttpHeaders.CONTENT_TYPE)) {
                         // https://stackoverflow.com/a/50405667
-                        String contentType = String.join(",", h.getValue());
                         metadata.put(HttpHeaders.CONTENT_TYPE, contentType);
                     } else if (StringUtils.equalsIgnoreCase(headerName, HttpHeaders.CONTENT_ENCODING)) {
                         String contentEncoding = String.join(" ", h.getValue());
@@ -122,14 +110,14 @@ public class ProxyAssetService {
                 metadata.put("Orig-Url", origin);
 
                 AssetFilePath assetFilePath = s3Config.getQualifiedPathFor(S3Config.AssetType.ProxyAsset, fileName);
-                assetFilePath = s3Service.upload(assetFilePath, respbody.getBytes(), metadata);
+                assetFilePath = s3Service.upload(assetFilePath, contentBody, metadata);
 
                 ProxyAsset asset = ProxyAsset.builder()
-                        .rid(hashedOrigin)
-                        .fullOriginUrl(origin)
-                        .proxyUri(assetFilePath.getFilePath())
-                        .httpStatus(status)
-                        .build();
+                    .rid(hashedOrigin)
+                    .fullOriginUrl(origin)
+                    .proxyUri(assetFilePath.getFilePath())
+                    .httpStatus(status)
+                    .build();
 
                 ProxyAsset savedAsset = proxyAssetRepo.save(asset);
                 return RespProxyAsset.from(savedAsset, s3Config);
@@ -146,5 +134,23 @@ public class ProxyAssetService {
             return RespProxyAsset.Empty();
         }
 
+    }
+
+    private String resolveNestedProxyForCssFile(String content, ParsedReqProxyAsset body) {
+        String respbody = content;
+        ArrayList<String> nestedUrls = new ArrayList<>();
+        Pattern urlRegex = Pattern.compile("url\\((.*?)\\)");
+        Matcher urlMatcher = urlRegex.matcher(respbody);
+        while (urlMatcher.find()) {
+            nestedUrls.add(urlMatcher.group(1));
+        }
+
+        for (String url : nestedUrls) {
+            Optional<ParsedReqProxyAsset> nestedParsedReqBody = body.updateUrl(url);
+            if (nestedParsedReqBody.isEmpty()) continue;
+            RespProxyAsset nestedProxyUri = createProxyAsset(body);
+            respbody = respbody.replace("url(" + url + ")", "url(" + nestedProxyUri.getProxyUri() + ")");
+        }
+        return respbody;
     }
 }
