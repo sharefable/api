@@ -1,3 +1,4 @@
+
 ### health
 # @name=health
 GET {{api-host}}/health
@@ -30,7 +31,7 @@ Content-Type: application/json
 }
 
 ### get user
-GET {{api-host}}/v1/user?id=2
+GET {{api-host}}/v1/user?id=1
 Accept: application/json
 
 
@@ -188,6 +189,7 @@ Content-Type: application/json
   "rid": "untitled-g1qvp22g7qjgu3x5",
   "editData": "{\"v\": \"2023-01-10\", \"lastUpdatedAtUtc\": -1, \"entities\": {}}"
 }
+
 
 
 
