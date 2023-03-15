@@ -19,6 +19,8 @@ public class User extends EntityBase {
     @Column(updatable = false, nullable = false)
     private Long id;
 
+    private String authId;
+
     @Column(nullable = false)
     private String firstName;
 
