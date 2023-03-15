@@ -1,0 +1,1 @@
+ALTER TABLE fable_tour_app.user ADD COLUMN auth_id varchar(50) ;

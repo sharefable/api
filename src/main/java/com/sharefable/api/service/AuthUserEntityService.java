@@ -1,5 +1,7 @@
 package com.sharefable.api.service;
 
+import com.auth0.jwt.JWT;
+import com.auth0.jwt.interfaces.DecodedJWT;
 import com.sharefable.api.auth.UserPrincipal;
 import com.sharefable.api.entity.User;
 import com.sharefable.api.repo.UserRepo;
@@ -31,5 +33,14 @@ public class AuthUserEntityService implements UserDetailsService {
         } else {
             throw new UsernameNotFoundException(userIdStr);
         }
+    }
+    public UserPrincipal getUserFromToken(String token) {
+        DecodedJWT decodedJWT = JWT.decode(token);
+        String authId = decodedJWT.getSubject();
+        User user = userRepo.findUserByAuthId(authId);
+        if(user != null) {
+            new Exception("The user is Already Present");
+        }
+        return new UserPrincipal(user);
     }
 }

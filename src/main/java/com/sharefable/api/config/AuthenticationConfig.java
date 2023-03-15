@@ -18,7 +18,7 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableWebSecurity
 public class AuthenticationConfig {
 
-    @Value("${auth0.audience}")
+    @Value("${auth0.audiences}")
     private String audience;
     @Value("${spring.security.oauth2.resourceserver.jwt.issuer-uri}")
     private String issuer;
@@ -40,10 +40,16 @@ public class AuthenticationConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-          .securityMatcher(Routes.API_V1 + Routes.__BEHIND_LOGIN__ + "/**")
+               .csrf().disable().authorizeHttpRequests()
+                .requestMatchers(Routes.API_V1 + Routes.__BEHIND_LOGIN__ + "/**")
+                .fullyAuthenticated()
+                .anyRequest()
+                .permitAll().and()
                 // This should only be active for dev / staging env
-                .httpBasic(Customizer.withDefaults())
-                 .csrf().disable();
+                .httpBasic(Customizer.withDefaults()).oauth2ResourceServer().jwt().decoder(jwtDecoder());
+                // .csrf().disable();
+
+
         return http.build();
     }
 }
