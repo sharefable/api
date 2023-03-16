@@ -199,13 +199,12 @@ public class ScreenService extends ServiceBase {
         return RespScreen.from(savedScreen);
     }
 
-    public Screen updateScreenProperty(ReqScreenProperty body,User userEntity) {
-        String rid = screenRepo.findById(body.id()).get().getRid();
-        Screen screen = getScreenByRIdWithAuthValidation(rid, userEntity);
+    public RespScreen updateScreenProperty(ReqUpdateScreenProperty body, User userEntity) {
+        Screen screen = getScreenByRIdWithAuthValidation(body.rid(), userEntity);
         if(body.propName().equals("responsive")) {
             screen.setResponsive((Boolean) body.propValue());
         }
         Screen updatedScreen = screenRepo.save(screen);
-        return updatedScreen;
+        return RespScreen.from(updatedScreen);
     }
 }

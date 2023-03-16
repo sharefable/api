@@ -4,7 +4,6 @@ package com.sharefable.api.controller.v1;
 import com.sharefable.api.auth.UserPrincipal;
 import com.sharefable.api.common.ApiResp;
 import com.sharefable.api.controller.Routes;
-import com.sharefable.api.entity.Screen;
 import com.sharefable.api.service.ScreenService;
 import com.sharefable.api.transport.*;
 import lombok.extern.slf4j.Slf4j;
@@ -75,8 +74,8 @@ public class ScreenController {
     }
 
     @RequestMapping(value = Routes.SET_SCREEN_PROPERTY, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ApiResp<Screen> renameTour(@RequestBody ReqScreenProperty body, @AuthenticationPrincipal UserPrincipal principal) {
-        Screen resp = screenService.updateScreenProperty(body, principal.userEntity());
-        return ApiResp.<Screen>builder().data(resp).build();
+    public ApiResp<RespScreen> renameTour(@RequestBody ReqUpdateScreenProperty body, @AuthenticationPrincipal UserPrincipal principal) {
+        RespScreen respScreen = screenService.updateScreenProperty(body, principal.userEntity());
+        return ApiResp.<RespScreen>builder().data(respScreen).build();
     }
 }

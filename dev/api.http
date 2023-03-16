@@ -1,13 +1,3 @@
-# @name=screen_property
-POST {{api-host}}/v1/f/updatescreenproperty
-Authorization: {{auth-header}}
-Content-Type: application/json
-
-{
-  "id": 2,
-  "propName": "responsive",
-  "propValue": true
-}
 ### health
 # @name=health
 GET {{api-host}}/health
@@ -115,6 +105,17 @@ Content-Type: application/json
 {
   "newName": "Lights out and away we go",
   "rid": "hacker-news-z9czhtl128zka745"
+}
+
+### @name=screen_property
+POST {{api-host}}/v1/f/updatescreenproperty
+Authorization: {{auth-header}}
+Content-Type: application/json
+
+{
+  "rid": "test-screens-ddxuogj2cvvzugl1",
+  "propName": "responsive",
+  "propValue": true
 }
 
 ### Get common config
