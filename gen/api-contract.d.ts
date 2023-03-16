@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2023-03-16 16:35:20.
+// Generated using typescript-generator version 2.35.1025 on 2023-03-16 11:25:53.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -53,12 +53,6 @@ export interface ReqRecordEdit {
 export interface ReqRenameGeneric {
     newName: string;
     rid: string;
-}
-
-export interface ReqScreenProperty {
-    rid: string;
-    propName: string;
-    propValue: any;
 }
 
 export interface ReqUpdateScreenProperty {
