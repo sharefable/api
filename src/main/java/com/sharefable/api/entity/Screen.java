@@ -46,6 +46,8 @@ public class Screen extends EntityBase {
     private String url;
 
     private String icon;
+    @Column(nullable = false)
+    private boolean responsive;
 
     // NOTE Although screen <-> tour is defined as many-to-many relationship in database, from logical standpoint
     //      this is a many-one relationship (for the time being). The reason we kept it as many-to-many relationship

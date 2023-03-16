@@ -1,3 +1,13 @@
+# @name=screen_property
+POST {{api-host}}/v1/f/updatescreenproperty
+Authorization: {{auth-header}}
+Content-Type: application/json
+
+{
+  "id": 2,
+  "propName": "responsive",
+  "propValue": true
+}
 ### health
 # @name=health
 GET {{api-host}}/health

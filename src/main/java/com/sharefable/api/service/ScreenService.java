@@ -198,4 +198,14 @@ public class ScreenService extends ServiceBase {
         Screen savedScreen = screenRepo.save(screen);
         return RespScreen.from(savedScreen);
     }
+
+    public Screen updateScreenProperty(ReqScreenProperty body,User userEntity) {
+        String rid = screenRepo.findById(body.id()).get().getRid();
+        Screen screen = getScreenByRIdWithAuthValidation(rid, userEntity);
+        if(body.propName().equals("responsive")) {
+            screen.setResponsive((Boolean) body.propValue());
+        }
+        Screen updatedScreen = screenRepo.save(screen);
+        return updatedScreen;
+    }
 }
