@@ -1,4 +1,4 @@
-package com.sharefable.api.endtoend;
+package com.sharefable.api.e2e;
 
 import com.sharefable.api.common.ApiResp;
 import com.sharefable.api.controller.Routes;
@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 
-public class UserTest extends TestWithRunnerAndSetup{
+public class ReqNewUserTest extends TestWithRunnerAndSetup{
     @SneakyThrows
     @Test
     void testNewUser() {
@@ -24,6 +24,7 @@ public class UserTest extends TestWithRunnerAndSetup{
                 RespUser.class
         );
 
+        Assertions.assertEquals("alanbucks@gmail.com",respUser.getData().getEmail());
         Assertions.assertEquals(ApiResp.ResponseStatus.Success, respUser.getStatus());
     }
 
@@ -58,6 +59,7 @@ public class UserTest extends TestWithRunnerAndSetup{
                 RespUser.class
         );
 
+        Assertions.assertEquals("alanwhite@gmail.com",respUser.getData().getEmail());
         Assertions.assertEquals(ApiResp.ResponseStatus.Success, respUser.getStatus());
 
         ApiResp<RespUser> getUser= sendRequest(
@@ -66,6 +68,7 @@ public class UserTest extends TestWithRunnerAndSetup{
                 RespUser.class
         );
 
+        Assertions.assertEquals("alanwhite@gmail.com",respUser.getData().getEmail());
         Assertions.assertEquals(ApiResp.ResponseStatus.Success, getUser.getStatus());
     }
 

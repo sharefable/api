@@ -44,6 +44,7 @@ public class Main {
         for (Settings setting : settings) {
             hm.put(setting.getK(), setting.getV());
         }
+        log.warn(">>>> Current_schema_version {}",hm.get("CURRENT_SCHEMA_VERSION"));
         return new AppSettings(
             SchemaVersion.of(hm.get("CURRENT_SCHEMA_VERSION"))
         );

@@ -1,4 +1,4 @@
-package com.sharefable.api.endtoend;
+package com.sharefable.api.e2e;
 
 import com.sharefable.api.common.ApiResp;
 import com.sharefable.api.controller.Routes;
@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 
-public class OrgTest extends TestWithRunnerAndSetup {
+public class ReqNewOrgTest extends TestWithRunnerAndSetup {
     @SneakyThrows
     @Test
     void testNewOrgCreationWithoutThumbnail() {

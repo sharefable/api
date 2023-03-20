@@ -1,4 +1,4 @@
-package com.sharefable.api.endtoend;
+package com.sharefable.api.e2e;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.PropertyAccessor;

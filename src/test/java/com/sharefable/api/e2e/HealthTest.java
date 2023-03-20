@@ -1,4 +1,4 @@
-package com.sharefable.api.endtoend;
+package com.sharefable.api.e2e;
 
 import com.sharefable.api.common.ApiResp;
 import com.sharefable.api.controller.Routes;

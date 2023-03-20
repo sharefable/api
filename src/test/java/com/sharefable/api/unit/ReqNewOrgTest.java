@@ -1,12 +1,12 @@
 package com.sharefable.api.unit;
 
-import com.sharefable.api.endtoend.TestWithRunnerAndSetup;
+import com.sharefable.api.e2e.TestWithRunnerAndSetup;
 import com.sharefable.api.transport.ObjectValidationResult;
 import com.sharefable.api.transport.ReqNewOrg;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-public class OrgTest extends TestWithRunnerAndSetup {
+public class ReqNewOrgTest extends TestWithRunnerAndSetup {
     @Test
     void testRequestOfNewOrgWithOrgName() {
         ReqNewOrg newOrg = new ReqNewOrg("google", null);
