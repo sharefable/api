@@ -53,6 +53,11 @@ public class WorkspaceController {
 
     @RequestMapping(value = Routes.NEW_USER, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
     public ApiResp<RespUser> newUser(@RequestBody ReqNewUser body) {
+        if(body.firstName().equals("") || body.email().equals("")) {
+            return ApiResp.<RespUser>builder().status(ApiResp.ResponseStatus.Failure)
+                    .errCode(ApiResp.ErrorCode.IllegalArgs)
+                    .errStr("First name or email can't be empty").build();
+        }
         RespUser user = wsService.newUser(body);
         return ApiResp.<RespUser>builder().status(ApiResp.ResponseStatus.Success).data(user).build();
     }
@@ -60,6 +65,9 @@ public class WorkspaceController {
     @RequestMapping(value = Routes.GET_USER, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
     public ApiResp<RespUser> getUser(@RequestParam Long id) {
         RespUser resp = wsService.getUserEntity(id);
+        if(resp.getId() == null) {
+            return ApiResp.<RespUser>builder().errCode(ApiResp.ErrorCode.NotFound).errStr("User Not Found").build();
+        }
         return ApiResp.<RespUser>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
     }
 
