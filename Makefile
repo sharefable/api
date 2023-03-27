@@ -45,10 +45,18 @@ env:
 
 
 # --------------------------------------------------------------
-# Command for application build + execution setps
+# Command for application build + execution steps
 # --------------------------------------------------------------
 build:
 	mvn clean compile
 
 run:
 	mvn spring-boot:run
+
+containerize:
+	docker build -t fable-api .
+
+# If you are running this in local make sure in env.idea file
+# DB_CONN_URL=jdbc:mysql://host.docker.internal:3306 is set:3306
+container-run:
+	docker rm fa; docker run --name fa --env-file env.idea -p 8080:8080 fable-api
