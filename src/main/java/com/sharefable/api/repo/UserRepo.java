@@ -10,4 +10,6 @@ public interface UserRepo extends CrudRepository<User, Long> {
 
     @Query(value = "SELECT u from User u where u.authId =?1")
     User findUserByAuthId(String authId);
+
+    User findUserByEmail(String email);
 }

@@ -1,19 +1,21 @@
 package com.sharefable.api.controller.v1;
 
 
+import com.sharefable.api.auth.AuthUser;
 import com.sharefable.api.auth.UserPrincipal;
 import com.sharefable.api.common.ApiResp;
 import com.sharefable.api.controller.Routes;
+import com.sharefable.api.entity.User;
 import com.sharefable.api.service.ScreenService;
 import com.sharefable.api.transport.*;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List;
 import java.util.Optional;
 
 import static org.springframework.http.HttpStatus.NOT_FOUND;
@@ -21,13 +23,9 @@ import static org.springframework.http.HttpStatus.NOT_FOUND;
 @RestController
 @RequestMapping(Routes.API_V1)
 @Slf4j
+@RequiredArgsConstructor
 public class ScreenController {
     private final ScreenService screenService;
-
-    @Autowired
-    public ScreenController(ScreenService screenService) {
-        this.screenService = screenService;
-    }
 
     @RequestMapping(value = Routes.NEW_SCREEN, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
     public ApiResp<RespScreen> newScreen(@RequestBody ReqNewScreen body, @AuthenticationPrincipal UserPrincipal principal) {
@@ -44,10 +42,22 @@ public class ScreenController {
     }
 
     @RequestMapping(value = Routes.GET_ALL_SCREENS, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ApiResp<RespScreen[]> getAllScreensForOrg(@AuthenticationPrincipal UserPrincipal principal) {
-        Long orgId = principal.userEntity().getBelongsToOrg();
-        List<RespScreen> allScreens = screenService.getAllScreensForOrg(orgId);
-        return ApiResp.<RespScreen[]>builder().status(ApiResp.ResponseStatus.Success).data(allScreens.toArray(RespScreen[]::new)).build();
+    @PreAuthorize("hasAuthority(@Perm.READ_SCREEN)")
+    public ApiResp<RespScreen[]> getAllScreensForOrg(
+        @AuthUser User user
+        /*JwtAuthenticationToken auth*/ /*@AuthenticationPrincipal UserPrincipal principal*/) {
+        log.warn(">>> user resolved as {}", user);
+//        String name = auth.getName();
+//        log.warn(">>>jwt name {}", name);
+//        Map<String, Object> claims = auth.getToken().getClaims();
+//        for (Map.Entry<String, Object> item : claims.entrySet()) {
+//            log.warn(">>> jwt claims {} :: {}", item.getKey(), item.getValue());
+//        }
+
+//        Long orgId = principal.userEntity().getBelongsToOrg();
+//        List<RespScreen> allScreens = screenService.getAllScreensForOrg(orgId);
+//        return ApiResp.<RespScreen[]>builder().status(ApiResp.ResponseStatus.Success).data(allScreens.toArray(RespScreen[]::new)).build();
+        return ApiResp.<RespScreen[]>builder().status(ApiResp.ResponseStatus.Success).data(new RespScreen[]{}).build();
     }
 
     @RequestMapping(value = Routes.GET_SCREEN, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
