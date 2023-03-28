@@ -8,8 +8,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 
-import java.util.Map;
-import java.util.Set;
 
 @Slf4j
 @Service
@@ -22,14 +20,7 @@ public class UserService {
         this.userRepo = userRepo;
     }
 
-    public User getUserFromJwt(Jwt jwt) {
-        String subject = jwt.getSubject();
-        log.warn("~~~ subject {}", subject);
-        Map<String, Object> claims = jwt.getClaims();
-        Set<Map.Entry<String, Object>> entries = claims.entrySet();
-        for (Map.Entry<String, Object> entry : entries) {
-            log.warn("~~~ entry {} :: {}", entry.getKey(), entry.getValue());
-        }
-        return this.userRepo.findUserByEmail(subject);
+    public User getUser(Jwt jwt) {
+        return this.userRepo.findUserByAuthId(jwt.getSubject());
     }
 }
