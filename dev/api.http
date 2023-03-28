@@ -3,6 +3,11 @@
 # @name=health
 GET {{api-host}}/health
 
+### callback user
+# @name=callabck_user
+GET {{api-host}}/v1/callback
+Authorization: {{auth-header}}
+
 ### create org
 # @name=new_org
 POST {{api-host}}/v1/neworg
@@ -20,7 +25,7 @@ Authorization: {{auth-header}}
 Accept: application/json
 
 ### create user
-POST {{api-host}}/v1/newuser
+GET {{api-host}}/v1/newuser
 Content-Type: application/json
 
 {

@@ -7,6 +7,6 @@ import java.lang.annotation.*;
 @Target({ElementType.PARAMETER, ElementType.TYPE})
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
-@AuthenticationPrincipal(expression = "@userService.getUserFromJwt(#this)")
+@AuthenticationPrincipal(expression = "@userService.getUser(#this)")
 public @interface AuthUser {
 }
