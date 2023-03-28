@@ -1,4 +1,4 @@
-package com.sharefable.api.transport;
+package com.sharefable.api.auth;
 
 import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;

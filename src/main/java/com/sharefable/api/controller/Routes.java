@@ -4,10 +4,9 @@ public interface Routes {
     String __BEHIND_LOGIN__ = "/f"; // f => behind spring security [F]ilters for authentication
     String HEALTH = "/health";
     String API_V1 = "/v1";
-    String NEW_ORG = /* __BEHIND_LOGIN__ + */ "/neworg";  // TODO uncomment this once the login is implemented
+    String NEW_ORG = __BEHIND_LOGIN__ + "/neworg";  // TODO uncomment this once the login is implemented
     String GET_ORG = __BEHIND_LOGIN__ + "/org";
-    String NEW_USER = "/newuser";
-    String GET_USER = "/user";
+    String GET_USER = __BEHIND_LOGIN__ + "/user";
     String PROXY_ASSET = __BEHIND_LOGIN__ + "/proxyasset";
     String NEW_SCREEN = __BEHIND_LOGIN__ + "/newscreen";
     String GET_ALL_SCREENS = __BEHIND_LOGIN__ + "/screens";

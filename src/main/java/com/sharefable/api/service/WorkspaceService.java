@@ -16,11 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.net.URL;
-import java.util.*;
-
-/*
- * TODO upon implementation of authentication check if the users have access to certain entity
- */
+import java.util.Optional;
 
 @Service
 @Slf4j
@@ -58,20 +54,6 @@ public class WorkspaceService extends ServiceBase {
     public RespOrg getOrgByRId(String id) {
         Optional<Org> org = orgRepo.findFirstByRid(id);
         return org.map(RespOrg::from).orElse(RespOrg.Empty());
-    }
-
-    @Transactional
-    public RespUser newUser(ReqNewUser body) {
-        User user = User.builder()
-            .firstName(body.firstName())
-            .lastName(body.lastName())
-            .email(body.email())
-            .avatar(body.avatar())
-            .belongsToOrg(body.belongsToOrg())
-            .build();
-
-        User savedUser = userRepo.save(user);
-        return RespUser.from(savedUser);
     }
 
     @Transactional
