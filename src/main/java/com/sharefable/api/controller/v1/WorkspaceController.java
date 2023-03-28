@@ -7,9 +7,10 @@ import com.sharefable.api.controller.Routes;
 import com.sharefable.api.entity.User;
 import com.sharefable.api.service.WorkspaceService;
 import com.sharefable.api.transport.*;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.util.Base64Utils;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,15 +20,10 @@ import java.util.Optional;
 @RestController
 @RequestMapping(Routes.API_V1)
 @Slf4j
+@RequiredArgsConstructor
 public class WorkspaceController {
     private final WorkspaceService wsService;
     private final AppSettings settings;
-
-    @Autowired
-    public WorkspaceController(WorkspaceService wsService, AppSettings settings) {
-        this.wsService = wsService;
-        this.settings = settings;
-    }
 
     @RequestMapping(value = Routes.NEW_ORG, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
     public ApiResp<RespOrg> createNewOrg(@RequestBody ReqNewOrg body) {
@@ -51,10 +47,11 @@ public class WorkspaceController {
         return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Success).data(org).build();
     }
 
-    @RequestMapping(value = Routes.NEW_USER, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ApiResp<RespUser> newUser(@RequestBody ReqNewUser body) {
-        RespUser user = wsService.newUser(body);
-        return ApiResp.<RespUser>builder().status(ApiResp.ResponseStatus.Success).data(user).build();
+    @RequestMapping(value = Routes.GET_USER, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ApiResp<RespUser> newUser(@AuthUser User user) {
+        RespUser respUser = RespUser.from(user);
+        // add additional flags like userNotPartOfOrg
+        return ApiResp.<RespUser>builder().status(ApiResp.ResponseStatus.Success).data(respUser).build();
     }
 
     @RequestMapping(value = Routes.GET_USER, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -73,6 +70,7 @@ public class WorkspaceController {
     }
 
 
+    @PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
     @RequestMapping(value = Routes.UPLOAD_LINK, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
     public ApiResp<RespUploadUrl> getPresignedUrl(
         @RequestParam("te") String contentTypeEncoded,
@@ -81,12 +79,5 @@ public class WorkspaceController {
         String contentType = new String(Base64Utils.decodeFromString(contentTypeEncoded), StandardCharsets.UTF_8);
         RespUploadUrl resp = wsService.getPreSignedUrlToUploadFile(user, contentType, maybeExtension);
         return ApiResp.<RespUploadUrl>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
-    }
-
-
-    @RequestMapping(value = Routes.USER, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ApiResp<RespUser> getUser(@AuthUser User user) {
-        RespUser respUser = RespUser.from(user);
-       return ApiResp.<RespUser>builder().status(ApiResp.ResponseStatus.Success).data(respUser).build();
     }
 }

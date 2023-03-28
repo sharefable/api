@@ -3,11 +3,6 @@
 # @name=health
 GET {{api-host}}/health
 
-### callback user
-# @name=callabck_user
-GET {{api-host}}/v1/callback
-Authorization: {{auth-header}}
-
 ### create org
 # @name=new_org
 POST {{api-host}}/v1/neworg

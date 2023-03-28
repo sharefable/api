@@ -9,24 +9,21 @@ import com.sharefable.api.transport.ReqNewTour;
 import com.sharefable.api.transport.ReqRecordEdit;
 import com.sharefable.api.transport.ReqRenameGeneric;
 import com.sharefable.api.transport.RespTour;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 import java.util.Optional;
 
 @RestController
 @RequestMapping(Routes.API_V1)
 @Slf4j
+@RequiredArgsConstructor
 public class TourController {
     private final TourService tourService;
-
-    @Autowired
-    public TourController(TourService tourService) {
-        this.tourService = tourService;
-    }
 
     @RequestMapping(value = Routes.GET_ALL_TOURS, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAuthority(@Perm.READ_TOUR)")
@@ -45,8 +42,8 @@ public class TourController {
     }
 
     @RequestMapping(value = Routes.GET_TOUR, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
-    public ApiResp<RespTour> getScreenByRId(@RequestParam("rid") String rId, @RequestParam("s") Optional<Boolean> shouldGetScreens) {
+    @PreAuthorize("hasAuthority(@Perm.READ_TOUR)")
+    public ApiResp<RespTour> getTourByRId(@RequestParam("rid") String rId, @RequestParam("s") Optional<Boolean> shouldGetScreens) {
         RespTour tour = tourService.getTourByRid(rId, shouldGetScreens.orElse(Boolean.FALSE));
         return ApiResp.<RespTour>builder().data(tour).build();
     }
