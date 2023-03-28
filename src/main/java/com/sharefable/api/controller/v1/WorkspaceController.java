@@ -47,17 +47,11 @@ public class WorkspaceController {
         return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Success).data(org).build();
     }
 
-    @RequestMapping(value = Routes.GET_USER, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+    @RequestMapping(value = Routes.GET_USER, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
     public ApiResp<RespUser> newUser(@AuthUser User user) {
         RespUser respUser = RespUser.from(user);
         // add additional flags like userNotPartOfOrg
         return ApiResp.<RespUser>builder().status(ApiResp.ResponseStatus.Success).data(respUser).build();
-    }
-
-    @RequestMapping(value = Routes.GET_USER, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ApiResp<RespUser> getUser(@RequestParam Long id) {
-        RespUser resp = wsService.getUserEntity(id);
-        return ApiResp.<RespUser>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
     }
 
     @RequestMapping(value = Routes.GET_COMMON_CONFIG, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
