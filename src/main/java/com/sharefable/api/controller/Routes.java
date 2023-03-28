@@ -24,4 +24,5 @@ public interface Routes {
     String RENAME_SCREEN = __BEHIND_LOGIN__ + "/renamescreen";
     String UPDATE_SCREEN_PROPERTY = __BEHIND_LOGIN__ + "/updatescreenproperty";
     String CALLBACK = "/callback";
+    String USER = __BEHIND_LOGIN__ + "/user";
 }

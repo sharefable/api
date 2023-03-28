@@ -12,8 +12,8 @@ import com.sharefable.api.transport.RespTour;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 import java.util.Optional;
 
@@ -29,6 +29,7 @@ public class TourController {
     }
 
     @RequestMapping(value = Routes.GET_ALL_TOURS, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("hasAuthority(@Perm.READ_TOUR)")
     public ApiResp<RespTour[]> getAllTours(@AuthUser User user) {
         Long orgId = user.getBelongsToOrg();
         List<RespTour> allTours = tourService.getAllToursForOrg(orgId);
@@ -36,6 +37,7 @@ public class TourController {
     }
 
     @RequestMapping(value = Routes.NEW_TOUR, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
     public ApiResp<RespTour> newTour(@RequestBody ReqNewTour body, @AuthUser User user) {
         ReqNewTour req = body.normalizeDisplayName();
         RespTour tour = tourService.createNewTour(req, user);
@@ -43,18 +45,21 @@ public class TourController {
     }
 
     @RequestMapping(value = Routes.GET_TOUR, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
     public ApiResp<RespTour> getScreenByRId(@RequestParam("rid") String rId, @RequestParam("s") Optional<Boolean> shouldGetScreens) {
         RespTour tour = tourService.getTourByRid(rId, shouldGetScreens.orElse(Boolean.FALSE));
         return ApiResp.<RespTour>builder().data(tour).build();
     }
 
     @RequestMapping(value = Routes.RECORD_TOUR_EDIT, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
     public ApiResp<RespTour> recordEdit(@RequestBody ReqRecordEdit body, @AuthUser User user) {
         RespTour resp = tourService.updateEditForTour(body, user);
         return ApiResp.<RespTour>builder().data(resp).build();
     }
 
     @RequestMapping(value = Routes.RENAME_TOUR, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
     public ApiResp<RespTour> renameTour(@RequestBody ReqRenameGeneric body, @AuthUser User user) {
         ReqRenameGeneric nBody = body.normalizeDisplayName();
         RespTour resp = tourService.renameTour(nBody, user);

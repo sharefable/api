@@ -1,19 +1,15 @@
 package com.sharefable.api.controller.v1;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.sharefable.api.auth.AuthUser;
 import com.sharefable.api.common.ApiResp;
 import com.sharefable.api.config.AppSettings;
 import com.sharefable.api.controller.Routes;
 import com.sharefable.api.entity.User;
-import com.sharefable.api.service.UserService;
 import com.sharefable.api.service.WorkspaceService;
 import com.sharefable.api.transport.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.util.Base64Utils;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,14 +21,12 @@ import java.util.Optional;
 @Slf4j
 public class WorkspaceController {
     private final WorkspaceService wsService;
-    private final UserService userService;
     private final AppSettings settings;
 
     @Autowired
-    public WorkspaceController(WorkspaceService wsService, AppSettings settings,UserService userService) {
+    public WorkspaceController(WorkspaceService wsService, AppSettings settings) {
         this.wsService = wsService;
         this.settings = settings;
-        this.userService = userService;
     }
 
     @RequestMapping(value = Routes.NEW_ORG, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -90,12 +84,9 @@ public class WorkspaceController {
     }
 
 
-    @RequestMapping(value = Routes.CALLBACK, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ApiResp<RespUser> createUser(@AuthUser User user) throws JsonProcessingException {
-
-        log.warn(">>> {}",SecurityContextHolder.getContext().getAuthentication().getPrincipal());
-        Jwt jwt = (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-       RespUser resp = wsService.createNewUser(jwt);
-       return ApiResp.<RespUser>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
+    @RequestMapping(value = Routes.USER, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ApiResp<RespUser> getUser(@AuthUser User user) {
+        RespUser respUser = RespUser.from(user);
+       return ApiResp.<RespUser>builder().status(ApiResp.ResponseStatus.Success).data(respUser).build();
     }
 }
