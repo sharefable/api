@@ -1,7 +1,5 @@
 package com.sharefable.api.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sharefable.api.common.AssetFilePath;
 import com.sharefable.api.common.Utils;
 import com.sharefable.api.config.AppSettings;
@@ -14,12 +12,10 @@ import com.sharefable.api.transport.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.net.URL;
-import java.sql.Timestamp;
 import java.util.*;
 
 /*
@@ -110,54 +106,5 @@ public class WorkspaceService extends ServiceBase {
             .filename(filename)
             .build();
     }
-    public AuthUser getUserFromJwt(Jwt jwt) throws JsonProcessingException {
-        String subject = jwt.getSubject();
-        log.warn("~~~ subject {}", subject);
-        Map<String, Object> claims = jwt.getClaims();
-        Set<Map.Entry<String, Object>> entries = claims.entrySet();
-        AuthUser authUser = null;
-        for (Map.Entry<String, Object> entry : entries) {
-            log.warn("~~~ entry {} :: {}", entry.getKey(), entry.getValue());
-            if(Objects.equals(entry.getKey(), "https://identity.sharefable.com/user")) {
-                Object value = entry.getValue();
-                authUser = convertObjectToAuthUser(value);
-                log.warn(">>> json/AuthUesr {} ", authUser);
-                break;
 
-            }
-        }
-        return authUser;
-    }
-
-    public AuthUser convertObjectToAuthUser(Object value) throws JsonProcessingException {
-        ObjectMapper objectMapper = new ObjectMapper();
-        String json = objectMapper.writeValueAsString(value);
-
-        return objectMapper.readValue(json, AuthUser.class);
-    }
-
-    public RespUser createNewUser(Jwt jwt) throws JsonProcessingException {
-        log.warn(">>>{}", jwt.getSubject());
-        User users = userRepo.findUserByAuthId(jwt.getSubject());
-        if( users == null) {
-           AuthUser user =  getUserFromJwt(jwt);
-            String[] firstname = user.email().split("@");
-            log.warn(">>> firstname {} ", firstname);
-            User newUser = User.builder()
-                    .email(user.email())
-                    .avatar(user.picture())
-                    .belongsToOrg(1L)
-                    .authId(jwt.getSubject())
-                    .firstName(firstname[0])
-                    .build();
-            User createdUser = userRepo.save(newUser);
-
-            return RespUser.from(createdUser);
-        }
-
-        Timestamp time = new Timestamp(System.currentTimeMillis());
-        userRepo.setUpdatedAt(time,jwt.getSubject());
-
-        return RespUser.from(userRepo.findUserByAuthId(jwt.getSubject()));
-    }
 }
