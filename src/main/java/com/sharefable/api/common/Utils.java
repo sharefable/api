@@ -168,4 +168,11 @@ public interface Utils {
         }
         return false;
     }
+
+    static String getDomainFromEmail(String email) {
+        Pattern pattern = Pattern.compile("@(\\S+)");
+        Matcher matcher = pattern.matcher(email);
+        return  matcher.find() ? matcher.group(1) : null;
+    }
+
 }

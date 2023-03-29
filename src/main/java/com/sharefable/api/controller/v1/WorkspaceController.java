@@ -26,30 +26,46 @@ public class WorkspaceController {
     private final AppSettings settings;
 
     @RequestMapping(value = Routes.NEW_ORG, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ApiResp<RespOrg> createNewOrg(@RequestBody ReqNewOrg body) {
+    public ApiResp<RespOrg> createNewOrg(@RequestBody ReqNewOrg body, @AuthUser User user) {
         ObjectValidationResult validation = body.validate();
         if (!validation.isValid()) {
             return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Failure).errCode(ApiResp.ErrorCode.IllegalArgs)
                 .errStr(String.join("; ", validation.validationMsg())).build();
         }
         body = body.normalizeDisplayName();
-        RespOrg org = wsService.newOrg(body);
+        RespOrg org = wsService.newOrg(body, user);
+        if(org.getRid() == null) {
+            return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Failure).errCode(ApiResp.ErrorCode.IllegalArgs)
+                    .errStr(String.join("; ", "Domain mismatch")).build();
+        }
         return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Success).data(org).build();
     }
 
-    @RequestMapping(value = Routes.GET_ORG, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ApiResp<RespOrg> getOrg(@RequestParam("rid") Optional<String> rId) {
-        if (rId.isEmpty()) {
-            return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Failure).errCode(ApiResp.ErrorCode.IllegalArgs)
-                .errStr("Missing parameter").build();
+//    @RequestMapping(value = Routes.GET_ORG, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+//    public ApiResp<RespOrg> getOrg(@RequestParam("rid") Optional<String> rId) {
+//        if (rId.isEmpty()) {
+//            return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Failure).errCode(ApiResp.ErrorCode.IllegalArgs)
+//                .errStr("Missing parameter").build();
+//        }
+//        RespOrg org = wsService.getOrgByRId(rId.get());
+//        return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Success).data(org).build();
+//    }
+
+    @RequestMapping(value = Routes.SET_USER_ORG, method = RequestMethod.PUT, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ApiResp<RespOrg> setUserOrg(@AuthUser User user) {
+        RespOrg org = wsService.getOrg(user);
+        if(org.getRid() == null) {
+            return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Failure).errCode(ApiResp.ErrorCode.NotFound)
+               .errStr("Org not found").build();
         }
-        RespOrg org = wsService.getOrgByRId(rId.get());
         return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Success).data(org).build();
     }
 
     @RequestMapping(value = Routes.GET_USER, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
     public ApiResp<RespUser> newUser(@AuthUser User user) {
-        RespUser respUser = RespUser.from(user);
+
+        RespUser respUser = wsService.respUserBasedOnOrganization(user);
+        log.warn(">>> resp {}", respUser.getOrgCreated());
         // add additional flags like userNotPartOfOrg
         return ApiResp.<RespUser>builder().status(ApiResp.ResponseStatus.Success).data(respUser).build();
     }

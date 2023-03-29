@@ -34,7 +34,6 @@ public class UserService {
         User newUser = User.builder()
             .email(user.email())
             .avatar(user.picture())
-            .belongsToOrg(1L)
             .authId(authId)
             .firstName(user.givenName)
             .lastName(user.familyName)
