@@ -44,7 +44,6 @@ public class ScreenController {
     @RequestMapping(value = Routes.GET_ALL_SCREENS, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAuthority(@Perm.READ_SCREEN)")
     public ApiResp<RespScreen[]> getAllScreensForOrg(@AuthUser User user) {
-        log.warn(">>> user resolved as {}", user);
         Long orgId = user.getBelongsToOrg();
         List<RespScreen> allScreens = screenService.getAllScreensForOrg(orgId);
         return ApiResp.<RespScreen[]>builder().status(ApiResp.ResponseStatus.Success).data(allScreens.toArray(RespScreen[]::new)).build();
