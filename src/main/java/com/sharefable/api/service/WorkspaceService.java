@@ -7,8 +7,10 @@ import com.sharefable.api.config.S3Config;
 import com.sharefable.api.entity.Org;
 import com.sharefable.api.entity.User;
 import com.sharefable.api.repo.OrgRepo;
-import com.sharefable.api.repo.UserRepo;
-import com.sharefable.api.transport.*;
+import com.sharefable.api.transport.ReqNewOrg;
+import com.sharefable.api.transport.RespCommonConfig;
+import com.sharefable.api.transport.RespOrg;
+import com.sharefable.api.transport.RespUploadUrl;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,15 +24,13 @@ import java.util.Optional;
 @Slf4j
 public class WorkspaceService extends ServiceBase {
     private final OrgRepo orgRepo;
-    private final UserRepo userRepo;
     private final S3Config s3Config;
     private final S3Service s3Service;
 
     @Autowired
-    public WorkspaceService(OrgRepo orgRepo, UserRepo userRepo, S3Service s3Service, S3Config s3Config, AppSettings settings) {
+    public WorkspaceService(OrgRepo orgRepo, S3Service s3Service, S3Config s3Config, AppSettings settings) {
         super(settings, s3Service, s3Config);
         this.orgRepo = orgRepo;
-        this.userRepo = userRepo;
         this.s3Config = s3Config;
         this.s3Service = s3Service;
     }
@@ -54,12 +54,6 @@ public class WorkspaceService extends ServiceBase {
     public RespOrg getOrgByRId(String id) {
         Optional<Org> org = orgRepo.findFirstByRid(id);
         return org.map(RespOrg::from).orElse(RespOrg.Empty());
-    }
-
-    @Transactional
-    public RespUser getUserEntity(Long id) {
-        Optional<User> user = userRepo.findById(id);
-        return user.map(RespUser::from).orElse(RespUser.Empty());
     }
 
     public void getCommonConfig(RespCommonConfig.RespCommonConfigBuilder builder) {

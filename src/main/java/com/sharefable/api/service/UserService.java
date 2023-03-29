@@ -23,10 +23,11 @@ public class UserService {
 
     public User getOrCreateUserFromJwt(Jwt jwt) throws JsonProcessingException {
         Map<String, Object> claims = jwt.getClaims();
-        String userDetailsClaim = claims.get("https://identity.sharefable.com/user").toString();
-        UserClaimFromAuth0 userClaimFromAuth0 = objectMapper.readValue(userDetailsClaim, UserClaimFromAuth0.class);
+        Object userDetailsClaim = claims.get("https://identity.sharefable.com/user");
+        String userDetailsClaimStr = objectMapper.writeValueAsString(userDetailsClaim);
+        UserClaimFromAuth0 userClaimFromAuth0 = objectMapper.readValue(userDetailsClaimStr, UserClaimFromAuth0.class);
         Optional<User> maybeUser = this.userRepo.findUserByEmail(userClaimFromAuth0.email());
-        return maybeUser.orElse(createNewUserIfNotExist(userClaimFromAuth0, jwt.getSubject()));
+        return maybeUser.orElseGet(() -> createNewUserIfNotExist(userClaimFromAuth0, jwt.getSubject()));
     }
 
     public User createNewUserIfNotExist(UserClaimFromAuth0 user, String authId) {
