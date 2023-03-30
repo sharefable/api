@@ -26,7 +26,7 @@ public class WorkspaceController {
     private final AppSettings settings;
 
     @RequestMapping(value = Routes.NEW_ORG, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ApiResp<RespOrg> createNewOrg(@RequestBody ReqNewOrg body, @AuthUser User user) {
+    public ApiResp<RespOrg> createNewOrg(@RequestBody ReqNewOrg body, @AuthUser User user) throws Exception {
         ObjectValidationResult validation = body.validate();
         if (!validation.isValid()) {
             return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Failure).errCode(ApiResp.ErrorCode.IllegalArgs)
@@ -36,13 +36,13 @@ public class WorkspaceController {
         RespOrg org = wsService.newOrg(body, user);
         if(org.getRid() == null) {
             return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Failure).errCode(ApiResp.ErrorCode.IllegalArgs)
-                    .errStr(String.join("; ", "Domain mismatch")).build();
+                    .errStr("Organisation already present").build();
         }
         return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Success).data(org).build();
     }
 
     @RequestMapping(value = Routes.GET_ORG, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ApiResp<RespOrg> getOrg(@AuthUser User user) {
+    public ApiResp<RespOrg> getOrgForUser(@AuthUser User user) throws Exception {
        RespOrg org = wsService.getOrgByEmail(user.getEmail());
         if(org.getRid() == null) {
             return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Failure).errCode(ApiResp.ErrorCode.NotFound)
@@ -51,9 +51,9 @@ public class WorkspaceController {
        return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Success).data(org).build();
     }
 
-    @RequestMapping(value = Routes.SET_USER_ORG, method = RequestMethod.PUT, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ApiResp<RespOrg> setUserOrg(@RequestParam("rid") String rId, @AuthUser User user) {
-        RespOrg org = wsService.setOrg(rId, user);
+    @RequestMapping(value = Routes.SET_USER_ORG, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ApiResp<RespOrg> assignDefaultOrgForUserUsingDomain(@AuthUser User user) throws Exception {
+        RespOrg org = wsService.setOrgForUser(user);
         return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Success).data(org).build();
     }
 
@@ -62,7 +62,6 @@ public class WorkspaceController {
 
         RespUser respUser = wsService.respUserBasedOnOrganization(user);
         log.warn(">>> resp {}", respUser.getOrgCreated());
-        // add additional flags like userNotPartOfOrg
         return ApiResp.<RespUser>builder().status(ApiResp.ResponseStatus.Success).data(respUser).build();
     }
 

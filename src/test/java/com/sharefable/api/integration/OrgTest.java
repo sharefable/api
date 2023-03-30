@@ -14,7 +14,7 @@ public class OrgTest extends TestWithRunnerAndSetup {
     @SneakyThrows
     @Test
     void testNewOrgCreationWithoutThumbnail() {
-        ReqNewOrg newOrgReq = new ReqNewOrg("Acme", null, "hello@acme.com");
+        ReqNewOrg newOrgReq = new ReqNewOrg("Acme", null);
 
         String str = mapToJson(newOrgReq);
         ApiResp<RespOrg> newOrgResp = sendRequest(

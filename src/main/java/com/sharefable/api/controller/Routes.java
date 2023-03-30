@@ -5,9 +5,9 @@ public interface Routes {
     String HEALTH = "/health";
     String API_V1 = "/v1";
     String NEW_ORG = __BEHIND_LOGIN__ + "/neworg";  // TODO uncomment this once the login is implemented
-    String GET_ORG = __BEHIND_LOGIN__ + "/org";
-    String GET_USER = __BEHIND_LOGIN__ + "/user";
+    String GET_ORG = __BEHIND_LOGIN__ + "/getorg";
     String SET_USER_ORG = __BEHIND_LOGIN__ + "/setuserorg";
+    String GET_USER = __BEHIND_LOGIN__ + "/user";
     String PROXY_ASSET = __BEHIND_LOGIN__ + "/proxyasset";
     String NEW_SCREEN = __BEHIND_LOGIN__ + "/newscreen";
     String GET_ALL_SCREENS = __BEHIND_LOGIN__ + "/screens";

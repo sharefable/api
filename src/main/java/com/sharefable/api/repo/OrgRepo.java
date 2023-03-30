@@ -10,5 +10,5 @@ import java.util.Optional;
 public interface OrgRepo extends CrudRepository<Org, Long> {
     Optional<Org> findFirstByRid(String rId);
 
-    Optional<Org> findOrgByDomain(String email);
+    Optional<Org> findOrgByDomain(String emailDomain);
 }

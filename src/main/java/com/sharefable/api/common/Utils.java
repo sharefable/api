@@ -169,10 +169,13 @@ public interface Utils {
         return false;
     }
 
-    static String getDomainFromEmail(String email) {
+    static String getDomainFromEmail(String email) throws Exception {
         Pattern pattern = Pattern.compile("@(\\S+)");
         Matcher matcher = pattern.matcher(email);
-        return  matcher.find() ? matcher.group(1) : null;
+       if ( matcher.find() ) {
+           return  matcher.group(1);
+       }
+       throw new Exception("Email is not valid to create domain");
     }
 
 }

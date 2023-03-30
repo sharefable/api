@@ -10,8 +10,7 @@ Authorization: {{auth-header}}
 Content-Type: application/json
 
 {
-  "displayName": "Acme",
-  "domain": "gmail.com"
+  "displayName": "Acme"
 }
 
 ### get org
@@ -22,8 +21,8 @@ Accept: application/json
 
 
 ### set org
-# @name=set_org
-PUT {{api-host}}/v1/f/setuserorg?rid=acme-4q2je970lu28hcpp
+# @name=set_org_for_user
+POST {{api-host}}/v1/f/setuserorg
 Authorization: {{auth-header}}
 Accept: application/json
 
