@@ -41,23 +41,19 @@ public class WorkspaceController {
         return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Success).data(org).build();
     }
 
-//    @RequestMapping(value = Routes.GET_ORG, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-//    public ApiResp<RespOrg> getOrg(@RequestParam("rid") Optional<String> rId) {
-//        if (rId.isEmpty()) {
-//            return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Failure).errCode(ApiResp.ErrorCode.IllegalArgs)
-//                .errStr("Missing parameter").build();
-//        }
-//        RespOrg org = wsService.getOrgByRId(rId.get());
-//        return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Success).data(org).build();
-//    }
-
-    @RequestMapping(value = Routes.SET_USER_ORG, method = RequestMethod.PUT, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ApiResp<RespOrg> setUserOrg(@AuthUser User user) {
-        RespOrg org = wsService.getOrg(user);
+    @RequestMapping(value = Routes.GET_ORG, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ApiResp<RespOrg> getOrg(@AuthUser User user) {
+       RespOrg org = wsService.getOrgByEmail(user.getEmail());
         if(org.getRid() == null) {
             return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Failure).errCode(ApiResp.ErrorCode.NotFound)
-               .errStr("Org not found").build();
+                    .errStr("Org not found").build();
         }
+       return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Success).data(org).build();
+    }
+
+    @RequestMapping(value = Routes.SET_USER_ORG, method = RequestMethod.PUT, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ApiResp<RespOrg> setUserOrg(@RequestParam("rid") String rId, @AuthUser User user) {
+        RespOrg org = wsService.setOrg(rId, user);
         return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Success).data(org).build();
     }
 

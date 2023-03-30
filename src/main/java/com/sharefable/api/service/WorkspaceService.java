@@ -60,24 +60,25 @@ public class WorkspaceService extends ServiceBase {
         return org.map(RespOrg::from).orElse(RespOrg.Empty());
     }
 
-    @Transactional
-    public RespOrg getOrg(User user) {
-        String domain = Utils.getDomainFromEmail(user.getEmail());
+    @Transactional(readOnly = true)
+    public RespOrg getOrgByEmail(String email) {
+        String domain = Utils.getDomainFromEmail(email);
         Optional<Org> org = orgRepo.findOrgByDomain(domain);
-        if(org.isEmpty()) {
-            return RespOrg.Empty();
-        }
+        return org.map(RespOrg::from).orElse(RespOrg.Empty());
+    }
+
+    @Transactional
+    public RespOrg setOrg(String rId,User user) {
+        Optional<Org> org = orgRepo.findFirstByRid(rId);
         userRepo.updateUserOrg(org.get().getId(), user.getId());
         return RespOrg.from(org.get());
     }
 
     @Transactional(readOnly = true)
     public RespUser respUserBasedOnOrganization(User user) {
-        String domain = Utils.getDomainFromEmail(user.getEmail());
-        log.warn(">>> domain {}", domain);
-        Optional<Org> org = orgRepo.findOrgByDomain(domain);
+        Optional<User> getUser = userRepo.findUserByEmail(user.getEmail());
         RespUser respUser = RespUser.from(user);
-        if(org.isEmpty()) {
+        if(getUser.get().getBelongsToOrg() == null) {
             respUser.setOrgCreated(false);
             return respUser;
         }

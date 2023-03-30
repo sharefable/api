@@ -31,6 +31,5 @@ public class User extends EntityBase {
 
     private String avatar;
 
-    @Column(nullable = false)
     private Long belongsToOrg;
 }
