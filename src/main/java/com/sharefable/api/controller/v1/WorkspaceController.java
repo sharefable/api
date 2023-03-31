@@ -51,17 +51,16 @@ public class WorkspaceController {
        return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Success).data(org).build();
     }
 
-    @RequestMapping(value = Routes.SET_USER_ORG, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+    @RequestMapping(value = Routes.SET_USER_ORG, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
     public ApiResp<RespOrg> assignDefaultOrgForUserUsingDomain(@AuthUser User user) throws Exception {
         RespOrg org = wsService.setOrgForUser(user);
         return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Success).data(org).build();
     }
 
     @RequestMapping(value = Routes.GET_USER, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ApiResp<RespUser> newUser(@AuthUser User user) {
+    public ApiResp<RespUser> newUser(@AuthUser User user) throws Exception {
 
         RespUser respUser = wsService.respUserBasedOnOrganization(user);
-        log.warn(">>> resp {}", respUser.getOrgCreated());
         return ApiResp.<RespUser>builder().status(ApiResp.ResponseStatus.Success).data(respUser).build();
     }
 

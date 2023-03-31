@@ -79,10 +79,12 @@ public class WorkspaceService extends ServiceBase {
     }
 
     @Transactional(readOnly = true)
-    public RespUser respUserBasedOnOrganization(User user) {
+    public RespUser respUserBasedOnOrganization(User user) throws Exception {
         Optional<User> getUser = userRepo.findUserByEmail(user.getEmail());
         RespUser respUser = RespUser.from(user);
-        respUser.setOrgCreated(getUser.get().getBelongsToOrg() != null);
+        respUser.setUserPartOfOrg(getUser.get().getBelongsToOrg() != null);
+        Optional<Org> org = orgRepo.findOrgByDomain(Utils.getDomainFromEmail(user.getEmail()));
+        respUser.setOrgPresentforUser(org.isPresent());
         return respUser;
     }
 

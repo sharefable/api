@@ -10,7 +10,7 @@ Authorization: {{auth-header}}
 Content-Type: application/json
 
 {
-  "displayName": "Acme"
+  "displayName": "gmail"
 }
 
 ### get org
@@ -22,7 +22,7 @@ Accept: application/json
 
 ### set org
 # @name=set_org_for_user
-POST {{api-host}}/v1/f/setuserorg
+GET {{api-host}}/v1/f/setuserorg
 Authorization: {{auth-header}}
 Accept: application/json
 
