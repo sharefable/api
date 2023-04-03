@@ -8,6 +8,7 @@ public interface Routes {
     String GET_ORG = __BEHIND_LOGIN__ + "/getorg";
     String SET_USER_ORG = __BEHIND_LOGIN__ + "/setuserorg";
     String GET_USER = __BEHIND_LOGIN__ + "/user";
+    String UPDATE_USER = __BEHIND_LOGIN__ + "/updateuser";
     String PROXY_ASSET = __BEHIND_LOGIN__ + "/proxyasset";
     String NEW_SCREEN = __BEHIND_LOGIN__ + "/newscreen";
     String GET_ALL_SCREENS = __BEHIND_LOGIN__ + "/screens";

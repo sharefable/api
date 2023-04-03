@@ -7,5 +7,5 @@ package com.sharefable.api.transport;
  */
 
 @GenerateTSDef
-public record ReqNewUser(String firstName, String lastName, String email, String avatar, Long belongsToOrg) {
+public record ReqNewUser(String firstName, String lastName) {
 }

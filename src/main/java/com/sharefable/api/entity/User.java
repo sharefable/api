@@ -21,7 +21,6 @@ public class User extends EntityBase {
 
     private String authId;
 
-    @Column(nullable = false)
     private String firstName;
 
     private String lastName;

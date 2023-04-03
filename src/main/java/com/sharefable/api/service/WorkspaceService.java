@@ -56,6 +56,16 @@ public class WorkspaceService extends ServiceBase {
         return RespOrg.Empty();
     }
 
+    @Transactional
+    public RespUser updateUserFirstAndLastName(ReqNewUser body, User user) {
+        Optional<User> userByEmail = userRepo.findUserByEmail(user.getEmail());
+        User retrievedUser  = userByEmail.get();
+        retrievedUser.setFirstName(body.firstName());
+        retrievedUser.setLastName(body.lastName());
+        User savedUser = userRepo.save(retrievedUser);
+        return RespUser.from(savedUser);
+    }
+
     @Transactional(readOnly = true)
     public RespOrg getOrgByRId(String id) {
         Optional<Org> org = orgRepo.findFirstByRid(id);

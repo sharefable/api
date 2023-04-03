@@ -64,6 +64,13 @@ public class WorkspaceController {
         return ApiResp.<RespUser>builder().status(ApiResp.ResponseStatus.Success).data(respUser).build();
     }
 
+    @RequestMapping(value = Routes.UPDATE_USER, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ApiResp<RespUser> updateUserName(@RequestBody ReqNewUser body, @AuthUser User user) {
+
+        RespUser respUser = wsService.updateUserFirstAndLastName(body,user);
+        return ApiResp.<RespUser>builder().status(ApiResp.ResponseStatus.Success).data(respUser).build();
+    }
+
     @RequestMapping(value = Routes.GET_COMMON_CONFIG, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
     public ApiResp<RespCommonConfig> getCommonConfig() {
         RespCommonConfig.RespCommonConfigBuilder builder = RespCommonConfig.builder();
