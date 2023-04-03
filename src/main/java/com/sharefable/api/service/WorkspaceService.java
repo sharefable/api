@@ -58,11 +58,9 @@ public class WorkspaceService extends ServiceBase {
 
     @Transactional
     public RespUser updateUserFirstAndLastName(ReqNewUser body, User user) {
-        Optional<User> userByEmail = userRepo.findUserByEmail(user.getEmail());
-        User retrievedUser  = userByEmail.get();
-        retrievedUser.setFirstName(body.firstName());
-        retrievedUser.setLastName(body.lastName());
-        User savedUser = userRepo.save(retrievedUser);
+        user.setFirstName(body.firstName());
+        user.setLastName(body.lastName());
+        User savedUser = userRepo.save(user);
         return RespUser.from(savedUser);
     }
 
