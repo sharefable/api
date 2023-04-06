@@ -41,7 +41,7 @@ public class WorkspaceService extends ServiceBase {
         String rid = Utils.createReadableId(displayName);
         String emailDomain = Utils.getDomainFromEmail(user.getEmail());
         Optional<Org> mayBeOrg = orgRepo.findOrgByDomain(emailDomain);
-        if(mayBeOrg.isEmpty()) {
+        if (mayBeOrg.isEmpty()) {
             Org.OrgBuilder orgBuilder = Org.builder().displayName(displayName).domain(emailDomain).rid(rid);
             if (StringUtils.isNotBlank(body.thumbnail())) {
                 Optional<AssetFilePath> assetFilePath = uploadBase64ImageToS3(body.thumbnail(), S3Config.AssetType.Common);
@@ -88,11 +88,17 @@ public class WorkspaceService extends ServiceBase {
 
     @Transactional(readOnly = true)
     public RespUser respUserBasedOnOrganization(User user) throws Exception {
-        Optional<User> getUser = userRepo.findUserByEmail(user.getEmail());
         RespUser respUser = RespUser.from(user);
-        respUser.setUserPartOfOrg(getUser.get().getBelongsToOrg() != null);
-        Optional<Org> org = orgRepo.findOrgByDomain(Utils.getDomainFromEmail(user.getEmail()));
-        respUser.setOrgPresentforUser(org.isPresent());
+        boolean isUserPartOfAnOrg = user.getBelongsToOrg() != null;
+        respUser.setPartOfOrg(isUserPartOfAnOrg);
+        if (!isUserPartOfAnOrg) {
+            // If user is not part of an org then find out is there implicit org that is present as part of user's
+            // email domain
+            Optional<Org> mayBeOrg = orgRepo.findOrgByDomain(Utils.getDomainFromEmail(user.getEmail()));
+            respUser.setImplicitOrgFoundForUser(mayBeOrg.isPresent());
+        } else {
+            respUser.setImplicitOrgFoundForUser(true);
+        }
         return respUser;
     }
 
