@@ -30,5 +30,7 @@ public class User extends EntityBase {
 
     private String avatar;
 
+    private Boolean domainBlacklisted;
+
     private Long belongsToOrg;
 }

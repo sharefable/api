@@ -2,10 +2,12 @@
 // This rule adds the authenticated user's email address to the access token.
 
 function addEmailToAccessToken(user, context, callback) {
+    // This rule adds the authenticated user's email address to the access token.
+
     var namespace = 'https://identity.sharefable.com/user';
     context.accessToken[namespace] = {
-        familyName: user.family_name,
-        givenName: user.given_name,
+        familyName: user.family_name || '',
+        givenName: user.given_name || '',
         picture: user.picture,
         email: user.email
     };

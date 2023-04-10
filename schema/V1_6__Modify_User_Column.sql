@@ -1,1 +1,0 @@
-ALTER TABLE fable_tour_app.user MODIFY COLUMN first_name VARCHAR(100) NULL ;

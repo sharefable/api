@@ -1,39 +1,16 @@
-
 ### health
 # @name=health
 GET {{api-host}}/health
 
-### create org
-# @name=new_org
-POST {{api-host}}/v1/f/neworg
+
+### get user
+GET {{api-host}}/v1/f/iam
 Authorization: {{auth-header}}
 Content-Type: application/json
 
-{
-  "displayName": "gmail"
-}
-
-### get org
-# @name=get_org
-GET {{api-host}}/v1/f/getorg
-Authorization: {{auth-header}}
-Accept: application/json
-
-
-### set org
-# @name=set_org_for_user
-GET {{api-host}}/v1/f/setuserorg
-Authorization: {{auth-header}}
-Accept: application/json
-
-
-### create user
-GET {{api-host}}/v1/f/user
-Authorization: {{auth-header}}
-Content-Type: application/json
 
 ### update user
-POST {{api-host}}/v1/f/updateuser
+POST {{api-host}}/v1/f/updateuserprop
 Authorization: {{auth-header}}
 Content-Type: application/json
 
@@ -41,11 +18,6 @@ Content-Type: application/json
   "firstName": "Alan",
   "lastName": "James"
 }
-
-
-### get user
-GET {{api-host}}/v1/user?id=1
-Accept: application/json
 
 
 ### proxy asset - auth issue
