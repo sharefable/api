@@ -53,10 +53,19 @@ build:
 run:
 	mvn spring-boot:run
 
+containerize: export SERVICE_NAME=`jq -r '.SERVICE_NAME' service.json`
+containerize: export AWS_ORG=`aws sts get-caller-identity --query "Account" --output text`
+containerize: export ECR_IMAGE_TAG=$(AWS_ORG).dkr.ecr.ap-southeast-1.amazonaws.com/$(SERVICE_NAME):$(v)
 containerize:
-	docker build -t fable-api .
+	@if [ -z "$(v)" ]; then \
+        echo "[v]ersion is mandatory. Usage: make containerize v=2.1.0"; \
+        false ; \
+	fi
+	@echo "ECR tag: $(ECR_IMAGE_TAG)"
+	docker build -t $(SERVICE_NAME) -t $(ECR_IMAGE_TAG) .
+	docker push $(ECR_IMAGE_TAG)
 
 # If you are running this in local make sure in env.idea file
-# DB_CONN_URL=jdbc:mysql://host.docker.internal:3306 is set:3306
+# DB_CONN_URL=jdbc:mysql://host.docker.internal:3306 is set
 container-run:
 	docker rm fa; docker run --name fa --env-file env.idea -p 8080:8080 fable-api
