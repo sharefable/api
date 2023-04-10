@@ -76,8 +76,8 @@ public class ScreenController {
     }
 
     @RequestMapping(value = Routes.UPDATE_SCREEN_PROPERTY, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ApiResp<RespScreen> renameTour(@RequestBody ReqUpdateScreenProperty body, @AuthenticationPrincipal UserPrincipal principal) {
-        RespScreen respScreen = screenService.updateScreenProperty(body, principal.userEntity());
+    public ApiResp<RespScreen> renameTour(@RequestBody ReqUpdateScreenProperty body, @AuthUser User user) {
+        RespScreen respScreen = screenService.updateScreenProperty(body, user);
         return ApiResp.<RespScreen>builder().data(respScreen).build();
     }
 }
