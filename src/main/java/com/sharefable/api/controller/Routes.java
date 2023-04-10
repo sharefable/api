@@ -11,9 +11,11 @@ public interface Routes {
 
     /* === Routes with authentication === */
     String __BEHIND_LOGIN__ = "/f"; // f => behind spring security [F]ilters for authentication
-    String ASSIGN_IMPLICIT_USER_ORG = __BEHIND_LOGIN__ + "/assgnimplorg";
     String IAM = __BEHIND_LOGIN__ + "/iam";
-    String UPDATE_USER_PROP = __BEHIND_LOGIN__ + "/updateuserprop";
+    String NEW_ORG = __BEHIND_LOGIN__ + "/neworg";
+    String GET_ORG_FOR_USER = __BEHIND_LOGIN__ + "/orgforiam";
+    String ASSIGN_IMPLICIT_USER_ORG = __BEHIND_LOGIN__ + "/assgnimplorg";
+    String UPDATE_USER_PROP = __BEHIND_LOGIN__ + "/userprop";
     String PROXY_ASSET = __BEHIND_LOGIN__ + "/proxyasset";
     String NEW_SCREEN = __BEHIND_LOGIN__ + "/newscreen";
     String GET_ALL_SCREENS = __BEHIND_LOGIN__ + "/screens";
