@@ -15,6 +15,7 @@ import org.springframework.util.Base64Utils;
 import org.springframework.web.bind.annotation.*;
 
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Optional;
 
 @RestController
@@ -26,31 +27,44 @@ public class WorkspaceController {
     private final AppSettings settings;
 
     @RequestMapping(value = Routes.NEW_ORG, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ApiResp<RespOrg> createNewOrg(@RequestBody ReqNewOrg body) {
+    public ApiResp<RespOrg> createNewOrg(@RequestBody ReqNewOrg body, @AuthUser User user) {
         ObjectValidationResult validation = body.validate();
         if (!validation.isValid()) {
-            return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Failure).errCode(ApiResp.ErrorCode.IllegalArgs)
-                .errStr(String.join("; ", validation.validationMsg())).build();
+            String reasons = String.join("; ", validation.validationMsg());
+            log.error("Could not create org, reason {}", reasons);
+            return ApiResp.<RespOrg>builder()
+                .status(ApiResp.ResponseStatus.Failure)
+                .errCode(ApiResp.ErrorCode.IllegalArgs)
+                .errStr(reasons)
+                .build();
         }
         body = body.normalizeDisplayName();
-        RespOrg org = wsService.newOrg(body);
+        RespOrg org = wsService.createNewOrgAndAssignUserToIt(body, user);
         return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Success).data(org).build();
     }
 
-    @RequestMapping(value = Routes.GET_ORG, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ApiResp<RespOrg> getOrg(@RequestParam("rid") Optional<String> rId) {
-        if (rId.isEmpty()) {
-            return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Failure).errCode(ApiResp.ErrorCode.IllegalArgs)
-                .errStr("Missing parameter").build();
-        }
-        RespOrg org = wsService.getOrgByRId(rId.get());
-        return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Success).data(org).build();
+    @RequestMapping(value = Routes.GET_ORG_FOR_USER, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ApiResp<List<RespOrg>> getOrgForUser(@AuthUser User user) {
+        List<RespOrg> org = wsService.getOrgByEmail(user.getEmail());
+        return ApiResp.<List<RespOrg>>builder().status(ApiResp.ResponseStatus.Success).data(org).build();
     }
 
-    @RequestMapping(value = Routes.GET_USER, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+    @RequestMapping(value = Routes.ASSIGN_IMPLICIT_USER_ORG, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ApiResp<RespUser> assignDefaultOrgForUserUsingDomain(@AuthUser User user) {
+        RespUser updatedUser = wsService.assignUserToImplicitOrg(user);
+        return ApiResp.<RespUser>builder().status(ApiResp.ResponseStatus.Success).data(updatedUser).build();
+    }
+
+    @RequestMapping(value = Routes.IAM, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
     public ApiResp<RespUser> newUser(@AuthUser User user) {
-        RespUser respUser = RespUser.from(user);
-        // add additional flags like userNotPartOfOrg
+        RespUser respUser = wsService.getUserWithOrgData(user);
+        return ApiResp.<RespUser>builder().status(ApiResp.ResponseStatus.Success).data(respUser).build();
+    }
+
+    @RequestMapping(value = Routes.UPDATE_USER_PROP, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ApiResp<RespUser> updateUserName(@RequestBody ReqUpdateUser body, @AuthUser User user) {
+        body = body.normalize();
+        RespUser respUser = wsService.updateUserFirstAndLastName(body, user);
         return ApiResp.<RespUser>builder().status(ApiResp.ResponseStatus.Success).data(respUser).build();
     }
 
