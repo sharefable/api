@@ -1,6 +1,7 @@
 package com.sharefable.api.entity;
 
 import com.sharefable.api.transport.RespScreen;
+import com.sharefable.api.transport.ScreenType;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -49,6 +50,10 @@ public class Screen extends EntityBase {
 
     @Column(nullable = false)
     private Boolean responsive;
+
+    @Enumerated(EnumType.STRING)
+    @Column(columnDefinition = "integer default 1", nullable = false)
+    private ScreenType type;
 
     // NOTE Although screen <-> tour is defined as many-to-many relationship in database, from logical standpoint
     //      this is a many-one relationship (for the time being). The reason we kept it as many-to-many relationship
