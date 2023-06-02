@@ -10,7 +10,7 @@ public record ReqNewScreen(
         Optional<String> url,
         Optional<String> thumbnail, // base64 image data
         Optional<String> favIcon,
-        String type,
+        ScreenType type,
         Optional<String> contentType,
         String body
 ) {

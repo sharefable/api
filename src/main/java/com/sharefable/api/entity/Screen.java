@@ -51,8 +51,7 @@ public class Screen extends EntityBase {
     @Column(nullable = false)
     private Boolean responsive;
 
-    @Enumerated(EnumType.STRING)
-    @Column(columnDefinition = "integer default 1", nullable = false)
+    @Enumerated(value = EnumType.ORDINAL)
     private ScreenType type;
 
     // NOTE Although screen <-> tour is defined as many-to-many relationship in database, from logical standpoint

@@ -12,6 +12,4 @@ public interface ScreenRepo extends CrudRepository<Screen, Long> {
     List<Screen> findAllByBelongsToOrgOrderByUpdatedAtDesc(Long belongsToOrgId);
 
     Optional<Screen> findByRid(String rid);
-
-    Optional<Screen> findById(Long id);
 }

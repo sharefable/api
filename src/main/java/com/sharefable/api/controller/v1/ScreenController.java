@@ -1,7 +1,5 @@
 package com.sharefable.api.controller.v1;
 
-
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.sharefable.api.auth.AuthUser;
 import com.sharefable.api.common.ApiResp;
 import com.sharefable.api.controller.Routes;
@@ -29,19 +27,21 @@ public class ScreenController {
 
     @RequestMapping(value = Routes.NEW_SCREEN, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAuthority(@Perm.WRITE_SCREEN)")
-    public ApiResp<RespScreen> newScreen(@RequestBody ReqNewScreen body, @AuthUser User user) throws JsonProcessingException {
+    public ApiResp<RespScreen> newScreen(@RequestBody ReqNewScreen body, @AuthUser User user) {
         ReqNewScreen req = body.normalizeDisplayName();
         RespScreen resp = screenService.createNewScreen(req, user);
         return ApiResp.<RespScreen>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
     }
 
     @RequestMapping(value = Routes.CREATE_THUMBNAIL, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ApiResp<RespScreen> createThumbnail(@RequestBody ReqThumbnailCreation body)  {
-        RespScreen respScreen= screenService.resizeImage(body.screenId());
+    @PreAuthorize("hasAuthority(@Perm.WRITE_SCREEN)")
+    public ApiResp<RespScreen> createThumbnail(@RequestBody ReqThumbnailCreation body) {
+        RespScreen respScreen= screenService.resizeImage(body);
         return ApiResp.<RespScreen>builder().status(ApiResp.ResponseStatus.Success).data(respScreen).build();
     }
 
     @RequestMapping(value = Routes.ASSOCIATE_SCREEN_TO_TOUR, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("hasAuthority(@Perm.WRITE_SCREEN)")
     public ApiResp<RespScreen> assignScreenToTour(@RequestBody ReqScreenTour body) {
         RespScreen respScreen= screenService.assignScreenToTour(body);
         return ApiResp.<RespScreen>builder().status(ApiResp.ResponseStatus.Success).data(respScreen).build();

@@ -1,6 +1,5 @@
 package com.sharefable.api.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -31,6 +30,7 @@ import java.net.URL;
 import java.util.*;
 import java.util.List;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 @Service
@@ -52,38 +52,41 @@ public class ScreenService extends ServiceBase {
     }
 
     @Transactional
-    public RespScreen createNewScreen(ReqNewScreen req, User createdByUser) throws JsonProcessingException {
+    public RespScreen createNewScreen(ReqNewScreen req, User createdByUser) {
         String prefixHash = Utils.createUuidWord();
-        Screen screen = new Screen();
-                screen.setCreatedBy(createdByUser);
-                screen.setDisplayName(req.name());
-                screen.setRid(Utils.createReadableId(req.name()));
-                screen.setAssetPrefixHash(prefixHash);
-                screen.setBelongsToOrg(createdByUser.getBelongsToOrg());
-                screen.setIcon(req.favIcon().orElse(null));
-                screen.setResponsive(false);
-                screen.setParentScreenId(req.normalizedParentId());
-                screen.setUrl(req.url().orElse(""));
+        Screen screen = Screen.builder()
+                .rid(Utils.createReadableId(req.name()))
+                .createdBy(createdByUser)
+                .url(req.url().orElse(""))
+                .displayName(req.name())
+                .assetPrefixHash(prefixHash)
+                .belongsToOrg(createdByUser.getBelongsToOrg())
+                .icon(req.favIcon().orElse(""))
+                .responsive(false)
+                .parentScreenId(req.normalizedParentId())
+                .build();
 
-        if(req.type().equalsIgnoreCase("img")) {
-            AssetFilePath assetFilePathForImgFile = s3Config.getQualifiedPathFor(S3Config.AssetType.Screen,prefixHash,S3Config.getEntityFiles().imgFile().filename());
-            String contentType = "image/" + req.contentType().get();
-            URL presignedUrlToUploadImageScreen = s3Service.preSignedUrl(assetFilePathForImgFile, contentType);
-
-            String docTree = updateDocTree(req.body(), assetFilePathForImgFile.getS3UriToFile());
-            uploadDataFileToS3(docTree, prefixHash, S3Config.getEntityFiles().dataFile(), S3Config.AssetType.Screen);
+        if(req.type() == ScreenType.Img) {
+            AssetFilePath assetFilePathForImgFile = s3Config.getQualifiedPathFor(S3Config.AssetType.Screen, prefixHash, S3Config.getEntityFiles().imgFile().filename());
+            URL presignedUrlToUploadImageScreen = s3Service.preSignedUrl(assetFilePathForImgFile, req.contentType().get());
             screen.setType(ScreenType.Img);
-            Screen storedScreen = screenRepo.save(screen);
-            RespScreen respScreen = RespScreen.from(storedScreen);
-            respScreen.setUploadUrl(Optional.ofNullable(presignedUrlToUploadImageScreen.toString()));
+            String docTree = updateDocTree(req.body(), assetFilePathForImgFile.getS3UriToFile());
 
+            CompletableFuture<Optional<AssetFilePath>> uploadDocTree = CompletableFuture.supplyAsync(() -> Optional.ofNullable(uploadDataFileToS3(docTree, prefixHash, S3Config.getEntityFiles().dataFile(), S3Config.AssetType.Screen)));
+            CompletableFuture<Screen> saveScreen = CompletableFuture.supplyAsync(() -> screenRepo.save(screen));
+
+            CompletableFuture<Void> combinedFuture = CompletableFuture.allOf(uploadDocTree, saveScreen);
+            combinedFuture.join();
+
+            RespScreen respScreen = RespScreen.from(saveScreen.join());
+            respScreen.setUploadUrl(Optional.ofNullable(presignedUrlToUploadImageScreen.toString()));
             return respScreen;
         }
         Callable<Optional<AssetFilePath>> screenFileUploader =
             () -> Optional.ofNullable(uploadDataFileToS3(req.body(), prefixHash, S3Config.getEntityFiles().dataFile(), S3Config.AssetType.Screen));
 
         Callable<Optional<AssetFilePath>> thumbnailUploader =
-            () -> uploadBase64ImageToS3(req.thumbnail().orElse(null), S3Config.AssetType.Common);
+            () -> uploadBase64ImageToS3(req.thumbnail().orElse(""), S3Config.AssetType.Common);
 
         try {
             List<Optional<AssetFilePath>> assetFiles = Utils.runInParallel(screenFileUploader, thumbnailUploader);
@@ -93,7 +96,7 @@ public class ScreenService extends ServiceBase {
             if (thumbnailFile.isPresent()) {
                 thumbnailFilePath = thumbnailFile.get().getFilePath();
             }
-            screen.setType(ScreenType.SerDoc);
+            screen.setType(ScreenType.SerDom);
             screen.setThumbnail(thumbnailFilePath);
             Screen storedScreen = screenRepo.save(screen);
             return RespScreen.from(storedScreen);
@@ -104,25 +107,27 @@ public class ScreenService extends ServiceBase {
         }
     }
 
-    public String updateDocTree(String docTree, String imageScreenUrl) throws JsonProcessingException {
-        String replacedDocTree = docTree.replace("\n", "\\n").replace("\t", "\\t");
-        JsonNode jsonNode = objectMapper.readTree(replacedDocTree);
-        updateSrcAttrToImgScrPath(jsonNode, imageScreenUrl);
-        return jsonNode.toString();
+    public String updateDocTree(String docTree, String imageScreenUrl) {
+        JsonNode jsonNode;
+        try {
+            jsonNode = objectMapper.readTree(docTree);
+            updateSrcAttrToImgScrPath(jsonNode, imageScreenUrl);
+            return jsonNode.toString();
+        } catch (Exception e) {
+            log.error("Error while reading the doc tree: {}", e.getMessage());
+            throw new RuntimeException("Something went wrong while updating the doc tree");
+        }
     }
 
-    public void updateSrcAttrToImgScrPath(JsonNode node, String srcAttrValue) {
+    public void  updateSrcAttrToImgScrPath(JsonNode node, String srcAttrValue) {
         if (node.isObject()) {
-            JsonNode nameNode = node.get("name");
-            if (nameNode != null && "img".equalsIgnoreCase(nameNode.asText())) {
-                JsonNode attrsNode = node.get("attrs");
-                if (attrsNode != null && attrsNode.isObject()) {
-                    ((ObjectNode) attrsNode).put("src", srcAttrValue);
-                }
+            if (node.has("src")) {
+                ((ObjectNode) node).put("src", srcAttrValue);
+            } else {
+                node.fields().forEachRemaining(entry -> updateSrcAttrToImgScrPath(entry.getValue(), srcAttrValue));
             }
-            node.fields().forEachRemaining(entry -> updateSrcAttrToImgScrPath(entry.getValue(), srcAttrValue));
         } else if (node.isArray()) {
-            node.forEach(element -> updateSrcAttrToImgScrPath(element, srcAttrValue));
+            node.elements().forEachRemaining(childNode -> updateSrcAttrToImgScrPath(childNode, srcAttrValue));
         }
     }
 
@@ -190,39 +195,50 @@ public class ScreenService extends ServiceBase {
         }
     }
 
-    public RespScreen resizeImage(Long screenId){
-        Optional<Screen> screen = screenRepo.findById(screenId);
+    public RespScreen resizeImage(ReqThumbnailCreation body) {
+        Optional<Screen> screen = screenRepo.findById(body.screenId());
+        if (screen.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, String.format("Screen with id %s not found", body.screenId()));
+        }
         Screen retrivedScreen = screen.get();
         String prefixHash = retrivedScreen.getAssetPrefixHash();
         String base64Prefix = "data:image/jpeg;base64,";
         int newWidth = 360;
         int newHeight = 240;
-        byte[] resizedImageBytes = new byte[0];
-        AssetFilePath pathToUploadImage = s3Config.getQualifiedPathFor(S3Config.AssetType.Screen, prefixHash,
-                                                   S3Config.getEntityFiles().imgFile().filename());
+        byte[] resizedImageBytes ;
+        AssetFilePath pathToUploadImage = s3Config.getQualifiedPathFor(S3Config.AssetType.Screen, prefixHash, S3Config.getEntityFiles().imgFile().filename());
+
         try {
             byte[] imageContent = s3Service.getObjectContent(pathToUploadImage);
-            BufferedImage originalImage = ImageIO.read(new ByteArrayInputStream(imageContent));
+            ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(imageContent);
+            BufferedImage originalImage = ImageIO.read(byteArrayInputStream);
+            byteArrayInputStream.close();
+
             BufferedImage resizedImage = new BufferedImage(newWidth, newHeight, BufferedImage.TYPE_INT_RGB);
             Graphics2D g = resizedImage.createGraphics();
             g.drawImage(originalImage, 0, 0, newWidth, newHeight, null);
             g.dispose();
+
             ByteArrayOutputStream bos = new ByteArrayOutputStream();
             ImageIO.write(resizedImage, "jpeg", bos);
             resizedImageBytes = bos.toByteArray();
             bos.close();
+
+            String base64StringOfThumbnail = base64Prefix+Base64.getEncoder().encodeToString(resizedImageBytes);
+            Optional<AssetFilePath> uploadedThumbnailPath= uploadBase64ImageToS3(base64StringOfThumbnail, S3Config.AssetType.Common);
+            if (uploadedThumbnailPath.isEmpty()) {
+                throw new RuntimeException("Thumbnail file path is empty");
+            }
+            retrivedScreen.setThumbnail(uploadedThumbnailPath.get().getFilePath());
+            Screen storedScreen = screenRepo.save(retrivedScreen);
+            return RespScreen.from(storedScreen);
         } catch (IOException e) {
             log.error("Something is wrong while getting the image from s3{}", e.getMessage());
+            throw new RuntimeException(e);
         } catch (Exception e) {
             log.error("Something is wrong while resizing the image {}", e.getMessage());
+            throw new RuntimeException(e);
         }
-        String base64StringOfThumbnail = base64Prefix+Base64.getEncoder().encodeToString(resizedImageBytes);
-        Optional<AssetFilePath> uploadedThumbnailPath= uploadBase64ImageToS3(base64StringOfThumbnail, S3Config.AssetType.Common);
-        retrivedScreen.setThumbnail(uploadedThumbnailPath.get().getFilePath());
-
-        Screen storedScreen = screenRepo.save(retrivedScreen);
-        return RespScreen.from(storedScreen);
-
     }
 
     public RespScreen assignScreenToTour(ReqScreenTour body) {
