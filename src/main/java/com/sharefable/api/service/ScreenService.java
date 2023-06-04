@@ -68,6 +68,9 @@ public class ScreenService extends ServiceBase {
 
         if(req.type() == ScreenType.Img) {
             AssetFilePath assetFilePathForImgFile = s3Config.getQualifiedPathFor(S3Config.AssetType.Screen, prefixHash, S3Config.getEntityFiles().imgFile().filename());
+            if(req.contentType().isEmpty()) {
+                throw new ResponseStatusException(HttpStatus.NOT_ACCEPTABLE, "Image screen must have information about the content-type ");
+            }
             URL presignedUrlToUploadImageScreen = s3Service.preSignedUrl(assetFilePathForImgFile, req.contentType().get());
             screen.setType(ScreenType.Img);
             String docTree = updateDocTree(req.body(), assetFilePathForImgFile.getS3UriToFile());
@@ -111,23 +114,11 @@ public class ScreenService extends ServiceBase {
         JsonNode jsonNode;
         try {
             jsonNode = objectMapper.readTree(docTree);
-            updateSrcAttrToImgScrPath(jsonNode, imageScreenUrl);
-            return jsonNode.toString();
+            JsonNode s = ((ObjectNode) jsonNode.path("docTree").path("chldrn").get(2).path("chldrn").get(1).path("attrs")).put("src", imageScreenUrl);
+            return objectMapper.writeValueAsString(s);
         } catch (Exception e) {
             log.error("Error while reading the doc tree: {}", e.getMessage());
             throw new RuntimeException("Something went wrong while updating the doc tree");
-        }
-    }
-
-    public void  updateSrcAttrToImgScrPath(JsonNode node, String srcAttrValue) {
-        if (node.isObject()) {
-            if (node.has("src")) {
-                ((ObjectNode) node).put("src", srcAttrValue);
-            } else {
-                node.fields().forEachRemaining(entry -> updateSrcAttrToImgScrPath(entry.getValue(), srcAttrValue));
-            }
-        } else if (node.isArray()) {
-            node.elements().forEachRemaining(childNode -> updateSrcAttrToImgScrPath(childNode, srcAttrValue));
         }
     }
 
