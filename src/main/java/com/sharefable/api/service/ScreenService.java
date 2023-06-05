@@ -186,17 +186,22 @@ public class ScreenService extends ServiceBase {
         }
     }
 
-    public RespScreen resizeImage(ReqThumbnailCreation body) {
-        Optional<Screen> screen = screenRepo.findById(body.screenId());
-        if (screen.isEmpty()) {
+    public RespScreen resizeImage(ReqThumbnailCreation body, User user) {
+        Optional<Screen> maybeScreen = screenRepo.findById(body.screenId());
+        if (maybeScreen.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, String.format("Screen with id %s not found", body.screenId()));
         }
-        Screen retrivedScreen = screen.get();
-        String prefixHash = retrivedScreen.getAssetPrefixHash();
+        Screen screen = maybeScreen.get();
+        if(!Objects.equals(screen.getBelongsToOrg(), user.getBelongsToOrg())) {
+            log.error("Can't create thumbnail for screen {} as it's belong to different org. Requested by user {}, belongs to org {}",
+                    body.screenId(), user.getId(), screen.getBelongsToOrg());
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Not enough permission");
+        }
+        String prefixHash = screen.getAssetPrefixHash();
         String base64Prefix = "data:image/jpeg;base64,";
         int newWidth = 360;
         int newHeight = 240;
-        byte[] resizedImageBytes ;
+        byte[] resizedImageBytes;
         AssetFilePath pathToUploadImage = s3Config.getQualifiedPathFor(S3Config.AssetType.Screen, prefixHash, S3Config.getEntityFiles().imgFile().filename());
 
         try {
@@ -220,8 +225,8 @@ public class ScreenService extends ServiceBase {
             if (uploadedThumbnailPath.isEmpty()) {
                 throw new RuntimeException("Thumbnail file path is empty");
             }
-            retrivedScreen.setThumbnail(uploadedThumbnailPath.get().getFilePath());
-            Screen storedScreen = screenRepo.save(retrivedScreen);
+            screen.setThumbnail(uploadedThumbnailPath.get().getFilePath());
+            Screen storedScreen = screenRepo.save(screen);
             return RespScreen.from(storedScreen);
         } catch (IOException e) {
             log.error("Something is wrong while getting the image from s3{}", e.getMessage());
@@ -232,7 +237,7 @@ public class ScreenService extends ServiceBase {
         }
     }
 
-    public RespScreen assignScreenToTour(ReqScreenTour body) {
+    public RespScreen assignScreenToTour(ReqScreenTour body, User user) {
         Long screenId = body.screenId();
         Long tourId = body.tourId();
 
@@ -245,11 +250,15 @@ public class ScreenService extends ServiceBase {
         if (maybeTour.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, String.format("Tour with id %s not found", tourId));
         }
-
+        Screen screen = maybeScreen.get();
         Tour tour = maybeTour.get();
+        if(!Objects.equals(screen.getBelongsToOrg(), user.getBelongsToOrg()) || !Objects.equals(tour.getBelongsToOrg(), user.getBelongsToOrg())) {
+            log.error("Can't assign screen {} for tour {} as it's belong to different org.Requested by user {}, belongs to org {}",
+                    body.screenId(), body.tourId(), user.getId(), user.getBelongsToOrg());
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Not enough permission");
+        }
         Set<Tour> tours = new HashSet<>();
         tours.add(tour);
-        Screen screen = maybeScreen.get();
         screen.setTours(tours);
         Screen storedScreen = screenRepo.save(screen);
         return RespScreen.from(storedScreen);
