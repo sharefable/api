@@ -35,7 +35,7 @@ public class ScreenController {
 
     @RequestMapping(value = Routes.CREATE_THUMBNAIL, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAuthority(@Perm.WRITE_SCREEN)")
-    public ApiResp<RespScreen> createThumbnail(@RequestBody ReqThumbnailCreation body,  @AuthUser User user) {
+    public ApiResp<RespScreen> createThumbnail(@RequestBody ReqThumbnailCreation body, @AuthUser User user) {
         RespScreen respScreen= screenService.resizeImage(body, user);
         return ApiResp.<RespScreen>builder().status(ApiResp.ResponseStatus.Success).data(respScreen).build();
     }

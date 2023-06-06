@@ -114,8 +114,8 @@ public class ScreenService extends ServiceBase {
         JsonNode jsonNode;
         try {
             jsonNode = objectMapper.readTree(docTree);
-            JsonNode s = ((ObjectNode) jsonNode.path("docTree").path("chldrn").get(2).path("chldrn").get(1).path("attrs")).put("src", imageScreenUrl);
-            return objectMapper.writeValueAsString(s);
+            ((ObjectNode) jsonNode.path("docTree").path("chldrn").get(2).path("chldrn").get(1).path("attrs")).put("src", imageScreenUrl);
+            return objectMapper.writeValueAsString(jsonNode);
         } catch (Exception e) {
             log.error("Error while reading the doc tree: {}", e.getMessage());
             throw new RuntimeException("Something went wrong while updating the doc tree");
@@ -239,22 +239,21 @@ public class ScreenService extends ServiceBase {
 
     public RespScreen assignScreenToTour(ReqScreenTour body, User user) {
         Long screenId = body.screenId();
-        Long tourId = body.tourId();
+        String tourRid = body.tourRid();
 
         Optional<Screen> maybeScreen = screenRepo.findById(screenId);
-        Optional<Tour> maybeTour = tourRepo.findById(tourId);
-
+        Optional<Tour> maybeTour = tourRepo.findByRid(tourRid);
         if (maybeScreen.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, String.format("Screen with id %s not found", screenId));
         }
         if (maybeTour.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, String.format("Tour with id %s not found", tourId));
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, String.format("Tour with Rid %s not found", tourRid));
         }
         Screen screen = maybeScreen.get();
         Tour tour = maybeTour.get();
         if(!Objects.equals(screen.getBelongsToOrg(), user.getBelongsToOrg()) || !Objects.equals(tour.getBelongsToOrg(), user.getBelongsToOrg())) {
             log.error("Can't assign screen {} for tour {} as it's belong to different org.Requested by user {}, belongs to org {}",
-                    body.screenId(), body.tourId(), user.getId(), user.getBelongsToOrg());
+                    body.screenId(), body.tourRid(), user.getId(), user.getBelongsToOrg());
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Not enough permission");
         }
         Set<Tour> tours = new HashSet<>();
