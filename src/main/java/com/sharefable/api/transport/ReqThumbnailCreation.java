@@ -1,5 +1,5 @@
 package com.sharefable.api.transport;
 
 @GenerateTSDef
-public record ReqThumbnailCreation(Long screenId) {
+public record ReqThumbnailCreation(String screenRid) {
 }

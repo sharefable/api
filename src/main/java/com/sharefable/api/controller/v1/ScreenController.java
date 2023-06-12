@@ -36,14 +36,14 @@ public class ScreenController {
     @RequestMapping(value = Routes.CREATE_THUMBNAIL, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAuthority(@Perm.WRITE_SCREEN)")
     public ApiResp<RespScreen> createThumbnail(@RequestBody ReqThumbnailCreation body, @AuthUser User user) {
-        RespScreen respScreen= screenService.resizeImage(body, user);
+        RespScreen respScreen = screenService.createThumbnailFromImage(body, user);
         return ApiResp.<RespScreen>builder().status(ApiResp.ResponseStatus.Success).data(respScreen).build();
     }
 
     @RequestMapping(value = Routes.ASSOCIATE_SCREEN_TO_TOUR, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAuthority(@Perm.WRITE_SCREEN)")
     public ApiResp<RespScreen> assignScreenToTour(@RequestBody ReqScreenTour body, @AuthUser User user) {
-        RespScreen respScreen= screenService.assignScreenToTour(body, user);
+        RespScreen respScreen = screenService.assignScreenToTour(body, user);
         return ApiResp.<RespScreen>builder().status(ApiResp.ResponseStatus.Success).data(respScreen).build();
     }
 
