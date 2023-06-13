@@ -181,6 +181,7 @@ public class ScreenService extends ServiceBase {
                 .thumbnail(thumbnailFile.getFilePath())
                 .tours(tours)
                 .parentScreenId(parentId)
+                .type((parentScreen.getType().getValue() ==  0) ? ScreenType.SerDom : ScreenType.Img)
                 .build();
 
             Screen storedScreen = screenRepo.save(screen);
