@@ -49,6 +49,7 @@ public class Screen extends EntityBaseWithOwnership {
     @Column(nullable = false)
     private Boolean responsive;
 
+    // Read: com.sharefable.api.transport.ScreenType doc
     @Enumerated(value = EnumType.ORDINAL)
     @Column(nullable = false)
     private ScreenType type;
