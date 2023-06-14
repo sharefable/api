@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2023-06-12 15:24:37.
+// Generated using typescript-generator version 2.35.1025 on 2023-06-13 11:25:59.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -147,8 +147,8 @@ export const enum SchemaVersion {
 }
 
 export const enum ScreenType {
+    Img = 0,
     SerDom = 1,
-    Img = 2,
 }
 
 export const enum ResponseStatus {
