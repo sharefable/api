@@ -52,6 +52,7 @@ public class MediaProcessingInfoService {
 
         SendMessageRequest msgReq = qMsgService.msgStartProcessingVideoFile(Map.of(
             "key", qualifiedFilePath,
+            "fullPath", body.getPath(),
             "action", "CONVERT_TO_MP4",
             "addExtensionInNewFile", "mp4"
         ));
