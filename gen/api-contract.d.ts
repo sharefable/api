@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2023-06-13 11:25:59.
+// Generated using typescript-generator version 2.35.1025 on 2023-06-19 16:56:48.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -12,6 +12,11 @@ export interface ApiResp<T> {
 export interface ReqCopyScreen {
     parentId: number;
     tourRid: string;
+}
+
+export interface ReqMediaProcess {
+    qualifiedPath?: string;
+    path: string;
 }
 
 export interface ReqNewOrg {
@@ -82,6 +87,13 @@ export interface RespHealth extends ResponseBase {
     status: string;
 }
 
+export interface RespMediaProcessingInfo extends ResponseBase {
+    id: number;
+    fullFilePath: string;
+    processingState: MediaProcessingState;
+    failureReason: string;
+}
+
 export interface RespOrg extends ResponseBase {
     rid: string;
     displayName: string;
@@ -140,6 +152,13 @@ export interface RespUser extends ResponseBase {
 export interface ResponseBase {
     createdAt: Date;
     updatedAt: Date;
+}
+
+export const enum MediaProcessingState {
+    Failed = 0,
+    Touched = 1,
+    InProcess = 2,
+    Processed = 3,
 }
 
 export const enum SchemaVersion {
