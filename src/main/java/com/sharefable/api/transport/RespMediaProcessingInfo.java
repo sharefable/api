@@ -18,6 +18,7 @@ import java.lang.reflect.InvocationTargetException;
 public class RespMediaProcessingInfo extends ResponseBase {
     private Long id;
     private String fullFilePath;
+    private String transcodedFilePath;
     private MediaProcessingState processingState;
     private String failureReason;
 

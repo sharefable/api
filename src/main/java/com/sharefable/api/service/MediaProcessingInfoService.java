@@ -59,6 +59,8 @@ public class MediaProcessingInfoService {
 
         SendMessageResult sendMessageResult = sqsClient.sendMessage(msgReq);
         log.debug("Message {} posted in sqs", sendMessageResult.getMessageId());
-        return RespMediaProcessingInfo.from(savedInfo);
+        RespMediaProcessingInfo respObj = RespMediaProcessingInfo.from(savedInfo);
+        respObj.setTranscodedFilePath(respObj.getFullFilePath() + ".mp4");
+        return respObj;
     }
 }
