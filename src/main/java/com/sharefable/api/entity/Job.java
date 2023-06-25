@@ -17,7 +17,7 @@ import org.hibernate.annotations.Type;
 @ToString
 @Builder
 public class Job extends EntityBase {
-    @Enumerated(value = EnumType.ORDINAL)
+    @Enumerated(value = EnumType.STRING)
     @Column(nullable = false)
     private JobType jobType;
 
