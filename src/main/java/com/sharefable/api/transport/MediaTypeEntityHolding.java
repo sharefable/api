@@ -11,6 +11,7 @@ import lombok.EqualsAndHashCode;
 public class MediaTypeEntityHolding extends EntityHoldingInfoBase {
     public static final String DISCRIMINATOR = "media";
     private String[] fullFilePaths;
+    @Builder.Default
     private Boolean deletable = true;
 
     @Override
