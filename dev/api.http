@@ -223,7 +223,11 @@ POST {{api-host}}/v1/procmed
 Content-Type: application/json
 
 {
-  "path": "https://fable-tour-app-gamma.s3.ap-south-1.amazonaws.com/akashgoswami/usr/org/2/85c663479c9b42a89f26f96dd31529a6"
+  "path": "https://fable-tour-app-gamma.s3.ap-south-1.amazonaws.com/akashgoswami/usr/org/2/85c663479c9b42a89f26f96dd31529a63",
+  "assn": {
+    "entityRid": "untitled-zq5chiy51agttmh0",
+    "entityType": 1
+  }
 }
 
 

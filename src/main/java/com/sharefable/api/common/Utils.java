@@ -3,7 +3,7 @@ package com.sharefable.api.common;
 import com.sharefable.api.entity.EntityBase;
 import com.sharefable.api.entity.Screen;
 import com.sharefable.api.entity.TransportObjRef;
-import com.sharefable.api.transport.ResponseBase;
+import com.sharefable.api.transport.resp.ResponseBase;
 import jakarta.xml.bind.DatatypeConverter;
 import org.apache.commons.lang3.ArrayUtils;
 import org.apache.commons.lang3.RandomStringUtils;
