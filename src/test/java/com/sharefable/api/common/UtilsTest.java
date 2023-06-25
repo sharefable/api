@@ -43,6 +43,21 @@ class UtilsTest {
         Assertions.assertEquals("rid2", responseBase.getT().getRid());
     }
 
+    @Test
+    void appendSuffixAfterFilename() {
+        String s1 = Utils.appendSuffixAfterFilename(
+            "https://fable-tour-app-gamma.s3.ap-south-1.amazonaws.com/akashgoswami/job_test/test_img_3.png",
+            "720"
+        );
+        Assertions.assertTrue(s1.endsWith("_720.png"));
+
+        String s2 = Utils.appendSuffixAfterFilename(
+            "https://fable-tour-app-gamma.s3.ap-south-1.amazonaws.com/akashgoswami/job_test/test_img_3",
+            "720"
+        );
+        Assertions.assertTrue(s2.endsWith("_720"));
+    }
+
 
     @Data
     @EqualsAndHashCode(callSuper = true)

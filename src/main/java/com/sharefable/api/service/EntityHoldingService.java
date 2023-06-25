@@ -5,7 +5,7 @@ import com.sharefable.api.entity.EntityHolding;
 import com.sharefable.api.repo.EntityHoldingRepo;
 import com.sharefable.api.repo.ScreenRepo;
 import com.sharefable.api.repo.TourRepo;
-import com.sharefable.api.transport.EntityAssetInfo;
+import com.sharefable.api.transport.EntityHoldingInfoBase;
 import com.sharefable.api.transport.EntityType;
 import com.sharefable.api.transport.req.ReqEntityAssetAssn;
 import lombok.extern.slf4j.Slf4j;
@@ -30,7 +30,7 @@ public class EntityHoldingService {
         this.entityHoldingRepo = entityHoldingRepo;
     }
 
-    EntityHolding addAssociation(ReqEntityAssetAssn body, String assetKey, EntityAssetInfo info) {
+    EntityHolding addAssociation(ReqEntityAssetAssn body, String assetKey, EntityHoldingInfoBase info) {
         Optional<? extends EntityBaseWithReadableId> maybeEntity;
         if (body.getEntityType() == EntityType.Screen) {
             maybeEntity = screenRepo.findByRid(body.getEntityRid());

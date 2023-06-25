@@ -8,8 +8,8 @@ import lombok.EqualsAndHashCode;
 @Builder
 @Data
 @EqualsAndHashCode(callSuper = true)
-public class MediaEntityAssetInfo extends EntityAssetInfo {
-    public static final String DISCRIMINATOR = "media_info";
+public class MediaTypeEntityHolding extends EntityHoldingInfoBase {
+    public static final String DISCRIMINATOR = "media";
     private String[] fullFilePaths;
     private Boolean deletable = true;
 

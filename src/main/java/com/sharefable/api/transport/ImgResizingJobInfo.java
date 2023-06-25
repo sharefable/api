@@ -11,6 +11,10 @@ import lombok.experimental.SuperBuilder;
 public class ImgResizingJobInfo extends JobProcessingInfo {
     public static final String DISCRIMINATOR = "RESIZE_IMG";
 
+    private String sourceFilePath;
+
+    private String processedFilePath;
+
     private String resolution;
 
     @Override

@@ -1,7 +1,7 @@
 package com.sharefable.api.entity;
 
 
-import com.sharefable.api.transport.EntityAssetInfo;
+import com.sharefable.api.transport.EntityHoldingInfoBase;
 import com.sharefable.api.transport.EntityType;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
@@ -27,5 +27,5 @@ public class EntityHolding extends EntityBase {
 
     @Type(JsonType.class)
     @Column(columnDefinition = "json")
-    private EntityAssetInfo info;
+    private EntityHoldingInfoBase info;
 }

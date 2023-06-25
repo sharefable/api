@@ -21,7 +21,7 @@ public class QMsgService {
         this.config = config;
     }
 
-    public SendMessageRequest postMessage(String key, ExcludeEmailDomain.MapSerializable payload) {
+    public SendMessageRequest getProducibleMsg(String key, ExcludeEmailDomain.MapSerializable payload) {
         SendMessageRequest sendMessageRequest = new SendMessageRequest()
             .withQueueUrl(config.getQUrl())
             .withMessageBody(key);
