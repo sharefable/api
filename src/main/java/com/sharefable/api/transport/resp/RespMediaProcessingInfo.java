@@ -1,7 +1,7 @@
 package com.sharefable.api.transport.resp;
 
 import com.sharefable.api.transport.GenerateTSDef;
-import com.sharefable.api.transport.MediaProcessingState;
+import com.sharefable.api.transport.JobProcessingStatus;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
@@ -16,6 +16,6 @@ public class RespMediaProcessingInfo extends ResponseBase {
     private Long id;
     private String fullFilePath;
     private String transcodedFilePath;
-    private MediaProcessingState processingState;
+    private JobProcessingStatus processingState;
     private String failureReason;
 }

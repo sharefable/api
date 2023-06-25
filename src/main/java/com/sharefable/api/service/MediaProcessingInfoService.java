@@ -5,9 +5,9 @@ import com.amazonaws.services.sqs.model.SendMessageRequest;
 import com.amazonaws.services.sqs.model.SendMessageResult;
 import com.sharefable.api.entity.Job;
 import com.sharefable.api.repo.JobRepo;
+import com.sharefable.api.transport.JobProcessingStatus;
 import com.sharefable.api.transport.JobType;
 import com.sharefable.api.transport.MediaEntityAssetInfo;
-import com.sharefable.api.transport.MediaProcessingState;
 import com.sharefable.api.transport.VideoTranscodingJobInfo;
 import com.sharefable.api.transport.req.ReqMediaProcess;
 import com.sharefable.api.transport.resp.RespMediaProcessingInfo;
@@ -47,15 +47,16 @@ public class MediaProcessingInfoService {
         String processedFilePath = body.getPath() + "." + "mp4";
 
         VideoTranscodingJobInfo jobInfo = VideoTranscodingJobInfo.builder()
-            .fullFileName(body.getPath())
+            .sourceFilePath(body.getPath())
             .sub("CONVERT_TO_MP4")
+            .key(qualifiedFilePath)
             .processedFilePath(processedFilePath)
             .build();
 
         Job job = Job.builder()
             .jobType(JobType.IMG_RESIZING)
             .jobKey(qualifiedFilePath)
-            .processingStatus(MediaProcessingState.Touched)
+            .processingStatus(JobProcessingStatus.Touched)
             .info(jobInfo)
             .build();
         Job savedJob = repo.save(job);
@@ -72,7 +73,7 @@ public class MediaProcessingInfoService {
         SendMessageResult sendMessageResult = sqsClient.sendMessage(msgReq);
         log.debug("Message {} posted in sqs", sendMessageResult.getMessageId());
         return RespMediaProcessingInfo.builder()
-            .processingState(MediaProcessingState.Touched)
+            .processingState(JobProcessingStatus.Touched)
             .fullFilePath(body.getPath())
             .id(savedJob.getId())
             .transcodedFilePath(processedFilePath)

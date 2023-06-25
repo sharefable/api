@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2023-06-25 15:02:13.
+// Generated using typescript-generator version 2.35.1025 on 2023-06-25 17:53:05.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -20,8 +20,8 @@ export interface ImgResizingJobInfo extends JobProcessingInfo {
 
 export interface JobProcessingInfo extends MapSerializable {
     __id: number;
-    retryCount: number;
-    durationMs: number;
+    duration: string;
+    key: string;
     type: string;
 }
 
@@ -31,7 +31,7 @@ export interface MediaEntityAssetInfo extends EntityAssetInfo {
 }
 
 export interface VideoTranscodingJobInfo extends JobProcessingInfo {
-    fullFileName: string;
+    sourceFilePath: string;
     processedFilePath: string;
     sub: string;
 }
@@ -124,7 +124,7 @@ export interface RespMediaProcessingInfo extends ResponseBase {
     id: number;
     fullFilePath: string;
     transcodedFilePath: string;
-    processingState: MediaProcessingState;
+    processingState: JobProcessingStatus;
     failureReason: string;
 }
 
@@ -199,16 +199,16 @@ export const enum EntityType {
     Tour = 1,
 }
 
-export const enum JobType {
-    VIDEO_TRANSCODING = 0,
-    IMG_RESIZING = 1,
-}
-
-export const enum MediaProcessingState {
+export const enum JobProcessingStatus {
     Failed = 0,
     Touched = 1,
     InProcess = 2,
     Processed = 3,
+}
+
+export const enum JobType {
+    VIDEO_TRANSCODING = 0,
+    IMG_RESIZING = 1,
 }
 
 export const enum SchemaVersion {
