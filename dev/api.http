@@ -218,16 +218,26 @@ Content-Type: application/json
   "editData": "{\"v\": \"2023-01-10\", \"lastUpdatedAtUtc\": -1, \"entities\": {}}"
 }
 
-### media processing
-POST {{api-host}}/v1/procmed
+### video transcoding
+POST {{api-host}}/v1/f/vdt
 Content-Type: application/json
 
 {
-  "path": "https://fable-tour-app-gamma.s3.ap-south-1.amazonaws.com/akashgoswami/usr/org/2/85c663479c9b42a89f26f96dd31529a63",
+  "path": "https://fable-tour-app-gamma.s3.ap-south-1.amazonaws.com/akashgoswami/job_test/8b892ccba9b445559f93e30d77a6161e",
   "assn": {
     "entityRid": "untitled-zq5chiy51agttmh0",
     "entityType": 1
   }
 }
 
+### img resizing
+POST {{api-host}}/v1/f/rzeimg
+Content-Type: application/json
 
+{
+  "path": "https://fable-tour-app-gamma.s3.ap-south-1.amazonaws.com/akashgoswami/job_test/test_img_3.png",
+  "assn": {
+    "entityRid": "untitled-zq5chiy51agttmh0",
+    "entityType": 1
+  }
+}
