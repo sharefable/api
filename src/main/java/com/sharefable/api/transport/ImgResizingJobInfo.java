@@ -1,12 +1,12 @@
 package com.sharefable.api.transport;
 
-import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.experimental.SuperBuilder;
 
 @EqualsAndHashCode(callSuper = true)
 @GenerateTSDef
-@Builder
+@SuperBuilder(toBuilder = true)
 @Data
 public class ImgResizingJobInfo extends JobProcessingInfo {
     public static final String DISCRIMINATOR = "RESIZE_IMG";

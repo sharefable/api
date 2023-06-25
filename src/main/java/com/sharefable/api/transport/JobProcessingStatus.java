@@ -3,7 +3,7 @@ package com.sharefable.api.transport;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 @GenerateTSDef
-public enum MediaProcessingState {
+public enum JobProcessingStatus {
     Failed(0),
     Touched(1),
     InProcess(2),
@@ -11,7 +11,7 @@ public enum MediaProcessingState {
 
     public final Integer value;
 
-    MediaProcessingState(Integer value) {
+    JobProcessingStatus(Integer value) {
         this.value = value;
     }
 

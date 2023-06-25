@@ -6,7 +6,9 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sharefable.api.common.ExcludeEmailDomain;
+import lombok.Builder;
 import lombok.Data;
+import lombok.experimental.SuperBuilder;
 
 import java.util.Map;
 import java.util.Objects;
@@ -28,12 +30,14 @@ import java.util.Random;
 })
 @Data
 @GenerateTSDef
+@SuperBuilder(toBuilder = true)
 public abstract class JobProcessingInfo implements ExcludeEmailDomain.MapSerializable {
     @JsonIgnore
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final Long __id = new Random().nextLong() & 0xffffffffL;
-    private Integer retryCount = 0;
-    private Integer durationMs = -1;
+    @Builder.Default
+    private String duration = "-1s";
+    private String key;
 
     @JsonTypeInfo(use = JsonTypeInfo.Id.NAME)
     public abstract String getType();

@@ -1,8 +1,8 @@
 package com.sharefable.api.entity;
 
 import com.sharefable.api.transport.JobProcessingInfo;
+import com.sharefable.api.transport.JobProcessingStatus;
 import com.sharefable.api.transport.JobType;
-import com.sharefable.api.transport.MediaProcessingState;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.*;
@@ -26,7 +26,7 @@ public class Job extends EntityBase {
 
     @Enumerated(value = EnumType.ORDINAL)
     @Column(nullable = false)
-    private MediaProcessingState processingStatus;
+    private JobProcessingStatus processingStatus;
 
     private String failureReason;
 
