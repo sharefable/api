@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2023-06-19 19:01:50.
+// Generated using typescript-generator version 2.35.1025 on 2023-06-25 15:02:13.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -9,14 +9,47 @@ export interface ApiResp<T> {
     errCode: ErrorCode;
 }
 
+export interface EntityAssetInfo extends Serializable {
+    __id: number;
+    type: string;
+}
+
+export interface ImgResizingJobInfo extends JobProcessingInfo {
+    resolution: string;
+}
+
+export interface JobProcessingInfo extends MapSerializable {
+    __id: number;
+    retryCount: number;
+    durationMs: number;
+    type: string;
+}
+
+export interface MediaEntityAssetInfo extends EntityAssetInfo {
+    fullFilePaths: string[];
+    deletable: boolean;
+}
+
+export interface VideoTranscodingJobInfo extends JobProcessingInfo {
+    fullFileName: string;
+    processedFilePath: string;
+    sub: string;
+}
+
 export interface ReqCopyScreen {
     parentId: number;
     tourRid: string;
 }
 
-export interface ReqDuplicateTour {
-    duplicateTourName: string;
-    fromTourRid: string;
+export interface ReqEntityAssetAssn {
+    entityRid: string;
+    entityType: EntityType;
+}
+
+export interface ReqMediaProcess {
+    qualifiedPath?: string;
+    path: string;
+    assn: ReqEntityAssetAssn;
 }
 
 export interface ReqNewOrg {
@@ -131,7 +164,6 @@ export interface RespTour extends ResponseBase {
 
 export interface RespTourWithScreens extends RespTour {
     screens: RespScreen[];
-    idxm?: { [index: string]: string };
 }
 
 export interface RespUploadUrl {
@@ -151,9 +183,25 @@ export interface RespUser extends ResponseBase {
     orgAssociation: UserOrgAssociation;
 }
 
+export interface Serializable {
+}
+
+export interface MapSerializable extends Serializable {
+}
+
 export interface ResponseBase {
     createdAt: Date;
     updatedAt: Date;
+}
+
+export const enum EntityType {
+    Screen = 0,
+    Tour = 1,
+}
+
+export const enum JobType {
+    VIDEO_TRANSCODING = 0,
+    IMG_RESIZING = 1,
 }
 
 export const enum MediaProcessingState {
