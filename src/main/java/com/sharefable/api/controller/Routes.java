@@ -31,5 +31,6 @@ public interface Routes {
     String RENAME_SCREEN = __BEHIND_LOGIN__ + "/renamescreen";
     String UPDATE_SCREEN_PROPERTY = __BEHIND_LOGIN__ + "/updatescreenproperty";
     String DUPLICATE_TOUR = __BEHIND_LOGIN__ + "/duptour";
-    String REQ_MEDIA_PROCESSING = __BEHIND_LOGIN__ + "/procmed";
+    String TRANSCODE_VIDEO = "/vdt";
+    String RESIZE_IMG = "/rzeimg";
 }

@@ -13,9 +13,9 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder(toBuilder = true)
 @GenerateTSDef
 public class RespMediaProcessingInfo extends ResponseBase {
-    private Long id;
-    private String fullFilePath;
-    private String transcodedFilePath;
+    private Long jobId;
+    private String originalFilePath;
+    private String processedFilePath;
     private JobProcessingStatus processingState;
     private String failureReason;
 }

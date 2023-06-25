@@ -14,13 +14,13 @@ import java.util.Random;
 )
 @JsonSubTypes({
     @JsonSubTypes.Type(
-        name = MediaEntityAssetInfo.DISCRIMINATOR,
-        value = MediaEntityAssetInfo.class
+        name = MediaTypeEntityHolding.DISCRIMINATOR,
+        value = MediaTypeEntityHolding.class
     )
 })
 @Data
 @GenerateTSDef
-public abstract class EntityAssetInfo implements Serializable {
+public abstract class EntityHoldingInfoBase implements Serializable {
     private final Long __id = new Random().nextLong() & 0xffffffffL;
 
     @JsonTypeInfo(use = JsonTypeInfo.Id.NAME)
