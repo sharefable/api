@@ -11,6 +11,7 @@ import com.sharefable.api.repo.TourRepo;
 import com.sharefable.api.transport.req.ReqNewTour;
 import com.sharefable.api.transport.req.ReqRecordEdit;
 import com.sharefable.api.transport.req.ReqRenameGeneric;
+import com.sharefable.api.transport.req.ReqTourRid;
 import com.sharefable.api.transport.resp.RespTour;
 import com.sharefable.api.transport.resp.RespTourWithScreens;
 import lombok.extern.slf4j.Slf4j;
@@ -30,10 +31,13 @@ import java.util.stream.Collectors;
 public class TourService extends ServiceBase {
     private final TourRepo tourRepo;
 
+    private final MediaProcessingService mediaProcessingService;
+
     @Autowired
-    public TourService(TourRepo tourRepo, AppSettings settings, S3Service s3Service, S3Config s3Config, ScreenRepo screenRepo) {
+    public TourService(TourRepo tourRepo, AppSettings settings, S3Service s3Service, S3Config s3Config, ScreenRepo screenRepo, MediaProcessingService mediaProcessingService) {
         super(settings, s3Service, s3Config, screenRepo, tourRepo);
         this.tourRepo = tourRepo;
+        this.mediaProcessingService = mediaProcessingService;
     }
 
     @Transactional
@@ -47,13 +51,13 @@ public class TourService extends ServiceBase {
         uploadTemplateFileToS3(prefixHash, DATA_FILE_TYPE.TOUR_INDEX);
 
         Tour tour = Tour.builder()
-            .createdBy(createdByUser)
-            .displayName(req.name())
-            .description(req.description().orElse(""))
-            .rid(Utils.createReadableId(req.name()))
-            .assetPrefixHash(prefixHash)
-            .belongsToOrg(createdByUser.getBelongsToOrg())
-            .build();
+                .createdBy(createdByUser)
+                .displayName(req.name())
+                .description(req.description().orElse(""))
+                .rid(Utils.createReadableId(req.name()))
+                .assetPrefixHash(prefixHash)
+                .belongsToOrg(createdByUser.getBelongsToOrg())
+                .build();
 
         Tour storedTour = tourRepo.save(tour);
         return RespTour.from(storedTour);
@@ -80,10 +84,10 @@ public class TourService extends ServiceBase {
         Tour tour = getEntityByRIdWithAuthValidation(Tour.class, body.rid(), userEntity);
 
         uploadDataFileToS3(
-            body.editData(),
-            tour.getAssetPrefixHash(),
-            S3Config.getEntityFiles().dataFile(),
-            S3Config.AssetType.Tour);
+                body.editData(),
+                tour.getAssetPrefixHash(),
+                S3Config.getEntityFiles().dataFile(),
+                S3Config.AssetType.Tour);
 
 
         tour.setUpdatedAt(Utils.getCurrentUtcTimestamp());
@@ -98,5 +102,13 @@ public class TourService extends ServiceBase {
         tour.setRid(Utils.createReadableId(newName));
         Tour updatedTour = tourRepo.save(tour);
         return RespTour.from(updatedTour);
+    }
+
+    @Transactional
+    public RespTour removeTour(ReqTourRid body, User userEntity) {
+        Tour maybeTour = getEntityByRIdWithAuthValidation(Tour.class, body.tourRid(), userEntity);
+        mediaProcessingService.deleteTourAsset(maybeTour.getId());
+        tourRepo.delete(maybeTour);
+        return RespTour.from(maybeTour);
     }
 }

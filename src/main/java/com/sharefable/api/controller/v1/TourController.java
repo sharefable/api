@@ -8,6 +8,7 @@ import com.sharefable.api.service.TourService;
 import com.sharefable.api.transport.req.ReqNewTour;
 import com.sharefable.api.transport.req.ReqRecordEdit;
 import com.sharefable.api.transport.req.ReqRenameGeneric;
+import com.sharefable.api.transport.req.ReqTourRid;
 import com.sharefable.api.transport.resp.RespTour;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -61,4 +62,12 @@ public class TourController {
         RespTour resp = tourService.renameTour(nBody, user);
         return ApiResp.<RespTour>builder().data(resp).build();
     }
+
+    @RequestMapping(value = Routes.DELETE_TOUR, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
+    public ApiResp<RespTour> deleteTour(@RequestBody ReqTourRid body, @AuthUser User user) {
+        RespTour resp = tourService.removeTour(body, user);
+        return ApiResp.<RespTour>builder().data(resp).build();
+    }
+
 }

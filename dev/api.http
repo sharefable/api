@@ -164,6 +164,15 @@ Content-Type: application/json
   "rid": "untitled-4n0193hgecfkf2qn"
 }
 
+### delete tour
+POST {{api-host}}/v1/f/deltour
+Authorization: {{auth-header}}
+Content-Type: application/json
+
+{
+  "tourRid": "untitled-etxa2y6h1fw0tkh2"
+}
+
 ### get tour by rid
 GET {{api-host}}/v1/tour?rid=default-tour-xq4eulkm
 Content-Type: application/json

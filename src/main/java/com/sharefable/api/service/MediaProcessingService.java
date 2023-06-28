@@ -4,6 +4,7 @@ import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.model.SendMessageRequest;
 import com.amazonaws.services.sqs.model.SendMessageResult;
 import com.sharefable.api.common.Utils;
+import com.sharefable.api.entity.EntityHolding;
 import com.sharefable.api.entity.Job;
 import com.sharefable.api.repo.JobRepo;
 import com.sharefable.api.transport.*;
@@ -16,6 +17,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.util.Optional;
 
 @Service
 @Slf4j
@@ -44,11 +47,11 @@ public class MediaProcessingService {
 
     private Job submitJob(String keyPath, JobType jobType, JobProcessingInfo jobInfo) {
         Job job = Job.builder()
-            .jobType(jobType)
-            .jobKey(keyPath)
-            .processingStatus(JobProcessingStatus.Touched)
-            .info(jobInfo)
-            .build();
+                .jobType(jobType)
+                .jobKey(keyPath)
+                .processingStatus(JobProcessingStatus.Touched)
+                .info(jobInfo)
+                .build();
         Job savedJob = repo.save(job);
 
 
@@ -64,30 +67,30 @@ public class MediaProcessingService {
         String processedFilePath = body.getPath() + "." + "mp4";
 
         VideoTranscodingJobInfo jobInfo = VideoTranscodingJobInfo.builder()
-            .sourceFilePath(body.getPath())
-            .sub("CONVERT_TO_MP4")
-            .key(keyPath)
-            .processedFilePath(processedFilePath)
-            .build();
+                .sourceFilePath(body.getPath())
+                .sub("CONVERT_TO_MP4")
+                .key(keyPath)
+                .processedFilePath(processedFilePath)
+                .build();
 
         entityHoldingService.addAssociation(
-            body.getAssn(),
-            keyPath,
-            MediaTypeEntityHolding.builder()
-                .fullFilePaths(new String[]{body.getPath(), processedFilePath})
-                .build()
+                body.getAssn(),
+                keyPath,
+                MediaTypeEntityHolding.builder()
+                        .fullFilePaths(new String[]{body.getPath(), processedFilePath})
+                        .build()
         );
 
         Job submittedJob = submitJob(keyPath, JobType.TRANSCODE_VIDEO, jobInfo);
 
         return RespMediaProcessingInfo.builder()
-            .processingState(JobProcessingStatus.Touched)
-            .originalFilePath(body.getPath())
-            .jobId(submittedJob.getId())
-            .processedFilePath(processedFilePath)
-            .createdAt(submittedJob.getCreatedAt())
-            .updatedAt(submittedJob.getUpdatedAt())
-            .build();
+                .processingState(JobProcessingStatus.Touched)
+                .originalFilePath(body.getPath())
+                .jobId(submittedJob.getId())
+                .processedFilePath(processedFilePath)
+                .createdAt(submittedJob.getCreatedAt())
+                .updatedAt(submittedJob.getUpdatedAt())
+                .build();
     }
 
     @Transactional
@@ -99,29 +102,47 @@ public class MediaProcessingService {
         String processedFilePath = Utils.appendSuffixAfterFilename(originalFilePath, resolution);
 
         ImgResizingJobInfo jobInfo = ImgResizingJobInfo.builder()
-            .sourceFilePath(originalFilePath)
-            .processedFilePath(processedFilePath)
-            .key(keyPath)
-            .resolution(resolution)
-            .build();
+                .sourceFilePath(originalFilePath)
+                .processedFilePath(processedFilePath)
+                .key(keyPath)
+                .resolution(resolution)
+                .build();
 
         entityHoldingService.addAssociation(
-            body.getAssn(),
-            keyPath,
-            MediaTypeEntityHolding.builder()
-                .fullFilePaths(new String[]{originalFilePath, processedFilePath})
-                .build()
+                body.getAssn(),
+                keyPath,
+                MediaTypeEntityHolding.builder()
+                        .fullFilePaths(new String[]{originalFilePath, processedFilePath})
+                        .build()
         );
 
         Job submittedJob = submitJob(keyPath, JobType.RESIZE_IMG, jobInfo);
 
         return RespMediaProcessingInfo.builder()
-            .processingState(JobProcessingStatus.Touched)
-            .originalFilePath(body.getPath())
-            .jobId(submittedJob.getId())
-            .processedFilePath(processedFilePath)
-            .createdAt(submittedJob.getCreatedAt())
-            .updatedAt(submittedJob.getUpdatedAt())
-            .build();
+                .processingState(JobProcessingStatus.Touched)
+                .originalFilePath(body.getPath())
+                .jobId(submittedJob.getId())
+                .processedFilePath(processedFilePath)
+                .createdAt(submittedJob.getCreatedAt())
+                .updatedAt(submittedJob.getUpdatedAt())
+                .build();
+    }
+
+    public void deleteTourAsset(Long tourId) {
+        Optional<EntityHolding> maybeEntityHolding = entityHoldingService.getAssociation(tourId);
+        if (maybeEntityHolding.isEmpty()) {
+            log.warn("Entity holdings of tour {} is not present, proceeding with only deletion", tourId);
+            return;
+        }
+        log.warn("Entity holdings of tour {} is present, proceeding with sqa & deletion", tourId);
+        EntityHolding entityHolding = maybeEntityHolding.get();
+        MediaTypeEntityHolding miTypeEntity = (MediaTypeEntityHolding) entityHolding.getInfo();
+        String[] info = miTypeEntity.getFullFilePaths();
+        String key = Utils.formKeyFromObjectUrl(info[0], 255);
+        DeleteAssetJobInfo deleteJobInfo = DeleteAssetJobInfo.builder()
+                .key(key)
+                .filePath(String.join(",", info))
+                .build();
+        submitJob(key, JobType.DELETE_ASSET, deleteJobInfo);
     }
 }
