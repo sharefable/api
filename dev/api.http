@@ -219,11 +219,11 @@ Content-Type: application/json
 }
 
 ### video transcoding
-POST {{api-host}}/v1/f/vdt
+POST {{api-host}}/v1/vdt
 Content-Type: application/json
 
 {
-  "path": "https://fable-tour-app-gamma.s3.ap-south-1.amazonaws.com/akashgoswami/job_test/8b892ccba9b445559f93e30d77a6161e",
+  "path": "https://proxy-assets-staging.s3.ap-south-1.amazonaws.com/ip/f98c03d5c9b246f2b8c4461bf0747c30",
   "assn": {
     "entityRid": "untitled-zq5chiy51agttmh0",
     "entityType": 1
@@ -231,11 +231,11 @@ Content-Type: application/json
 }
 
 ### img resizing
-POST {{api-host}}/v1/f/rzeimg
+POST {{api-host}}/v1/rzeimg
 Content-Type: application/json
 
 {
-  "path": "https://fable-tour-app-gamma.s3.ap-south-1.amazonaws.com/akashgoswami/job_test/test_img_3.png",
+  "path": "https://proxy-assets-staging.s3.ap-south-1.amazonaws.com/ip/Rancho_Cucamonga_Tree_16.png",
   "assn": {
     "entityRid": "untitled-zq5chiy51agttmh0",
     "entityType": 1

@@ -9,10 +9,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Optional;
 
 @RestController
 @RequestMapping(Routes.API_V1)
@@ -27,15 +26,15 @@ public class MediaProcessingController {
 
     @RequestMapping(value = Routes.TRANSCODE_VIDEO, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
-    public ApiResp<RespMediaProcessingInfo> transcodeVideo(@RequestBody ReqMediaProcessing body) {
-        RespMediaProcessingInfo info = mpiService.transcodeVideoForStreaming(body);
-        return ApiResp.<RespMediaProcessingInfo>builder().status(ApiResp.ResponseStatus.Success).data(info).build();
+    public ApiResp<RespMediaProcessingInfo[]> transcodeVideo(@RequestBody ReqMediaProcessing body) {
+        RespMediaProcessingInfo[] infos = mpiService.transcodeVideoForStreaming(body);
+        return ApiResp.<RespMediaProcessingInfo[]>builder().status(ApiResp.ResponseStatus.Success).data(infos).build();
     }
 
     @RequestMapping(value = Routes.RESIZE_IMG, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAuthority(@Perm.WRITE_SCREEN)")
-    public ApiResp<RespMediaProcessingInfo> resizeImage(@RequestBody ReqMediaProcessing body) {
-        RespMediaProcessingInfo info = mpiService.resizeImage(body);
+    public ApiResp<RespMediaProcessingInfo> resizeImage(@RequestBody ReqMediaProcessing body, @RequestParam("pr") Optional<String> proposedResolution) {
+        RespMediaProcessingInfo info = mpiService.resizeImage(body, proposedResolution.orElse("480"));
         return ApiResp.<RespMediaProcessingInfo>builder().status(ApiResp.ResponseStatus.Success).data(info).build();
     }
 }

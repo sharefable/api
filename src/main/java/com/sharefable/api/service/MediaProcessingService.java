@@ -33,8 +33,8 @@ public class MediaProcessingService {
         this.entityHoldingService = entityHoldingService;
     }
 
-    private String getKeyPath(ReqMediaProcessing body) {
-        String keyPath = Utils.formKeyFromObjectUrl(body.getPath(), 255);
+    private String getKeyPath(String path) {
+        String keyPath = Utils.formKeyFromObjectUrl(path, 255);
         if (StringUtils.isBlank(keyPath)) {
             log.error("Can't send process request as keyPath can't be formed");
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File path not legal");
@@ -51,52 +51,64 @@ public class MediaProcessingService {
             .build();
         Job savedJob = repo.save(job);
 
-
         SendMessageRequest msgReq = qMsgService.getProducibleMsg(jobInfo.getType(), jobInfo);
         SendMessageResult sendMessageResult = sqsClient.sendMessage(msgReq);
         log.debug("Message {} posted in sqs", sendMessageResult.getMessageId());
         return savedJob;
     }
 
-    @Transactional
-    public RespMediaProcessingInfo transcodeVideoForStreaming(ReqMediaProcessing body) {
-        String keyPath = getKeyPath(body);
-        String processedFilePath = body.getPath() + "." + "mp4";
+    private RespMediaProcessingInfo transcodeVideoWithFormat(VideoProcessingSub sub, String basePath) {
+        String processedPath = switch (sub) {
+            case CONVERT_TO_MP4 -> String.format("%s.mp4", basePath);
+            case CONVERT_TO_HLS -> String.format("%s_hls/master", basePath);
+        };
 
+        String keyPath = getKeyPath(processedPath);
         VideoTranscodingJobInfo jobInfo = VideoTranscodingJobInfo.builder()
-            .sourceFilePath(body.getPath())
-            .sub("CONVERT_TO_MP4")
+            .sourceFilePath(basePath)
+            .sub(sub)
             .key(keyPath)
-            .processedFilePath(processedFilePath)
+            .processedFilePath(processedPath)
             .build();
-
-        entityHoldingService.addAssociation(
-            body.getAssn(),
-            keyPath,
-            MediaTypeEntityHolding.builder()
-                .fullFilePaths(new String[]{body.getPath(), processedFilePath})
-                .build()
-        );
 
         Job submittedJob = submitJob(keyPath, JobType.TRANSCODE_VIDEO, jobInfo);
 
         return RespMediaProcessingInfo.builder()
             .processingState(JobProcessingStatus.Touched)
-            .originalFilePath(body.getPath())
+            .originalFilePath(basePath)
             .jobId(submittedJob.getId())
-            .processedFilePath(processedFilePath)
+            .processedFilePath(processedPath)
             .createdAt(submittedJob.getCreatedAt())
             .updatedAt(submittedJob.getUpdatedAt())
             .build();
     }
 
     @Transactional
-    public RespMediaProcessingInfo resizeImage(ReqMediaProcessing body) {
-        String keyPath = getKeyPath(body);
+    public RespMediaProcessingInfo[] transcodeVideoForStreaming(ReqMediaProcessing body) {
+        RespMediaProcessingInfo mp4JobInfo = transcodeVideoWithFormat(VideoProcessingSub.CONVERT_TO_MP4, body.getPath());
+        RespMediaProcessingInfo hlsJobInfo = transcodeVideoWithFormat(VideoProcessingSub.CONVERT_TO_HLS, body.getPath());
 
+        String keyPath = getKeyPath(body.getPath());
+        entityHoldingService.addAssociation(
+            body.getAssn(),
+            keyPath,
+            MediaTypeEntityHolding.builder()
+                .fullFilePaths(new String[]{
+                    body.getPath(),
+                    mp4JobInfo.getProcessedFilePath(),
+                    hlsJobInfo.getProcessedFilePath()
+                })
+                .build()
+        );
+
+        return new RespMediaProcessingInfo[]{hlsJobInfo, mp4JobInfo};
+    }
+
+    @Transactional
+    public RespMediaProcessingInfo resizeImage(ReqMediaProcessing body, String resolution) {
         String originalFilePath = body.getPath();
-        String resolution = "720";
         String processedFilePath = Utils.appendSuffixAfterFilename(originalFilePath, resolution);
+        String keyPath = getKeyPath(processedFilePath);
 
         ImgResizingJobInfo jobInfo = ImgResizingJobInfo.builder()
             .sourceFilePath(originalFilePath)
