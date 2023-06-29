@@ -8,6 +8,7 @@ import com.sharefable.api.entity.Job;
 import com.sharefable.api.repo.JobRepo;
 import com.sharefable.api.transport.*;
 import com.sharefable.api.transport.req.ReqMediaProcessing;
+import com.sharefable.api.transport.resp.MediaType;
 import com.sharefable.api.transport.resp.RespMediaProcessingInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -63,6 +64,12 @@ public class MediaProcessingService {
             case CONVERT_TO_HLS -> String.format("%s_hls/master", basePath);
         };
 
+        MediaType mediaType = switch (sub) {
+            case CONVERT_TO_MP4 -> MediaType.VIDEO_MP4;
+            case CONVERT_TO_HLS -> MediaType.VIDEO_HLS;
+        };
+
+
         String keyPath = getKeyPath(processedPath);
         VideoTranscodingJobInfo jobInfo = VideoTranscodingJobInfo.builder()
             .sourceFilePath(basePath)
@@ -77,6 +84,7 @@ public class MediaProcessingService {
             .processingState(JobProcessingStatus.Touched)
             .originalFilePath(basePath)
             .jobId(submittedJob.getId())
+            .mediaType(mediaType)
             .processedFilePath(processedPath)
             .createdAt(submittedJob.getCreatedAt())
             .updatedAt(submittedJob.getUpdatedAt())
@@ -131,6 +139,7 @@ public class MediaProcessingService {
             .processingState(JobProcessingStatus.Touched)
             .originalFilePath(body.getPath())
             .jobId(submittedJob.getId())
+            .mediaType(MediaType.IMG_MULTI)
             .processedFilePath(processedFilePath)
             .createdAt(submittedJob.getCreatedAt())
             .updatedAt(submittedJob.getUpdatedAt())

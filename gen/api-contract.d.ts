@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2023-06-29 19:25:23.
+// Generated using typescript-generator version 2.35.1025 on 2023-06-29 19:48:22.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -125,6 +125,7 @@ export interface RespHealth extends ResponseBase {
 export interface RespMediaProcessingInfo extends ResponseBase {
     jobId: number;
     originalFilePath: string;
+    mediaType: MediaType;
     processedFilePath: string;
     processingState: JobProcessingStatus;
     failureReason: string;
@@ -225,6 +226,12 @@ export const enum ScreenType {
 export const enum VideoProcessingSub {
     CONVERT_TO_MP4 = "CONVERT_TO_MP4",
     CONVERT_TO_HLS = "CONVERT_TO_HLS",
+}
+
+export const enum MediaType {
+    VIDEO_HLS = "VIDEO_HLS",
+    VIDEO_MP4 = "VIDEO_MP4",
+    IMG_MULTI = "IMG_MULTI",
 }
 
 export const enum ResponseStatus {
