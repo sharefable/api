@@ -9,6 +9,7 @@ import com.sharefable.api.entity.Tour;
 import com.sharefable.api.entity.User;
 import com.sharefable.api.repo.ScreenRepo;
 import com.sharefable.api.repo.TourRepo;
+import com.sharefable.api.transport.req.ReqDuplicateTour;
 import com.sharefable.api.transport.req.ReqNewTour;
 import com.sharefable.api.transport.req.ReqRecordEdit;
 import com.sharefable.api.transport.req.ReqRenameGeneric;

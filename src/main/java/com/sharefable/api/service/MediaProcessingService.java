@@ -80,12 +80,16 @@ public class MediaProcessingService {
 
         Job submittedJob = submitJob(keyPath, JobType.TRANSCODE_VIDEO, jobInfo);
 
+        String processedPathForClient = processedPath;
+        if (sub == VideoProcessingSub.CONVERT_TO_HLS) {
+            processedPathForClient += ".m3u8"; // send the file extension to client
+        }
         return RespMediaProcessingInfo.builder()
             .processingState(JobProcessingStatus.Touched)
             .originalFilePath(basePath)
             .jobId(submittedJob.getId())
             .mediaType(mediaType)
-            .processedFilePath(processedPath)
+            .processedFilePath(processedPathForClient)
             .createdAt(submittedJob.getCreatedAt())
             .updatedAt(submittedJob.getUpdatedAt())
             .build();

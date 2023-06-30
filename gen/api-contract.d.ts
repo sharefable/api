@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2023-06-29 19:48:22.
+// Generated using typescript-generator version 2.35.1025 on 2023-06-30 12:57:31.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -42,6 +42,11 @@ export interface VideoTranscodingJobInfo extends JobProcessingInfo {
 export interface ReqCopyScreen {
     parentId: number;
     tourRid: string;
+}
+
+export interface ReqDuplicateTour {
+    duplicateTourName: string;
+    fromTourRid: string;
 }
 
 export interface ReqEntityAssetAssn {
@@ -167,6 +172,7 @@ export interface RespTour extends ResponseBase {
 
 export interface RespTourWithScreens extends RespTour {
     screens: RespScreen[];
+    idxm?: { [index: string]: string };
 }
 
 export interface RespUploadUrl {
