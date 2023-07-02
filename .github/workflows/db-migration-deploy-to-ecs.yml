@@ -75,7 +75,8 @@ jobs:
       - name: Running migration script
         run: make db-schema-migrate
 
-      - run echo "### :warning: Make sure that the DB is not accepting ipv4 traffic to port 3306 from internet." >> $GITHUB_STEP_SUMMARY
+      - run:
+          echo "### :warning: Make sure that the DB is not accepting ipv4 traffic to port 3306 from internet." >> $GITHUB_STEP_SUMMARY
 
   deploy-to-ecs:
     #    if: ${{ ! success() && ! cancelled() && github.event.inputs.deploy_to_ecs == 'true' && contains('["agfabl"]', github.actor) }}
