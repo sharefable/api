@@ -75,7 +75,7 @@ jobs:
       - name: Running migration script
         run: make db-schema-migrate
 
-      - run:
+      - run: |
           echo "### :warning: Make sure that the DB is not accepting ipv4 traffic to port 3306 from internet." >> $GITHUB_STEP_SUMMARY
 
   deploy-to-ecs:
