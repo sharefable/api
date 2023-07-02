@@ -30,6 +30,7 @@ env:
 jobs:
   db-migration:
     #    if: github.event.inputs.migration == 'true' && contains('["agfabl"]', github.actor)
+    environment: prod
     runs-on: ubuntu-latest
     permissions:
       id-token: write
