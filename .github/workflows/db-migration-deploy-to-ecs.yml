@@ -40,7 +40,15 @@ jobs:
     steps:
       - run: echo "Running db migration in ${{ github.event.inputs.deploy_env }}"
 
-      - run: echo "Triggered by ${{ github.actor }}"
+      - name: Manual approval
+        uses: trstringer/manual-approval@v1
+        timeout-minutes: 10
+        with:
+          secret: ${{ github.TOKEN }}
+          approvers: ${{vars.APPROVERS}}
+          minimum-approvals: 1
+          issue-title: "Run DB schema migrate to ${{ env.DEPLOY_ENV }}"
+          issue-body: "Make sure the DB accepts connection to 3306 port from internet temporarily. Please approve or deny within 10 min."
 
       - name: Checkout Repository
         uses: actions/checkout@v3
@@ -62,10 +70,12 @@ jobs:
           echo "export DB_PWD=\\$(aws ssm get-parameter --region ${{ vars.DEFAULT_REGION }} --name "${{ env.DEPLOY_ENV }}.api.DB_PWD" --query 'Parameter.Value' --output text)" >> env.now
 
       - name: Env file content
-        run: sed -n 1,3p env.now
+        run: sed -n 1,2p env.now
 
       - name: Running migration script
         run: make db-schema-migrate
+
+      - echo "### :warning: Make sure that the DB is not accepting ipv4 traffic to port 3306 from internet." >> $GITHUB_STEP_SUMMARY
 
   deploy-to-ecs:
     #    if: ${{ ! success() && ! cancelled() && github.event.inputs.deploy_to_ecs == 'true' && contains('["agfabl"]', github.actor) }}
