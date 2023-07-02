@@ -1,8 +1,8 @@
 name: Build and Deploy api container
 
-#on:
-#  push:
-#    branches: [ env-based-cicd ]
+on:
+  push:
+    branches: [ env-based-cicd ]
 
 env:
   #  DEPLOY_ENV: ${{ github.ref_name == 'master' && 'prod' ||  github.ref_name == 'develop' && 'staging' || 'na' }}
