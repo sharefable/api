@@ -58,12 +58,14 @@ jobs:
       - name: Feed env from parameter store
         run: >
           echo "export DB_USER=$(aws ssm get-parameter --region ${{ vars.DEFAULT_REGION }} --name "${{ env.DEPLOY_ENV }}.api.DB_USER" --query 'Parameter.Value' --output text)" >> env.now &&
-          echo "export DB_PWD=$(aws ssm get-parameter --region ${{ vars.DEFAULT_REGION }} --name "${{ env.DEPLOY_ENV }}.api.DB_PWD" --query 'Parameter.Value' --output text)" >> env.now &&
-          echo "export DB_CONN_URL_DOCKER=$(aws ssm get-parameter --region ${{ vars.DEFAULT_REGION }} --name "${{ env.DEPLOY_ENV }}.api.DB_CONN_URL" --query 'Parameter.Value' --output text)" >> env.now
+          echo "export DB_CONN_URL_DOCKER=$(aws ssm get-parameter --region ${{ vars.DEFAULT_REGION }} --name "${{ env.DEPLOY_ENV }}.api.DB_CONN_URL" --query 'Parameter.Value' --output text)" >> env.now &&
+          echo "export DB_PWD=$(aws ssm get-parameter --region ${{ vars.DEFAULT_REGION }} --name "${{ env.DEPLOY_ENV }}.api.DB_PWD" --query 'Parameter.Value' --output text)" >> env.now
 
-      - name: show file content
-        run: >
-          cat env.now
+      - name: Env file content
+        run: sed -n 1,3p env.now
+
+      - name: Running migration script
+        run: make db-schema-migrate
 
   deploy-to-ecs:
     #    if: ${{ ! success() && ! cancelled() && github.event.inputs.deploy_to_ecs == 'true' && contains('["agfabl"]', github.actor) }}
