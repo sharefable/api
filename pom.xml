@@ -16,7 +16,7 @@
 
     <properties>
         <java.version>17</java.version>
-        <aws.sdk.version>1.12.13</aws.sdk.version>
+        <aws.sdk.version>1.12.261</aws.sdk.version>
     </properties>
 
     <dependencyManagement>
