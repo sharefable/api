@@ -1,12 +1,17 @@
 name: Build and install code in ECR
 
+#on:
+#  workflow_dispatch:
+#    inputs:
+#      deploy_env:
+#        type: environment
+#        description: Deployment environment?
+#        required: true
+
+
 on:
-  workflow_dispatch:
-    inputs:
-      deploy_env:
-        type: environment
-        description: Deployment environment?
-        required: true
+  push:
+    branches: [ env-based-cicd ]
 
 jobs:
   build-and-install:
