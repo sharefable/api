@@ -2,8 +2,9 @@ name: DB Migration
 
 on:
   push:
-    branches: [ env-based-cicd ]
-
+    branches: [ develop, master ]
+    paths:
+      - 'schema/**'
 
 env:
   DEPLOY_ENV: ${{ github.ref_name == 'master' && 'prod' ||  github.ref_name == 'develop' && 'staging' || 'na' }}
