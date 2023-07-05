@@ -13,10 +13,15 @@ on:
   push:
     branches: [ env-based-cicd ]
 
+env:
+  #  DEPLOY_ENV: ${{ github.ref_name == 'master' && 'prod' ||  github.ref_name == 'develop' && 'staging' || 'na' }}
+  DEPLOY_ENV: prod
+
 jobs:
   build-and-install:
     runs-on: ubuntu-latest
     #    environment: ${{ github.ref_name == 'master' && 'prod' ||  github.ref_name == 'develop' && 'staging' || 'na' }}
+    environment: prod
     permissions:
       id-token: write
       contents: read
