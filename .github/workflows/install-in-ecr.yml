@@ -1,27 +1,16 @@
 name: Build and install code in ECR
 
-#on:
-#  workflow_dispatch:
-#    inputs:
-#      deploy_env:
-#        type: environment
-#        description: Deployment environment?
-#        required: true
-
-
 on:
-  push:
-    branches: [ env-based-cicd ]
-
-env:
-  #  DEPLOY_ENV: ${{ github.ref_name == 'master' && 'prod' ||  github.ref_name == 'develop' && 'staging' || 'na' }}
-  DEPLOY_ENV: prod
+  workflow_dispatch:
+    inputs:
+      deploy_env:
+        type: environment
+        description: Deployment environment?
+        required: true
 
 jobs:
   build-and-install:
     runs-on: ubuntu-latest
-    #    environment: ${{ github.ref_name == 'master' && 'prod' ||  github.ref_name == 'develop' && 'staging' || 'na' }}
-    environment: prod
     permissions:
       id-token: write
       contents: read
@@ -54,7 +43,7 @@ jobs:
 
       - name: Printing version
         run: |
-          echo "Builing for v=${{ steps.version.outputs.V }} env=${{ env.DEPLOY_ENV }} branch=${{github.ref}}"
+          echo "Builing for v=${{ steps.version.outputs.V }} env=${{ github.event.inputs.deploy_env }} branch=${{github.ref}}"
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v2
@@ -71,7 +60,7 @@ jobs:
           approvers: ${{vars.APPROVERS}}
           minimum-approvals: 1
           issue-title: |
-            Build and install v=${{ steps.version.outputs.V }} env=${{ env.DEPLOY_ENV }} in ECR
+            Build and install v=${{ steps.version.outputs.V }} env=${{ github.event.inputs.deploy_env }} in ECR
           issue-body: |
             Make sure the server version in pom.xml is updated
             **Please approve or deny within 3 min.**
