@@ -1,38 +1,36 @@
 package com.sharefable.api.service;
 
+import com.amazonaws.services.kinesisfirehose.AmazonKinesisFirehoseClient;
+import com.amazonaws.services.kinesisfirehose.model.PutRecordRequest;
+import com.amazonaws.services.kinesisfirehose.model.Record;
 import com.sharefable.api.config.FirehoseConfig;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-import software.amazon.awssdk.core.SdkBytes;
-import software.amazon.awssdk.services.firehose.FirehoseClient;
-import software.amazon.awssdk.services.firehose.model.PutRecordRequest;
-import software.amazon.awssdk.services.firehose.model.Record;
+
+import java.nio.ByteBuffer;
 
 @Service
 @Slf4j
-public class AnalyticsService {
-    private final FirehoseClient firehoseClient;
+public class InsightService {
+    private final AmazonKinesisFirehoseClient firehoseClient;
     private final FirehoseConfig firehoseConfig;
 
     @Autowired
-    AnalyticsService(FirehoseClient firehoseClient, FirehoseConfig firehoseConfig) {
+    InsightService(AmazonKinesisFirehoseClient firehoseClient, FirehoseConfig firehoseConfig) {
         this.firehoseClient = firehoseClient;
         this.firehoseConfig = firehoseConfig;
     }
 
     public void sendEventsToFirehose(String userEventLogs) {
+        log.warn("log >>>>>> {}", userEventLogs);
         try {
-            Record record = Record.builder()
-                    .data(SdkBytes.fromUtf8String(userEventLogs))
-                    .build();
-
-            PutRecordRequest putRecordRequest = PutRecordRequest.builder()
-                    .deliveryStreamName(firehoseConfig.getName())
-                    .record(record)
-                    .build();
+            PutRecordRequest putRecordRequest = new PutRecordRequest();
+            putRecordRequest.setDeliveryStreamName(firehoseConfig.getStreamName());
+            Record record = new Record().withData(ByteBuffer.wrap(userEventLogs.getBytes()));
+            putRecordRequest.setRecord(record);
             firehoseClient.putRecord(putRecordRequest);
         } catch (Exception e) {
             e.printStackTrace();
