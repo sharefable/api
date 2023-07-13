@@ -241,3 +241,19 @@ Content-Type: application/json
     "entityType": 1
   }
 }
+
+### analytic-events
+POST {{api-host}}/v1/usrevents
+Content-Type: application/json
+
+{
+  "eventName": "ANN_BTN_CLICKED",
+  "aid": "b6cbbe83-6b16-49ee-a709-85f15873a7e9",
+  "sid": "d70481b0-22d8-4479-85d4-50f84ddd2c12",
+  "uts": 1689221966211,
+  "tz": "-330",
+  "payload.tourId": 41,
+  "payload.annId": "1.2.6.1.0.0.0.0.0.2.0.1",
+  "payload.btnId": "1687886172cdaedd67baa4d",
+  "payload.btnType": "next"
+}

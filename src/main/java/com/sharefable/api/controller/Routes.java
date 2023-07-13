@@ -33,4 +33,5 @@ public interface Routes {
     String DUPLICATE_TOUR = __BEHIND_LOGIN__ + "/duptour";
     String TRANSCODE_VIDEO = __BEHIND_LOGIN__ + "/vdt";
     String RESIZE_IMG = __BEHIND_LOGIN__ + "/rzeimg";
+    String USER_EVENTS = "/usrevents";
 }
