@@ -16,6 +16,7 @@ import java.nio.ByteBuffer;
 @Slf4j
 public class InsightService {
     private final AmazonKinesisFirehoseClient firehoseClient;
+
     private final FirehoseConfig firehoseConfig;
 
     @Autowired
@@ -25,7 +26,6 @@ public class InsightService {
     }
 
     public void sendEventsToFirehose(String userEventLogs) {
-        log.warn("log >>>>>> {}", userEventLogs);
         try {
             PutRecordRequest putRecordRequest = new PutRecordRequest();
             putRecordRequest.setDeliveryStreamName(firehoseConfig.getStreamName());
