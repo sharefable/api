@@ -23,17 +23,7 @@ CREATE TABLE fable_tour_app.analytics_tour_ann_clicks
     ann_id              BIGINT UNSIGNED NOT NULL,
     views_unique        BIGINT UNSIGNED DEFAULT 0,
     views_all           BIGINT UNSIGNED DEFAULT 0,
-    time_spent_dist     JSON            DEFAULT '[
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0
-    ]'
+    time_spent_dist     JSON
     -- [p1, p5, p10, p25, p50, p75, p90, p95, p99]
 );
 
