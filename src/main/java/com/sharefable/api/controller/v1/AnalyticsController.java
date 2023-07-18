@@ -1,0 +1,31 @@
+package com.sharefable.api.controller.v1;
+
+import com.sharefable.api.common.ApiResp;
+import com.sharefable.api.controller.Routes;
+import com.sharefable.api.service.AnalyticsService;
+import com.sharefable.api.transport.resp.RespAnalytics;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping(Routes.API_V1)
+@RequiredArgsConstructor
+public class AnalyticsController {
+    private final AnalyticsService analyticsService;
+
+
+    @RequestMapping(value = Routes.NO_OF_VIEWS, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ApiResp<RespAnalytics> getNoOfViews(@RequestParam("tourid") String tourId) {
+        RespAnalytics resp = analyticsService.getNoOfViewsByTourId(tourId);
+
+
+        return ApiResp.<RespAnalytics>builder()
+                .status(ApiResp.ResponseStatus.Success)
+                .data(resp)
+                .build();
+    }
+}
