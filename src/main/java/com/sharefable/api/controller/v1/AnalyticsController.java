@@ -17,11 +17,23 @@ import org.springframework.web.bind.annotation.RestController;
 public class AnalyticsController {
     private final AnalyticsService analyticsService;
 
-
     @RequestMapping(value = Routes.NO_OF_VIEWS, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ApiResp<RespAnalytics> getNoOfViews(@RequestParam("tourid") String tourId) {
-        RespAnalytics resp = analyticsService.getNoOfViewsByTourId(tourId);
+    public ApiResp<RespAnalytics> getNoOfViews(
+            @RequestParam(name = "tourId", defaultValue = "") String tourId,
+            @RequestParam(name = "days", defaultValue = "30") String days
+    ) {
 
+        if (tourId == null || tourId.isEmpty()) {
+            RespAnalytics resp = new RespAnalytics();
+            resp.setErrorMessage("Tour ID is required");
+
+            return ApiResp.<RespAnalytics>builder()
+                    .status(ApiResp.ResponseStatus.Failure)
+                    .data(resp)
+                    .build();
+        }
+
+        RespAnalytics resp = analyticsService.getNoOfViewsByTourId(tourId);
 
         return ApiResp.<RespAnalytics>builder()
                 .status(ApiResp.ResponseStatus.Success)

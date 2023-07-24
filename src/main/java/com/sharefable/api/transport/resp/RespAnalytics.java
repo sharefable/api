@@ -17,4 +17,5 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class RespAnalytics extends ResponseBase {
     private long noOfViews;
+    private String errorMessage;
 }
