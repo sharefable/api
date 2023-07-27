@@ -243,6 +243,8 @@ Content-Type: application/json
 }
 
 ### log user events
+# stress test ab -p body.json -T application/json  -c 100 -n 2000 http://localhost:8080/v1/lue
+# save the following payload in body.json
 POST {{api-host}}/v1/lue
 Content-Type: application/json
 

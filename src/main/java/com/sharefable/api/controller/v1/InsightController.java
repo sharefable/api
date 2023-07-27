@@ -17,8 +17,9 @@ import org.springframework.web.bind.annotation.RestController;
 public class InsightController {
     private final InsightService firehoseService;
 
-    @RequestMapping(value = Routes.LOG_USER_EVENTS, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-    public void sendEvents(@RequestBody String userEventLogs) {
+    @RequestMapping(value = Routes.LOG_USER_EVENTS, method = RequestMethod.POST, produces = MediaType.TEXT_PLAIN_VALUE)
+    public String sendEvents(@RequestBody String userEventLogs) {
         firehoseService.sendEventsToFirehose(userEventLogs);
+        return "ok";
     }
 }

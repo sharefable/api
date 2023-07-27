@@ -8,6 +8,7 @@ public interface Routes {
     String GET_COMMON_CONFIG = "/cconfig";
     String GET_SCREEN = "/screen";
     String GET_TOUR = "/tour";
+    String LOG_USER_EVENTS = "/lue";
 
     /* === Routes with authentication === */
     String __BEHIND_LOGIN__ = "/f"; // f => behind spring security [F]ilters for authentication
@@ -33,5 +34,4 @@ public interface Routes {
     String DUPLICATE_TOUR = __BEHIND_LOGIN__ + "/duptour";
     String TRANSCODE_VIDEO = __BEHIND_LOGIN__ + "/vdt";
     String RESIZE_IMG = __BEHIND_LOGIN__ + "/rzeimg";
-    String LOG_USER_EVENTS = "/lue";
 }
