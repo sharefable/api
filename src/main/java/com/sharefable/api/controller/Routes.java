@@ -44,4 +44,5 @@ public interface Routes {
     String ACTIVATE_OR_DEACTIVATE_USER = __BEHIND_LOGIN__ + "/aodusr";
     String GEN_CHECKOUT_URL = __BEHIND_LOGIN__ + "/genchckouturl";
     String NO_OF_VIEWS = "/noofviews";
+    String ANN_VIEW_INFO = "/annviewinfo";
 }
