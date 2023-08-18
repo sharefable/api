@@ -15,22 +15,18 @@ import java.util.Objects;
 import java.util.Random;
 
 @JsonTypeInfo(
-        use = JsonTypeInfo.Id.NAME,
-        property = "type"
+    use = JsonTypeInfo.Id.NAME,
+    property = "type"
 )
 @JsonSubTypes({
-        @JsonSubTypes.Type(
-                name = VideoTranscodingJobInfo.DISCRIMINATOR,
-                value = VideoTranscodingJobInfo.class
-        ),
-        @JsonSubTypes.Type(
-                name = ImgResizingJobInfo.DISCRIMINATOR,
-                value = ImgResizingJobInfo.class
-        ),
-        @JsonSubTypes.Type(
-                name = NotifySlackJobInfo.DISCRIMINATOR,
-                value = NotifySlackJobInfo.class
-        )
+    @JsonSubTypes.Type(
+        name = VideoTranscodingJobInfo.DISCRIMINATOR,
+        value = VideoTranscodingJobInfo.class
+    ),
+    @JsonSubTypes.Type(
+        name = ImgResizingJobInfo.DISCRIMINATOR,
+        value = ImgResizingJobInfo.class
+    ),
 })
 @Data
 @GenerateTSDef

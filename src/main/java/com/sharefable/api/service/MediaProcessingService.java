@@ -1,8 +1,5 @@
 package com.sharefable.api.service;
 
-import com.amazonaws.services.sqs.AmazonSQS;
-import com.amazonaws.services.sqs.model.SendMessageRequest;
-import com.amazonaws.services.sqs.model.SendMessageResult;
 import com.sharefable.api.common.Utils;
 import com.sharefable.api.entity.Job;
 import com.sharefable.api.repo.JobRepo;
@@ -22,14 +19,12 @@ import org.springframework.web.server.ResponseStatusException;
 @Slf4j
 public class MediaProcessingService {
     private final JobRepo repo;
-    private final AmazonSQS sqsClient;
     private final QMsgService qMsgService;
     private final EntityHoldingService entityHoldingService;
 
     @Autowired
-    public MediaProcessingService(JobRepo repo, AmazonSQS sqsClient, QMsgService qMsgService, EntityHoldingService entityHoldingService) {
+    public MediaProcessingService(JobRepo repo, QMsgService qMsgService, EntityHoldingService entityHoldingService) {
         this.repo = repo;
-        this.sqsClient = sqsClient;
         this.qMsgService = qMsgService;
         this.entityHoldingService = entityHoldingService;
     }
@@ -43,18 +38,16 @@ public class MediaProcessingService {
         return keyPath;
     }
 
-    protected Job submitJob(String keyPath, JobType jobType, JobProcessingInfo jobInfo) {
+    private Job submitJob(String keyPath, JobType jobType, JobProcessingInfo jobInfo) {
         Job job = Job.builder()
-                .jobType(jobType)
-                .jobKey(keyPath)
-                .processingStatus(JobProcessingStatus.Touched)
-                .info(jobInfo)
-                .build();
+            .jobType(jobType)
+            .jobKey(keyPath)
+            .processingStatus(JobProcessingStatus.Touched)
+            .info(jobInfo)
+            .build();
         Job savedJob = repo.save(job);
 
-        SendMessageRequest msgReq = qMsgService.getProducibleMsg(jobInfo.getType(), jobInfo);
-        SendMessageResult sendMessageResult = sqsClient.sendMessage(msgReq);
-        log.debug("Message {} posted in sqs", sendMessageResult.getMessageId());
+        qMsgService.sendSqsMessage(jobInfo.getType(), jobInfo.toMap());
         return savedJob;
     }
 
@@ -72,11 +65,11 @@ public class MediaProcessingService {
 
         String keyPath = getKeyPath(processedPath);
         VideoTranscodingJobInfo jobInfo = VideoTranscodingJobInfo.builder()
-                .sourceFilePath(basePath)
-                .sub(sub)
-                .key(keyPath)
-                .processedFilePath(processedPath)
-                .build();
+            .sourceFilePath(basePath)
+            .sub(sub)
+            .key(keyPath)
+            .processedFilePath(processedPath)
+            .build();
 
         Job submittedJob = submitJob(keyPath, JobType.TRANSCODE_VIDEO, jobInfo);
 
@@ -85,14 +78,14 @@ public class MediaProcessingService {
             processedPathForClient += ".m3u8"; // send the file extension to client
         }
         return RespMediaProcessingInfo.builder()
-                .processingState(JobProcessingStatus.Touched)
-                .originalFilePath(basePath)
-                .jobId(submittedJob.getId())
-                .mediaType(mediaType)
-                .processedFilePath(processedPathForClient)
-                .createdAt(submittedJob.getCreatedAt())
-                .updatedAt(submittedJob.getUpdatedAt())
-                .build();
+            .processingState(JobProcessingStatus.Touched)
+            .originalFilePath(basePath)
+            .jobId(submittedJob.getId())
+            .mediaType(mediaType)
+            .processedFilePath(processedPathForClient)
+            .createdAt(submittedJob.getCreatedAt())
+            .updatedAt(submittedJob.getUpdatedAt())
+            .build();
     }
 
     @Transactional
@@ -102,15 +95,15 @@ public class MediaProcessingService {
 
         String keyPath = getKeyPath(body.getPath());
         entityHoldingService.addAssociation(
-                body.getAssn(),
-                keyPath,
-                MediaTypeEntityHolding.builder()
-                        .fullFilePaths(new String[]{
-                                body.getPath(),
-                                mp4JobInfo.getProcessedFilePath(),
-                                hlsJobInfo.getProcessedFilePath()
-                        })
-                        .build()
+            body.getAssn(),
+            keyPath,
+            MediaTypeEntityHolding.builder()
+                .fullFilePaths(new String[]{
+                    body.getPath(),
+                    mp4JobInfo.getProcessedFilePath(),
+                    hlsJobInfo.getProcessedFilePath()
+                })
+                .build()
         );
 
         return new RespMediaProcessingInfo[]{hlsJobInfo, mp4JobInfo};
@@ -123,30 +116,30 @@ public class MediaProcessingService {
         String keyPath = getKeyPath(processedFilePath);
 
         ImgResizingJobInfo jobInfo = ImgResizingJobInfo.builder()
-                .sourceFilePath(originalFilePath)
-                .processedFilePath(processedFilePath)
-                .key(keyPath)
-                .resolution(resolution)
-                .build();
+            .sourceFilePath(originalFilePath)
+            .processedFilePath(processedFilePath)
+            .key(keyPath)
+            .resolution(resolution)
+            .build();
 
         entityHoldingService.addAssociation(
-                body.getAssn(),
-                keyPath,
-                MediaTypeEntityHolding.builder()
-                        .fullFilePaths(new String[]{originalFilePath, processedFilePath})
-                        .build()
+            body.getAssn(),
+            keyPath,
+            MediaTypeEntityHolding.builder()
+                .fullFilePaths(new String[]{originalFilePath, processedFilePath})
+                .build()
         );
 
         Job submittedJob = submitJob(keyPath, JobType.RESIZE_IMG, jobInfo);
 
         return RespMediaProcessingInfo.builder()
-                .processingState(JobProcessingStatus.Touched)
-                .originalFilePath(body.getPath())
-                .jobId(submittedJob.getId())
-                .mediaType(MediaType.IMG_MULTI)
-                .processedFilePath(processedFilePath)
-                .createdAt(submittedJob.getCreatedAt())
-                .updatedAt(submittedJob.getUpdatedAt())
-                .build();
+            .processingState(JobProcessingStatus.Touched)
+            .originalFilePath(body.getPath())
+            .jobId(submittedJob.getId())
+            .mediaType(MediaType.IMG_MULTI)
+            .processedFilePath(processedFilePath)
+            .createdAt(submittedJob.getCreatedAt())
+            .updatedAt(submittedJob.getUpdatedAt())
+            .build();
     }
 }
