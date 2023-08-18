@@ -24,7 +24,7 @@ public class QMsgService {
         this.sqsClient = sqsClient;
     }
 
-    public SendMessageRequest getProducibleMsg(String key, Map<String, String> payload) {
+    private SendMessageRequest getProducibleMsg(String key, Map<String, String> payload) {
         SendMessageRequest sendMessageRequest = new SendMessageRequest()
             .withQueueUrl(config.getQUrl())
             .withMessageBody(key);

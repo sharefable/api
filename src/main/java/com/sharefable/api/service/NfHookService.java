@@ -32,12 +32,12 @@ public class NfHookService {
         }
     }
 
-    public boolean isEventPresent(SlackEvents eventName) {
+    private boolean isEventPresent(SlackEvents eventName) {
         events.put(SlackEvents.EBOOK_DOWNLOAD, 1);
         return events.containsKey(eventName);
     }
 
-    public Map<String, String> createMsgPayload(ReqNfHook body) {
+    private Map<String, String> createMsgPayload(ReqNfHook body) {
         Map<String, String> msgPayload = new HashMap<>();
         msgPayload.put("eventName", body.eventName().toString());
         msgPayload.put("firstName", body.payload().firstName());
