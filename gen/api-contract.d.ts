@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2023-08-18 22:15:13.
+// Generated using typescript-generator version 2.35.1025 on 2023-08-18 23:41:29.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -223,6 +223,11 @@ export const enum JobProcessingStatus {
     Touched = 1,
     InProcess = 2,
     Processed = 3,
+}
+
+export const enum JobType {
+    TRANSCODE_VIDEO = "TRANSCODE_VIDEO",
+    RESIZE_IMG = "RESIZE_IMG",
 }
 
 export const enum SchemaVersion {

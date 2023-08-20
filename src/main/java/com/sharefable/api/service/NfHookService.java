@@ -1,5 +1,6 @@
 package com.sharefable.api.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sharefable.api.transport.SlackEvents;
 import com.sharefable.api.transport.req.ReqNfHook;
 import lombok.extern.slf4j.Slf4j;
@@ -15,6 +16,7 @@ import java.util.Map;
 @Slf4j
 public class NfHookService {
 
+    private final static ObjectMapper objectMapper = new ObjectMapper();
     private static Map<SlackEvents, Integer> events = new HashMap<>();
     private final QMsgService qMsgService;
 
@@ -24,9 +26,9 @@ public class NfHookService {
     }
 
     public void isEventValid(ReqNfHook body) {
-        Map<String, String> msgPayload = createMsgPayload(body);
+        Map<String, String> message = covertClassToMap(body);
         if (isEventPresent(body.eventName())) {
-            qMsgService.sendSqsMessage("NF", msgPayload);
+            qMsgService.sendSqsMessage("NF", message);
         } else {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Event " + body.eventName() + " not found");
         }
@@ -37,11 +39,10 @@ public class NfHookService {
         return events.containsKey(eventName);
     }
 
-    private Map<String, String> createMsgPayload(ReqNfHook body) {
-        Map<String, String> msgPayload = new HashMap<>();
-        msgPayload.put("eventName", body.eventName().toString());
-        msgPayload.put("firstName", body.payload().firstName());
-        msgPayload.put("emailId", body.payload().email());
-        return msgPayload;
+    private Map<String, String> covertClassToMap(ReqNfHook body) {
+        Map<String, String> msg = new HashMap<>();
+        msg.put("eventName", body.eventName().toString());
+        msg.putAll(objectMapper.convertValue(body.payload(), Map.class));
+        return msg;
     }
 }
