@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2023-08-22 07:20:01.
+// Generated using typescript-generator version 2.35.1025 on 2023-08-22 07:21:29.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -30,11 +30,6 @@ export interface JobProcessingInfo extends MapSerializable {
 export interface MediaTypeEntityHolding extends EntityHoldingInfoBase {
     fullFilePaths: string[];
     deletable: boolean;
-}
-
-export interface NfHookUserInfo {
-    firstName: string;
-    email: string;
 }
 
 export interface VideoTranscodingJobInfo extends JobProcessingInfo {
