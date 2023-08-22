@@ -264,7 +264,7 @@ Content-Type: application/json
 
 
 ### NF HOOK
-POST {{api-host}}/v1/api.sharefable.com/nfhook
+POST {{api-host}}/v1/nfhook
 Content-Type: application/json
 
 {
