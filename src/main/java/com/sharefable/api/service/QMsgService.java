@@ -4,6 +4,7 @@ import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.model.MessageAttributeValue;
 import com.amazonaws.services.sqs.model.SendMessageRequest;
 import com.amazonaws.services.sqs.model.SendMessageResult;
+import com.sharefable.api.common.MapSerializable;
 import com.sharefable.api.config.SQSConfig;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,5 +42,9 @@ public class QMsgService {
         SendMessageRequest msgReq = getProducibleMsg(key, payload);
         SendMessageResult sendMessageResult = sqsClient.sendMessage(msgReq);
         log.debug("Message {} posted in sqs", sendMessageResult.getMessageId());
+    }
+
+    public void sendSqsMessage(String key, MapSerializable payload) {
+        sendSqsMessage(key, payload.toMap());
     }
 }

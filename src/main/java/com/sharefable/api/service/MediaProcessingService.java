@@ -47,7 +47,7 @@ public class MediaProcessingService {
             .build();
         Job savedJob = repo.save(job);
 
-        qMsgService.sendSqsMessage(jobInfo.getType(), jobInfo.toMap());
+        qMsgService.sendSqsMessage(jobInfo.getType(), jobInfo);
         return savedJob;
     }
 

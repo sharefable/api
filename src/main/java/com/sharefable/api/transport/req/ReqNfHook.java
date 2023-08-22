@@ -1,9 +1,10 @@
 package com.sharefable.api.transport.req;
 
 import com.sharefable.api.transport.GenerateTSDef;
-import com.sharefable.api.transport.NfHookUserInfo;
-import com.sharefable.api.transport.SlackEvents;
+import com.sharefable.api.transport.NfEvents;
+
+import java.util.Map;
 
 @GenerateTSDef
-public record ReqNfHook(SlackEvents eventName, NfHookUserInfo payload) {
+public record ReqNfHook(NfEvents eventName, Map<String, String> payload) {
 }

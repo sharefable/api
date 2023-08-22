@@ -16,11 +16,11 @@ import org.springframework.web.bind.annotation.RestController;
 @Slf4j
 @RequiredArgsConstructor
 public class NfHookController {
-
     private final NfHookService nfHookService;
 
     @RequestMapping(value = Routes.NF_HOOK, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-    public void processNfEvent(@RequestBody ReqNfHook body) {
-        nfHookService.isEventValid(body);
+    public String processNfEvent(@RequestBody ReqNfHook body) {
+        boolean result = nfHookService.sendNotification(body);
+        return result ? "ok" : "maybe";
     }
 }

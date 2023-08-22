@@ -1,6 +1,6 @@
 package com.sharefable.api.transport;
 
-public enum SlackEvents {
+public enum NfEvents {
     NEW_USER_SIGNUP,
     EBOOK_DOWNLOAD,
 }

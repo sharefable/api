@@ -6,7 +6,7 @@ import com.sharefable.api.common.ExcludeEmailDomain;
 import com.sharefable.api.common.Utils;
 import com.sharefable.api.entity.User;
 import com.sharefable.api.repo.UserRepo;
-import com.sharefable.api.transport.SlackEvents;
+import com.sharefable.api.transport.NfEvents;
 import com.sharefable.api.transport.resp.RespOrg;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,7 +27,7 @@ import java.util.Optional;
 public class UserService {
     private final UserRepo userRepo;
     private final WorkspaceService workspaceService;
-    private final QMsgService qMsgService;
+    private final NfHookService nfHookService;
 
     ObjectMapper objectMapper = new ObjectMapper();
 
@@ -62,17 +62,11 @@ public class UserService {
     private void sendNotificationToSlack(String userEmail) {
         List<RespOrg> org = workspaceService.getOrgByEmail(userEmail);
         Map<String, String> eventInfo = new HashMap<>();
-        eventInfo.put("eventName", SlackEvents.NEW_USER_SIGNUP.toString());
         eventInfo.put("emailId", userEmail);
-
-        if (org.isEmpty()) {
-            eventInfo.put("orgStatus", "created_the_org");
-        } else {
-            eventInfo.put("orgStatus", "joined_the_org");
-        }
-        qMsgService.sendSqsMessage("NF", eventInfo);
+        eventInfo.put("orgStatus", org.isEmpty() ? "created_the_org" : "joined_the_org");
+        nfHookService.sendNotification(NfEvents.NEW_USER_SIGNUP, eventInfo);
     }
 
-    record UserClaimFromAuth0(String picture, String email, String familyName, String givenName) {
+    public record UserClaimFromAuth0(String picture, String email, String familyName, String givenName) {
     }
 }
