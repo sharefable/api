@@ -37,8 +37,11 @@ env:
         cp env.dev env.now; \
         echo "[dev]"; \
     elif [ "$(prod)" ]; then \
-        cp env.prod env.now; \
-        echo "[PROD]"; \
+        cp env.prod env.now && \
+        `aws ssm get-parameters-by-path --region us-east-2 --path / | jq -r '.Parameters[] | "export \(.Name)=\(.Value)"' >> env.now` && \
+        sed -i -e 's/prod\.api\.//' env.now && \
+        sed -r 's/^export[[:space:]]+//' env.now > env.idea && \
+        echo "[PROD!!!]"; \
     else \
         echo "Not known. Allowed [ide, staging, dev, prod]"; \
     fi
@@ -70,4 +73,7 @@ containerize:
 # If you are running this in local make sure in env.idea file
 # DB_CONN_URL=jdbc:mysql://host.docker.internal:3306 is set
 container-run:
-	docker rm fa; docker run --name fa --env-file env.idea -p 8080:8080 fable-api
+	sed -r 's/^export[[:space:]]+//' env.now > env.dkr.tmp
+	sed -r 's/\\#/#/' env.dkr.tmp > env.dkr
+	rm env.dkr.tmp
+	docker rm fa; docker run --name fa --env-file env.dkr -p 8080:8080 fable-api

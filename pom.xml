@@ -10,7 +10,7 @@
     </parent>
     <groupId>com.sharefable</groupId>
     <artifactId>api</artifactId>
-    <version>1.1.0-SNAPSHOT</version>
+    <version>1.1.9</version>
     <name>api</name>
     <description>Fable API server</description>
 
@@ -77,6 +77,11 @@
         <dependency>
             <groupId>com.amazonaws</groupId>
             <artifactId>aws-java-sdk-sts</artifactId>
+            <version>${aws.sdk.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.amazonaws</groupId>
+            <artifactId>aws-java-sdk-kinesis</artifactId>
             <version>${aws.sdk.version}</version>
         </dependency>
         <dependency>

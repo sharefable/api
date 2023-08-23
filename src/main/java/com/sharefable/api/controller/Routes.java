@@ -8,6 +8,8 @@ public interface Routes {
     String GET_COMMON_CONFIG = "/cconfig";
     String GET_SCREEN = "/screen";
     String GET_TOUR = "/tour";
+    String LOG_USER_EVENTS = "/lue";
+    String NF_HOOK = "/nfhook";
 
     /* === Routes with authentication === */
     String __BEHIND_LOGIN__ = "/f"; // f => behind spring security [F]ilters for authentication
@@ -31,6 +33,7 @@ public interface Routes {
     String RENAME_TOUR = __BEHIND_LOGIN__ + "/renametour";
     String RENAME_SCREEN = __BEHIND_LOGIN__ + "/renamescreen";
     String UPDATE_SCREEN_PROPERTY = __BEHIND_LOGIN__ + "/updatescreenproperty";
+    String DUPLICATE_TOUR = __BEHIND_LOGIN__ + "/duptour";
     String TRANSCODE_VIDEO = __BEHIND_LOGIN__ + "/vdt";
     String RESIZE_IMG = __BEHIND_LOGIN__ + "/rzeimg";
 }

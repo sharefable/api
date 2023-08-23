@@ -43,17 +43,17 @@ public class EntityHoldingService {
 
         if (maybeEntity.isEmpty()) {
             log.error("Media processing is requested without explicit association with entity. Entity type {}, Entity rid {}",
-                    body.getEntityType().name(),
-                    body.getEntityRid());
+                body.getEntityType().name(),
+                body.getEntityRid());
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No association is mentioned");
         }
 
         EntityHolding entityHolding = EntityHolding.builder()
-                .entityType(body.getEntityType())
-                .entityKey(maybeEntity.get().getId())
-                .assetKey(assetKey)
-                .info(info)
-                .build();
+            .entityType(body.getEntityType())
+            .entityKey(maybeEntity.get().getId())
+            .assetKey(assetKey)
+            .info(info)
+            .build();
 
         return entityHoldingRepo.save(entityHolding);
     }

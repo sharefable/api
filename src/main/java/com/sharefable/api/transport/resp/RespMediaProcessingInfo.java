@@ -15,6 +15,7 @@ import lombok.experimental.SuperBuilder;
 public class RespMediaProcessingInfo extends ResponseBase {
     private Long jobId;
     private String originalFilePath;
+    private MediaType mediaType;
     private String processedFilePath;
     private JobProcessingStatus processingState;
     private String failureReason;
