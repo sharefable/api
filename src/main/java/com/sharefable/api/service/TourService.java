@@ -197,10 +197,9 @@ public class TourService extends ServiceBase {
     }
 
     @Transactional
-    public List<RespTour> removeTourAlongWithAssets(ReqTourRid body, User userEntity) {
+    public List<RespTour> removeTour(ReqTourRid body, User userEntity) {
         Tour maybeTour = getEntityByRIdWithAuthValidation(Tour.class, body.tourRid(), userEntity);
 //        mediaProcessingService.deleteTourAsset(maybeTour.getId());
-        screenRepo.deleteAll(maybeTour.getScreens());
         tourRepo.delete(maybeTour);
         return getAllToursForOrg(userEntity.getBelongsToOrg());
     }

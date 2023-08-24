@@ -73,8 +73,8 @@ public class TourController {
 
     @RequestMapping(value = Routes.DELETE_TOUR, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
-    public ApiResp<RespTour[]> deleteTourAlongWithAssets(@RequestBody ReqTourRid body, @AuthUser User user) {
-        List<RespTour> allTours = tourService.removeTourAlongWithAssets(body, user);
+    public ApiResp<RespTour[]> deleteTour(@RequestBody ReqTourRid body, @AuthUser User user) {
+        List<RespTour> allTours = tourService.removeTour(body, user);
         return ApiResp.<RespTour[]>builder().status(ApiResp.ResponseStatus.Success).data(allTours.toArray(RespTour[]::new)).build();
     }
 
