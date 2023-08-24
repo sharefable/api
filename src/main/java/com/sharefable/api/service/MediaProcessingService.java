@@ -1,7 +1,6 @@
 package com.sharefable.api.service;
 
 import com.sharefable.api.common.Utils;
-import com.sharefable.api.entity.EntityHolding;
 import com.sharefable.api.entity.Job;
 import com.sharefable.api.repo.JobRepo;
 import com.sharefable.api.transport.*;
@@ -15,8 +14,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.util.Optional;
 
 @Service
 @Slf4j
@@ -145,21 +142,22 @@ public class MediaProcessingService {
             .build();
     }
 
-    public void deleteTourAsset(Long tourId) {
-        Optional<EntityHolding> maybeEntityHolding = entityHoldingService.getAssociation(tourId);
-        if (maybeEntityHolding.isEmpty()) {
-            log.warn("Entity holdings of tour {} is not present, proceeding with only deletion", tourId);
-            return;
-        }
-        log.warn("Entity holdings of tour {} is present, proceeding with sqa & deletion", tourId);
-        EntityHolding entityHolding = maybeEntityHolding.get();
-        MediaTypeEntityHolding miTypeEntity = (MediaTypeEntityHolding) entityHolding.getInfo();
-        String[] info = miTypeEntity.getFullFilePaths();
-        String key = Utils.formKeyFromObjectUrl(info[0], 255);
-        DeleteAssetJobInfo deleteJobInfo = DeleteAssetJobInfo.builder()
-            .key(key)
-            .filePath(String.join(",", info))
-            .build();
-        submitJob(key, JobType.DELETE_ASSET, deleteJobInfo);
-    }
+//    we may need this later
+//    public void deleteTourAsset(Long tourId) {
+//        Optional<EntityHolding> maybeEntityHolding = entityHoldingService.getAssociation(tourId);
+//        if (maybeEntityHolding.isEmpty()) {
+//            log.warn("Entity holdings of tour {} is not present, proceeding with only deletion", tourId);
+//            return;
+//        }
+//        log.warn("Entity holdings of tour {} is present, proceeding with sqa & deletion", tourId);
+//        EntityHolding entityHolding = maybeEntityHolding.get();
+//        MediaTypeEntityHolding miTypeEntity = (MediaTypeEntityHolding) entityHolding.getInfo();
+//        String[] info = miTypeEntity.getFullFilePaths();
+//        String key = Utils.formKeyFromObjectUrl(info[0], 255);
+//        DeleteAssetJobInfo deleteJobInfo = DeleteAssetJobInfo.builder()
+//            .key(key)
+//            .filePath(String.join(",", info))
+//            .build();
+//        submitJob(key, JobType.DELETE_ASSET, deleteJobInfo);
+//    }
 }

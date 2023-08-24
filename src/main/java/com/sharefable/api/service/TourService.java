@@ -29,7 +29,7 @@ public class TourService extends ServiceBase {
     private final ScreenRepo screenRepo;
     private final S3Config s3Config;
     private final ScreenService screenService;
-    private final MediaProcessingService mediaProcessingService;
+//    private final MediaProcessingService mediaProcessingService;
 
     @Autowired
     public TourService(TourRepo tourRepo, AppSettings settings, S3Service s3Service, S3Config s3Config, ScreenRepo screenRepo, ScreenService screenService, MediaProcessingService mediaProcessingService) {
@@ -38,7 +38,7 @@ public class TourService extends ServiceBase {
         this.s3Config = s3Config;
         this.screenService = screenService;
         this.screenRepo = screenRepo;
-        this.mediaProcessingService = mediaProcessingService;
+//        this.mediaProcessingService = mediaProcessingService;
     }
 
     @Transactional
@@ -199,7 +199,7 @@ public class TourService extends ServiceBase {
     @Transactional
     public List<RespTour> removeTourAlongWithAssets(ReqTourRid body, User userEntity) {
         Tour maybeTour = getEntityByRIdWithAuthValidation(Tour.class, body.tourRid(), userEntity);
-        mediaProcessingService.deleteTourAsset(maybeTour.getId());
+//        mediaProcessingService.deleteTourAsset(maybeTour.getId());
         screenRepo.deleteAll(maybeTour.getScreens());
         tourRepo.delete(maybeTour);
         return getAllToursForOrg(userEntity.getBelongsToOrg());
