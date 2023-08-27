@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2023-08-22 07:21:29.
+// Generated using typescript-generator version 2.35.1025 on 2023-08-27 18:01:37.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -104,6 +104,10 @@ export interface ReqScreenTour {
     tourRid: string;
 }
 
+export interface ReqSubscriptionInfo {
+    type: SubscriptionType;
+}
+
 export interface ReqThumbnailCreation {
     screenRid: string;
 }
@@ -145,6 +149,7 @@ export interface RespOrg extends ResponseBase {
     rid: string;
     displayName: string;
     thumbnail: string;
+    subs: boolean;
 }
 
 export interface RespProxyAsset extends ResponseBase {
@@ -164,6 +169,18 @@ export interface RespScreen extends ResponseBase {
     responsive: boolean;
     type: ScreenType;
     uploadUrl?: string;
+}
+
+export interface RespSubscription extends ResponseBase {
+    chosenPaymentPlan: string;
+    chosenPaymentDuration: string;
+    preferredPaymentPlan: string;
+    preferredPaymentDuration: string;
+    isInTrial: boolean;
+    trialStartedOn: number;
+    trialEndsOn: number;
+    pendingInvoices: number;
+    nextBillingAt: number;
 }
 
 export interface RespTour extends ResponseBase {
@@ -193,7 +210,6 @@ export interface RespUser extends ResponseBase {
     email: string;
     avatar: string;
     personalEmail: boolean;
-    belongsToOrg: number;
     orgAssociation: UserOrgAssociation;
 }
 
@@ -232,6 +248,11 @@ export const enum SchemaVersion {
 export const enum ScreenType {
     Img = 0,
     SerDom = 1,
+}
+
+export const enum SubscriptionType {
+    IN_TRIAL = "IN_TRIAL",
+    TRIAL_OVER = "TRIAL_OVER",
 }
 
 export const enum VideoProcessingSub {

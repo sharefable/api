@@ -23,6 +23,7 @@ public class RespOrg extends ResponseBase {
     private String rid;
     private String displayName;
     private String thumbnail;
+    private Boolean subs;
 
     public static RespOrg from(Org org) {
         try {

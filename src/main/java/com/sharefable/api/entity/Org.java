@@ -24,4 +24,7 @@ public class Org extends EntityBaseWithReadableId {
 
     @Column(nullable = false)
     private String domain;
+
+    @Column(nullable = false)
+    private Boolean subs;
 }
