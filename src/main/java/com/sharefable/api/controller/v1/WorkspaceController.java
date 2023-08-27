@@ -20,7 +20,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 import java.util.Optional;
 
 @SuppressWarnings("removal")
@@ -47,12 +46,6 @@ public class WorkspaceController {
         body = body.normalizeDisplayName();
         RespOrg org = wsService.createNewOrgAndAssignUserToIt(body, user);
         return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Success).data(org).build();
-    }
-
-    @RequestMapping(value = Routes.GET_ORG_FOR_USER, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ApiResp<List<RespOrg>> getOrgForUser(@AuthUser User user) {
-        List<RespOrg> org = wsService.getOrgByEmail(user.getEmail());
-        return ApiResp.<List<RespOrg>>builder().status(ApiResp.ResponseStatus.Success).data(org).build();
     }
 
     @RequestMapping(value = Routes.ASSIGN_IMPLICIT_USER_ORG, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -83,7 +76,6 @@ public class WorkspaceController {
         return ApiResp.<RespCommonConfig>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
     }
 
-
     @PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
     @RequestMapping(value = Routes.UPLOAD_LINK, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
     public ApiResp<RespUploadUrl> getPresignedUrl(
@@ -93,5 +85,11 @@ public class WorkspaceController {
         String contentType = new String(org.springframework.util.Base64Utils.decodeFromString(contentTypeEncoded), StandardCharsets.UTF_8);
         RespUploadUrl resp = wsService.getPreSignedUrlToUploadFile(user, contentType, maybeExtension);
         return ApiResp.<RespUploadUrl>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
+    }
+
+    @RequestMapping(value = Routes.GET_ORG, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ApiResp<RespOrg> updateUserName(@RequestParam("if") Integer implicitFetch, @AuthUser User user) {
+        RespOrg org = implicitFetch == 1 ? wsService.getOrgByEmail(user.getEmail()) : wsService.getOrgForUser(user);
+        return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Success).data(org).build();
     }
 }

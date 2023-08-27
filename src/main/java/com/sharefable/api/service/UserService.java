@@ -16,7 +16,6 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -60,10 +59,10 @@ public class UserService {
     }
 
     private void sendNotificationToSlack(String userEmail) {
-        List<RespOrg> org = workspaceService.getOrgByEmail(userEmail);
+        RespOrg org = workspaceService.getOrgByEmail(userEmail);
         Map<String, String> eventInfo = new HashMap<>();
         eventInfo.put("emailId", userEmail);
-        eventInfo.put("orgStatus", org.isEmpty() ? "created_the_org" : "joined_the_org");
+        eventInfo.put("orgStatus", StringUtils.isBlank(org.getRid()) ? "created_the_org" : "joined_the_org");
         nfHookService.sendNotification(NfEvents.NEW_USER_SIGNUP, eventInfo);
     }
 
