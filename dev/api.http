@@ -218,6 +218,16 @@ Content-Type: application/json
   "editData": "{\"v\": \"2023-01-10\", \"lastUpdatedAtUtc\": -1, \"entities\": {}}"
 }
 
+### update loader file of tour
+POST {{api-host}}/v1/f/recordtrloaderedit
+Authorization: {{auth-header}}
+Content-Type: application/json
+
+{
+  "rid": "copy-of-new-tour-for-t-zzrjjvxqueijq5lq",
+  "editData": "{\"v\": \"2023-01-10\", \"lastUpdatedAtUtc\": -1, \"logourl\": \"https://sample.com\", \"loaderurl\": \"https://sample.com\" }"
+}
+
 ### video transcoding
 POST {{api-host}}/v1/vdt
 Content-Type: application/json
