@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2023-08-27 18:01:37.
+// Generated using typescript-generator version 2.35.1025 on 2023-08-30 08:32:24.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -32,11 +32,19 @@ export interface MediaTypeEntityHolding extends EntityHoldingInfoBase {
     deletable: boolean;
 }
 
+export interface PaymentTerms {
+}
+
 export interface VideoTranscodingJobInfo extends JobProcessingInfo {
     sourceFilePath: string;
     processedFilePath: string;
     sub: VideoProcessingSub;
     meta: string;
+}
+
+export interface ReqActivateOrDeactivateUser {
+    userId: number;
+    shouldActivate: boolean;
 }
 
 export interface ReqCopyScreen {
@@ -105,7 +113,8 @@ export interface ReqScreenTour {
 }
 
 export interface ReqSubscriptionInfo {
-    type: SubscriptionType;
+    pricingPlan: Plan;
+    pricingInterval: Interval;
 }
 
 export interface ReqThumbnailCreation {
@@ -149,7 +158,7 @@ export interface RespOrg extends ResponseBase {
     rid: string;
     displayName: string;
     thumbnail: string;
-    subs: boolean;
+    subsStatus: SubscriptionMacroStatus;
 }
 
 export interface RespProxyAsset extends ResponseBase {
@@ -172,15 +181,11 @@ export interface RespScreen extends ResponseBase {
 }
 
 export interface RespSubscription extends ResponseBase {
-    chosenPaymentPlan: string;
-    chosenPaymentDuration: string;
-    preferredPaymentPlan: string;
-    preferredPaymentDuration: string;
+    paymentPlan: Plan;
+    paymentInterval: Interval;
     isInTrial: boolean;
-    trialStartedOn: number;
-    trialEndsOn: number;
-    pendingInvoices: number;
-    nextBillingAt: number;
+    trialStartedOn: Date;
+    trialEndsOn: Date;
 }
 
 export interface RespTour extends ResponseBase {
@@ -211,6 +216,7 @@ export interface RespUser extends ResponseBase {
     avatar: string;
     personalEmail: boolean;
     orgAssociation: UserOrgAssociation;
+    active: boolean;
 }
 
 export interface Serializable {
@@ -250,11 +256,6 @@ export const enum ScreenType {
     SerDom = 1,
 }
 
-export const enum SubscriptionType {
-    IN_TRIAL = "IN_TRIAL",
-    TRIAL_OVER = "TRIAL_OVER",
-}
-
 export const enum VideoProcessingSub {
     CONVERT_TO_MP4 = "CONVERT_TO_MP4",
     CONVERT_TO_HLS = "CONVERT_TO_HLS",
@@ -279,6 +280,22 @@ export const enum ErrorCode {
 export const enum NfEvents {
     NEW_USER_SIGNUP = "NEW_USER_SIGNUP",
     EBOOK_DOWNLOAD = "EBOOK_DOWNLOAD",
+}
+
+export const enum Plan {
+    PRO = "PRO",
+    BUSINESS = "BUSINESS",
+}
+
+export const enum Interval {
+    MONTHLY = "MONTHLY",
+    YEARLY = "YEARLY",
+}
+
+export const enum SubscriptionMacroStatus {
+    NOT_CREATED = "NOT_CREATED",
+    ACTIVE = "ACTIVE",
+    INACTIVE = "INACTIVE",
 }
 
 export const enum UserOrgAssociation {

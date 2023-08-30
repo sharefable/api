@@ -7,6 +7,7 @@ import com.sharefable.api.controller.Routes;
 import com.sharefable.api.entity.User;
 import com.sharefable.api.service.WorkspaceService;
 import com.sharefable.api.transport.ObjectValidationResult;
+import com.sharefable.api.transport.req.ReqActivateOrDeactivateUser;
 import com.sharefable.api.transport.req.ReqNewOrg;
 import com.sharefable.api.transport.req.ReqUpdateUser;
 import com.sharefable.api.transport.resp.RespCommonConfig;
@@ -20,6 +21,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Optional;
 
 @SuppressWarnings("removal")
@@ -91,5 +93,17 @@ public class WorkspaceController {
     public ApiResp<RespOrg> updateUserName(@RequestParam("if") Integer implicitFetch, @AuthUser User user) {
         RespOrg org = implicitFetch == 1 ? wsService.getOrgByEmail(user.getEmail()) : wsService.getOrgForUser(user);
         return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Success).data(org).build();
+    }
+
+    @RequestMapping(value = Routes.GET_ALL_USER_IN_ORG, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ApiResp<RespUser[]> updateUserName(@AuthUser User user) {
+        List<RespUser> users = wsService.getAllUsersInOrg(user.getBelongsToOrg());
+        return ApiResp.<RespUser[]>builder().status(ApiResp.ResponseStatus.Success).data(users.toArray(RespUser[]::new)).build();
+    }
+
+    @RequestMapping(value = Routes.ACTIVATE_OR_DEACTIVATE_USER, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ApiResp<RespUser> updateUserName(@RequestBody ReqActivateOrDeactivateUser body, @AuthUser User user) {
+        RespUser changedUser = wsService.activateOrDeactivateUser(body.userId(), body.shouldActivate(), user);
+        return ApiResp.<RespUser>builder().status(ApiResp.ResponseStatus.Success).data(changedUser).build();
     }
 }

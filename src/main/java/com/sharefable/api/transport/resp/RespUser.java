@@ -25,6 +25,7 @@ public class RespUser extends ResponseBase {
     private String avatar;
     private Boolean personalEmail;
     private UserOrgAssociation orgAssociation;
+    private Boolean active;
 
     public static RespUser from(User user) {
         try {

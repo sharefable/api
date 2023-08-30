@@ -1,14 +1,15 @@
 package com.sharefable.api.entity;
 
 import com.sharefable.api.transport.JobProcessingInfo;
+import com.sharefable.api.transport.PaymentTerms;
 import com.sharefable.api.transport.resp.RespSubscription;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.Type;
+
+import java.sql.Timestamp;
 
 @Entity
 @Table(name = "subscriptions")
@@ -21,25 +22,23 @@ import org.hibernate.annotations.Type;
 @TransportObjRef(cls = RespSubscription.class)
 public class Subscription extends EntityBase {
     @Column(nullable = false)
-    String chosenPaymentPlan;
+    String paymentPlanId;
 
     @Column(nullable = false)
-    String chosenPaymentDuration;
+    @Enumerated(EnumType.STRING)
+    PaymentTerms.Plan paymentPlan;
 
     @Column(nullable = false)
-    String preferredPaymentPlan;
-
-    @Column(nullable = false)
-    String preferredPaymentDuration;
-
+    @Enumerated(EnumType.STRING)
+    PaymentTerms.Interval paymentInterval;
     @Column(nullable = false)
     String cbCustomerId;
-
     @Column(nullable = false)
     String cbSubscriptionId;
-
+    private Boolean isInTrial;
+    private Timestamp trialEndsOn;
+    private Timestamp trialStartedOn;
     private Long orgId;
-
     @Type(JsonType.class)
     @Column(columnDefinition = "json")
     private JobProcessingInfo info;

@@ -1,9 +1,8 @@
 package com.sharefable.api.entity;
 
+import com.sharefable.api.transport.SubscriptionMacroStatus;
 import com.sharefable.api.transport.resp.RespOrg;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
@@ -25,6 +24,6 @@ public class Org extends EntityBaseWithReadableId {
     @Column(nullable = false)
     private String domain;
 
-    @Column(nullable = false)
-    private Boolean subs;
+    @Enumerated(EnumType.STRING)
+    private SubscriptionMacroStatus subsStatus = SubscriptionMacroStatus.NOT_CREATED;
 }

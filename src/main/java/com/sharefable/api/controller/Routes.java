@@ -37,4 +37,7 @@ public interface Routes {
     String TRANSCODE_VIDEO = __BEHIND_LOGIN__ + "/vdt";
     String RESIZE_IMG = __BEHIND_LOGIN__ + "/rzeimg";
     String CHECKOUT = __BEHIND_LOGIN__ + "/checkout";
+    String GET_SUBSCRIPTION = __BEHIND_LOGIN__ + "/subs";
+    String GET_ALL_USER_IN_ORG = __BEHIND_LOGIN__ + "/users";
+    String ACTIVATE_OR_DEACTIVATE_USER = __BEHIND_LOGIN__ + "/aodusr";
 }

@@ -10,6 +10,7 @@ import com.sharefable.api.repo.OrgRepo;
 import com.sharefable.api.repo.ScreenRepo;
 import com.sharefable.api.repo.TourRepo;
 import com.sharefable.api.repo.UserRepo;
+import com.sharefable.api.transport.SubscriptionMacroStatus;
 import com.sharefable.api.transport.req.ReqNewOrg;
 import com.sharefable.api.transport.req.ReqUpdateUser;
 import com.sharefable.api.transport.resp.RespCommonConfig;
@@ -19,12 +20,17 @@ import com.sharefable.api.transport.resp.RespUser;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.net.URL;
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -32,15 +38,17 @@ public class WorkspaceService extends ServiceBase {
     private final OrgRepo orgRepo;
     private final S3Config s3Config;
     private final UserRepo userRepo;
+    private final UserService userService;
     private final S3Service s3Service;
 
     @Autowired
-    public WorkspaceService(OrgRepo orgRepo, UserRepo userRepo, S3Service s3Service, S3Config s3Config, AppSettings settings, ScreenRepo screenRepo, TourRepo tourRepo) {
+    public WorkspaceService(OrgRepo orgRepo, UserRepo userRepo, S3Service s3Service, S3Config s3Config, AppSettings settings, ScreenRepo screenRepo, TourRepo tourRepo, UserService userService) {
         super(settings, s3Service, s3Config, screenRepo, tourRepo);
         this.orgRepo = orgRepo;
         this.userRepo = userRepo;
         this.s3Config = s3Config;
         this.s3Service = s3Service;
+        this.userService = userService;
     }
 
     @Transactional
@@ -56,7 +64,11 @@ public class WorkspaceService extends ServiceBase {
 
         String displayName = body.displayName();
         String rid = Utils.createReadableId(displayName);
-        Org.OrgBuilder orgBuilder = Org.builder().displayName(displayName).domain(emailDomain).rid(rid).subs(false);
+        Org.OrgBuilder orgBuilder = Org.builder()
+            .displayName(displayName)
+            .domain(emailDomain)
+            .subsStatus(SubscriptionMacroStatus.NOT_CREATED)
+            .rid(rid);
         if (StringUtils.isNotBlank(body.thumbnail())) {
             Optional<AssetFilePath> assetFilePath = uploadBase64ImageToS3(body.thumbnail(), S3Config.AssetType.Common);
             assetFilePath.ifPresent(filePath -> orgBuilder.thumbnail(filePath.getFilePath()));
@@ -156,4 +168,22 @@ public class WorkspaceService extends ServiceBase {
             .build();
     }
 
+    public List<RespUser> getAllUsersInOrg(Long orgId) {
+        Set<User> users = userRepo.getUsersByBelongsToOrgAndActiveIsTrue(orgId);
+        Set<User> inactiveUsers = userRepo.getUsersByBelongsToOrgAndActiveIsFalse(orgId);
+        users.addAll(inactiveUsers);
+
+        return users.stream().map(RespUser::from).collect(Collectors.toList());
+    }
+
+    public RespUser activateOrDeactivateUser(Long targetUserId, Boolean activate, User reqByUser) {
+        Optional<User> maybeUser = userRepo.findById(targetUserId);
+        if (maybeUser.isEmpty()) return null;
+        User targetUser = maybeUser.get();
+        if (!Objects.equals(targetUser.getBelongsToOrg(), reqByUser.getBelongsToOrg()))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Users not from same org");
+
+        User changedUser = userService.setUserActiveOrInactive(targetUser, activate);
+        return RespUser.from(changedUser);
+    }
 }
