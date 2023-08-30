@@ -9,16 +9,18 @@ CREATE TABLE fable_tour_app.subscriptions
     payment_interval   VARCHAR(100)    NOT NULL,
     cb_customer_id     VARCHAR(255)    NOT NULL,
     cb_subscription_id VARCHAR(255)    NOT NULL,
+    status             VARCHAR(20)     NOT NULL,
     trial_ends_on      TIMESTAMP,
     trial_started_on   TIMESTAMP,
-    is_in_trial        BOOLEAN,
     info               JSON,
 
     CONSTRAINT FK_org_id FOREIGN KEY (org_id) REFERENCES org (id)
 );
 CREATE INDEX IDX_subscriptions_org_id ON fable_tour_app.subscriptions (org_id);
+CREATE INDEX IDX_subscriptions_id ON fable_tour_app.subscriptions (cb_subscription_id);
 
-ALTER TABLE fable_tour_app.org
-    ADD subs_status VARCHAR(20) DEFAULT 'NOT_CREATED';
+ALTER TABLE fable_tour_app.user
+    ADD active BOOLEAN DEFAULT TRUE;
 
-
+DROP INDEX IDX_org ON fable_tour_app.user;
+CREATE INDEX IDX_org_active ON fable_tour_app.user (belongs_to_org, active);

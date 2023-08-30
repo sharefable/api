@@ -31,14 +31,23 @@ public class Subscription extends EntityBase {
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     PaymentTerms.Interval paymentInterval;
+
     @Column(nullable = false)
     String cbCustomerId;
+
     @Column(nullable = false)
     String cbSubscriptionId;
-    private Boolean isInTrial;
+
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private com.chargebee.models.Subscription.Status status;
+
     private Timestamp trialEndsOn;
+
     private Timestamp trialStartedOn;
+
     private Long orgId;
+
     @Type(JsonType.class)
     @Column(columnDefinition = "json")
     private JobProcessingInfo info;

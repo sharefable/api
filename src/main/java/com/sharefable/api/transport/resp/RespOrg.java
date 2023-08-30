@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.sharefable.api.common.Utils;
 import com.sharefable.api.entity.Org;
 import com.sharefable.api.transport.GenerateTSDef;
-import com.sharefable.api.transport.SubscriptionMacroStatus;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -24,7 +23,6 @@ public class RespOrg extends ResponseBase {
     private String rid;
     private String displayName;
     private String thumbnail;
-    private SubscriptionMacroStatus subsStatus;
 
     public static RespOrg from(Org org) {
         try {

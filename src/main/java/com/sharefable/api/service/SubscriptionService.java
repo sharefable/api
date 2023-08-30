@@ -2,6 +2,7 @@ package com.sharefable.api.service;
 
 import com.chargebee.Result;
 import com.chargebee.models.Customer;
+import com.chargebee.models.HostedPage;
 import com.sharefable.api.config.PaymentConfig;
 import com.sharefable.api.entity.Org;
 import com.sharefable.api.entity.Subscription;
@@ -9,7 +10,6 @@ import com.sharefable.api.entity.User;
 import com.sharefable.api.repo.OrgRepo;
 import com.sharefable.api.repo.SubscriptionRepo;
 import com.sharefable.api.repo.UserRepo;
-import com.sharefable.api.transport.SubscriptionMacroStatus;
 import com.sharefable.api.transport.req.ReqSubscriptionInfo;
 import com.sharefable.api.transport.resp.RespSubscription;
 import jakarta.transaction.Transactional;
@@ -49,7 +49,6 @@ public class SubscriptionService {
         if (maybeOrg.isEmpty()) return null;
         Org org = maybeOrg.get();
 
-
         try {
             final int numberOfMembersInOrg = userRepo.countUsersByBelongsToOrgAndActiveIsTrue(org.getId());
 
@@ -77,20 +76,41 @@ public class SubscriptionService {
                 .cbSubscriptionId(cbSubs.id())
                 .trialEndsOn(cbSubs.trialEnd())
                 .trialStartedOn(cbSubs.trialStart())
-                .isInTrial(true)
+                .status(cbSubs.status())
                 .orgId(org.getId())
                 .cbCustomerId(customer.id())
                 .build();
             repo.save(subs);
-
-            org.setSubsStatus(SubscriptionMacroStatus.ACTIVE);
-            orgRepo.save(org);
 
             return RespSubscription.from(subs);
         } catch (Exception e) {
             log.error("Can't create account subscription for user {}.  Error: {}", user.getEmail(), e.getMessage());
             e.printStackTrace();
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while creating subscription");
+        }
+    }
+
+    public RespSubscription updateSubscription(ReqSubscriptionInfo info, User user) {
+        if (user.getBelongsToOrg() == null) return null;
+        Subscription subs = repo.getSubscriptionByOrgId(user.getBelongsToOrg());
+        String planId = paymentConfig.getPlanId(info.pricingPlan(), info.pricingInterval());
+        final int numberOfMembersInOrg = userRepo.countUsersByBelongsToOrgAndActiveIsTrue(user.getBelongsToOrg());
+
+        try {
+            com.chargebee.models.Subscription.updateForItems(subs.getCbSubscriptionId())
+                .subscriptionItemItemPriceId(0, planId)
+                .subscriptionItemQuantity(0, numberOfMembersInOrg)
+                .request();
+
+            subs.setPaymentPlan(info.pricingPlan());
+            subs.setPaymentInterval(info.pricingInterval());
+            subs.setPaymentPlanId(planId);
+            Subscription updatedSub = repo.save(subs);
+            return RespSubscription.from(updatedSub);
+        } catch (Exception e) {
+            log.error("Can't update {} subscription plan to {}", subs.getCbSubscriptionId(), planId);
+            e.printStackTrace();
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while updating subscription");
         }
     }
 
@@ -115,4 +135,36 @@ public class SubscriptionService {
         }
     }
 
+    public String createHostedPage(User user) {
+        Subscription subs = repo.getSubscriptionByOrgId(user.getBelongsToOrg());
+        if (subs == null) return null;
+        String subId = subs.getCbSubscriptionId();
+        try {
+            final int numberOfMembersInOrg = userRepo.countUsersByBelongsToOrgAndActiveIsTrue(user.getBelongsToOrg());
+            Result result = HostedPage.checkoutExistingForItems()
+                .subscriptionId(subId)
+                .subscriptionItemItemPriceId(0, subs.getPaymentPlanId())
+                .subscriptionItemQuantity(0, numberOfMembersInOrg)
+                .request();
+            HostedPage hostedPage = result.hostedPage();
+            return hostedPage.toJson();
+        } catch (Exception e) {
+            log.error("Can't complete payment request for {}", user.getEmail());
+            e.printStackTrace();
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Please try again");
+        }
+    }
+
+    public void resyncSubscription(com.chargebee.models.Subscription cbSubs) {
+        Subscription subs = repo.getSubscriptionByCbSubscriptionId(cbSubs.id());
+        if (subs == null) return;
+
+        subs.setTrialEndsOn(cbSubs.trialEnd());
+        subs.setTrialStartedOn(cbSubs.trialStart());
+        // WARN only one subscription item per org is allowed hence 0
+        com.chargebee.models.Subscription.SubscriptionItem subscriptionItem = cbSubs.subscriptionItems().get(0);
+        subs.setPaymentPlanId(subscriptionItem.itemPriceId());
+        subs.setStatus(cbSubs.status());
+        repo.save(subs);
+    }
 }

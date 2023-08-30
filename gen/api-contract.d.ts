@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2023-08-30 08:32:24.
+// Generated using typescript-generator version 2.35.1025 on 2023-08-30 15:41:14.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -158,7 +158,6 @@ export interface RespOrg extends ResponseBase {
     rid: string;
     displayName: string;
     thumbnail: string;
-    subsStatus: SubscriptionMacroStatus;
 }
 
 export interface RespProxyAsset extends ResponseBase {
@@ -183,7 +182,7 @@ export interface RespScreen extends ResponseBase {
 export interface RespSubscription extends ResponseBase {
     paymentPlan: Plan;
     paymentInterval: Interval;
-    isInTrial: boolean;
+    status: Status;
     trialStartedOn: Date;
     trialEndsOn: Date;
 }
@@ -292,10 +291,14 @@ export const enum Interval {
     YEARLY = "YEARLY",
 }
 
-export const enum SubscriptionMacroStatus {
-    NOT_CREATED = "NOT_CREATED",
+export const enum Status {
+    FUTURE = "FUTURE",
+    IN_TRIAL = "IN_TRIAL",
     ACTIVE = "ACTIVE",
-    INACTIVE = "INACTIVE",
+    NON_RENEWING = "NON_RENEWING",
+    PAUSED = "PAUSED",
+    CANCELLED = "CANCELLED",
+    _UNKNOWN = "_UNKNOWN",
 }
 
 export const enum UserOrgAssociation {

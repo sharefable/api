@@ -22,7 +22,7 @@ import java.sql.Timestamp;
 public class RespSubscription extends ResponseBase {
     private PaymentTerms.Plan paymentPlan;
     private PaymentTerms.Interval paymentInterval;
-    private Boolean isInTrial;
+    private com.chargebee.models.Subscription.Status status;
     private Timestamp trialStartedOn;
     private Timestamp trialEndsOn;
 

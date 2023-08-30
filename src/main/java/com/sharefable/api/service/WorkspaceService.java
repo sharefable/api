@@ -10,7 +10,6 @@ import com.sharefable.api.repo.OrgRepo;
 import com.sharefable.api.repo.ScreenRepo;
 import com.sharefable.api.repo.TourRepo;
 import com.sharefable.api.repo.UserRepo;
-import com.sharefable.api.transport.SubscriptionMacroStatus;
 import com.sharefable.api.transport.req.ReqNewOrg;
 import com.sharefable.api.transport.req.ReqUpdateUser;
 import com.sharefable.api.transport.resp.RespCommonConfig;
@@ -67,7 +66,6 @@ public class WorkspaceService extends ServiceBase {
         Org.OrgBuilder orgBuilder = Org.builder()
             .displayName(displayName)
             .domain(emailDomain)
-            .subsStatus(SubscriptionMacroStatus.NOT_CREATED)
             .rid(rid);
         if (StringUtils.isNotBlank(body.thumbnail())) {
             Optional<AssetFilePath> assetFilePath = uploadBase64ImageToS3(body.thumbnail(), S3Config.AssetType.Common);

@@ -10,6 +10,7 @@ public interface Routes {
     String GET_TOUR = "/tour";
     String LOG_USER_EVENTS = "/lue";
     String NF_HOOK = "/nfhook";
+    String CHARGEBEE_WEBHOOK = "/wh/cb";
 
     /* === Routes with authentication === */
     String __BEHIND_LOGIN__ = "/f"; // f => behind spring security [F]ilters for authentication
@@ -40,4 +41,5 @@ public interface Routes {
     String GET_SUBSCRIPTION = __BEHIND_LOGIN__ + "/subs";
     String GET_ALL_USER_IN_ORG = __BEHIND_LOGIN__ + "/users";
     String ACTIVATE_OR_DEACTIVATE_USER = __BEHIND_LOGIN__ + "/aodusr";
+    String GEN_CHECKOUT_URL = __BEHIND_LOGIN__ + "/genchckouturl";
 }
