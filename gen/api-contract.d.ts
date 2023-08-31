@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2023-08-31 04:23:01.
+// Generated using typescript-generator version 2.35.1025 on 2023-08-31 04:38:40.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -119,6 +119,10 @@ export interface ReqSubscriptionInfo {
 
 export interface ReqThumbnailCreation {
     screenRid: string;
+}
+
+export interface ReqTourRid {
+    tourRid: string;
 }
 
 export interface ReqUpdateScreenProperty {
@@ -244,6 +248,7 @@ export const enum JobProcessingStatus {
 export const enum JobType {
     TRANSCODE_VIDEO = "TRANSCODE_VIDEO",
     RESIZE_IMG = "RESIZE_IMG",
+    DELETE_ASSET = "DELETE_ASSET",
 }
 
 export const enum SchemaVersion {

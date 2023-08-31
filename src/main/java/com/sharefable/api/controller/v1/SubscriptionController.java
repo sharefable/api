@@ -51,7 +51,7 @@ public class SubscriptionController {
     @RequestMapping(value = Routes.CHARGEBEE_WEBHOOK, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> handleWebhook(@RequestBody String payload) {
         Event event = new Event(payload);
-        log.warn(">>> event {}", event.eventType());
+        log.warn("Subscription event {}", event.eventType());
         Subscription subs = event.content().subscription();
         switch (event.eventType()) {
             case SUBSCRIPTION_ACTIVATED, SUBSCRIPTION_REACTIVATED, SUBSCRIPTION_CHANGED, SUBSCRIPTION_PAUSED, SUBSCRIPTION_RESUMED, SUBSCRIPTION_RENEWED, SUBSCRIPTION_CANCELLED, SUBSCRIPTION_TRIAL_EXTENDED -> {
