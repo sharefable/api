@@ -26,19 +26,15 @@ import java.util.stream.Collectors;
 @Slf4j
 public class TourService extends ServiceBase {
     private final TourRepo tourRepo;
-    private final ScreenRepo screenRepo;
     private final S3Config s3Config;
     private final ScreenService screenService;
-//    private final MediaProcessingService mediaProcessingService;
 
     @Autowired
-    public TourService(TourRepo tourRepo, AppSettings settings, S3Service s3Service, S3Config s3Config, ScreenRepo screenRepo, ScreenService screenService, MediaProcessingService mediaProcessingService) {
+    public TourService(TourRepo tourRepo, AppSettings settings, S3Service s3Service, S3Config s3Config, ScreenRepo screenRepo, ScreenService screenService) {
         super(settings, s3Service, s3Config, screenRepo, tourRepo);
         this.tourRepo = tourRepo;
         this.s3Config = s3Config;
         this.screenService = screenService;
-        this.screenRepo = screenRepo;
-//        this.mediaProcessingService = mediaProcessingService;
     }
 
     @Transactional
@@ -199,7 +195,6 @@ public class TourService extends ServiceBase {
     @Transactional
     public List<RespTour> removeTour(ReqTourRid body, User userEntity) {
         Tour tour = getEntityByRIdWithAuthValidation(Tour.class, body.tourRid(), userEntity);
-//        mediaProcessingService.deleteTourAsset(maybeTour.getId());
         tourRepo.delete(tour);
         return getAllToursForOrg(userEntity.getBelongsToOrg());
     }

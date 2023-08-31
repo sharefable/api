@@ -136,28 +136,10 @@ public class MediaProcessingService {
             .processingState(JobProcessingStatus.Touched)
             .originalFilePath(body.getPath())
             .jobId(submittedJob.getId())
+            .mediaType(MediaType.IMG_MULTI)
             .processedFilePath(processedFilePath)
             .createdAt(submittedJob.getCreatedAt())
             .updatedAt(submittedJob.getUpdatedAt())
             .build();
     }
-
-//    we may need this later
-//    public void deleteTourAsset(Long tourId) {
-//        Optional<EntityHolding> maybeEntityHolding = entityHoldingService.getAssociation(tourId);
-//        if (maybeEntityHolding.isEmpty()) {
-//            log.warn("Entity holdings of tour {} is not present, proceeding with only deletion", tourId);
-//            return;
-//        }
-//        log.warn("Entity holdings of tour {} is present, proceeding with sqa & deletion", tourId);
-//        EntityHolding entityHolding = maybeEntityHolding.get();
-//        MediaTypeEntityHolding miTypeEntity = (MediaTypeEntityHolding) entityHolding.getInfo();
-//        String[] info = miTypeEntity.getFullFilePaths();
-//        String key = Utils.formKeyFromObjectUrl(info[0], 255);
-//        DeleteAssetJobInfo deleteJobInfo = DeleteAssetJobInfo.builder()
-//            .key(key)
-//            .filePath(String.join(",", info))
-//            .build();
-//        submitJob(key, JobType.DELETE_ASSET, deleteJobInfo);
-//    }
 }
