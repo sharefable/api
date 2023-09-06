@@ -1,8 +1,7 @@
+import * as dotenv from 'dotenv';
 import AWS from 'aws-sdk';
 import mysql from 'mysql';
-import os from 'os';
 import fs from 'fs';
-import * as dotenv from 'dotenv';
 
 dotenv.config();
 const dbConfig = {
@@ -13,16 +12,19 @@ const dbConfig = {
 };
 
 const bucketName: string = process.env.AWS_S3_BUCKET_NAME as string;
-const rootQualifier = os.userInfo().username;
+// If not running for STAGING OR PRODUCTION, use const rootQualifier = os.userInfo().username
+const rootQualifier = process.env.ROOT_QUALIFIER;
 const pathToLoaderFile = 'loader.json';
 
 const s3 = new AWS.S3({region: process.env.AWS_S3_REGION});
 
 interface Tour {
+    rid: string;
     asset_prefix_hash: string;
+    display_name: string;
 }
 
-async function connectToDatabase(): Promise<Tour[]> {
+async function connectToDatabase(): Promise<mysql.Connection> {
     const connection = mysql.createConnection(dbConfig);
 
     return new Promise((resolve, reject) => {
@@ -33,31 +35,37 @@ async function connectToDatabase(): Promise<Tour[]> {
                 return;
             }
             console.log('Connected to MySQL database!');
+            resolve(connection);
+        });
+    });
+}
 
-            const sqlQuery = 'SELECT * FROM tour';
-            connection.query(sqlQuery, (queryErr: string, results: Tour[]) => {
-                if (queryErr) {
-                    console.log('Error executing query:', queryErr);
-                    reject(queryErr);
-                    return;
-                }
-                resolve(results);
-                connection.end();
-            });
+async function getAllTours(): Promise<Tour[]> {
+    const connection = await connectToDatabase();
+    return new Promise((resolve, reject) => {
+        const sqlQuery = 'SELECT * FROM tour';
+        connection.query(sqlQuery, (queryErr: string, results: Tour[]) => {
+            if (queryErr) {
+                console.log('Error executing query:', queryErr);
+                reject(queryErr);
+                return;
+            }
+            resolve(results);
+            connection.end();
         });
     });
 }
 
 async function createLoaderFileIfNotExist() {
     try {
-        const allTours: Tour[] = await connectToDatabase();
+        const allTours: Tour[] = await getAllTours();
         for (const key of allTours) {
             const path = generatePath(key.asset_prefix_hash);
             if (await isFileExist(path)) {
-                console.log('Loader path already exists')
+                console.log(`For tour ${key.display_name} with rid ${key.rid} a loader path already exists in S3`)
             } else {
                 await uploadFileToS3(path)
-                console.log('Loader path does not exists, File uploaded successfully');
+                console.log(`For tour ${key.display_name} with rid ${key.rid} a loader path is created successfully in S3`);
             }
         }
     } catch (error) {

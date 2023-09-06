@@ -76,3 +76,4 @@ override.tf.json
 terraform.rc
 node_modules/
 .env
+dist/
