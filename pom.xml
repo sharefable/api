@@ -10,7 +10,7 @@
     </parent>
     <groupId>com.sharefable</groupId>
     <artifactId>api</artifactId>
-    <version>1.2.1</version>
+    <version>1.2.2</version>
     <name>api</name>
     <description>Fable API server</description>
 
@@ -143,6 +143,11 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-oauth2-resource-server</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.sentry</groupId>
+            <artifactId>sentry-spring-boot-starter-jakarta</artifactId>
+            <version>6.28.0</version>
         </dependency>
     </dependencies>
 
