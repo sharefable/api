@@ -1,9 +1,7 @@
-import * as dotenv from 'dotenv';
 import AWS from 'aws-sdk';
 import mysql from 'mysql';
 import fs from 'fs';
 
-dotenv.config();
 const dbConfig = {
     host: process.env.DB_HOST,
     user: process.env.DB_USERNAME,
@@ -15,6 +13,7 @@ const bucketName: string = process.env.AWS_S3_BUCKET_NAME as string;
 // If not running for STAGING OR PRODUCTION, use const rootQualifier = os.userInfo().username
 const rootQualifier = process.env.ROOT_QUALIFIER;
 const pathToLoaderFile = 'loader.json';
+const indexFile = "index.json";
 
 const s3 = new AWS.S3({region: process.env.AWS_S3_REGION});
 
@@ -56,17 +55,33 @@ async function getAllTours(): Promise<Tour[]> {
     });
 }
 
+const batch_size = 50;
+
 async function createLoaderFileIfNotExist() {
     try {
         const allTours: Tour[] = await getAllTours();
-        for (const key of allTours) {
-            const path = generatePath(key.asset_prefix_hash);
-            if (await isFileExist(path)) {
-                console.log(`For tour ${key.display_name} with rid ${key.rid} a loader path already exists in S3`)
-            } else {
-                await uploadFileToS3(path)
-                console.log(`For tour ${key.display_name} with rid ${key.rid} a loader path is created successfully in S3`);
-            }
+        console.log(allTours.length + ' needs to be migrated');
+        const batches: Tour[][] = [];
+        while (allTours.length) {
+            batches.push(allTours.splice(0, batch_size));
+        }
+        console.log('batches ', batches.length)
+        for (const batch of batches) {
+            await Promise.all(
+                batch.map(async key => {
+                    const path = generatePath(key.asset_prefix_hash);
+                    if (await isFileExist(path)) {
+                        console.log(`tour=[${key.rid}] prefix=${key.asset_prefix_hash} loader exists. Skipping...`)
+                    } else {
+                        if (await isFileExist(generatePath(key.asset_prefix_hash, indexFile))) {
+                            await uploadFileToS3(path)
+                            console.log(`tour=[${key.rid}] prefix=${key.asset_prefix_hash} loader uploaded`);
+                        } else {
+                            console.log(`tour=[${key.rid}] prefix=${key.asset_prefix_hash} no file in s3. skipping... FATAL`);
+                        }
+                    }
+                })
+            )
         }
     } catch (error) {
         console.log('Error:', error);
@@ -100,8 +115,11 @@ async function isFileExist(path: string): Promise<boolean> {
     }
 }
 
-function generatePath(path: string): string {
-    return `${rootQualifier}/tour/${path}/${pathToLoaderFile}`;
+function generatePath(path: string, filename = pathToLoaderFile): string {
+    return `${rootQualifier}/tour/${path}/${filename}`;
 }
 
-createLoaderFileIfNotExist();
+(async function () {
+    await createLoaderFileIfNotExist();
+    console.log('--- Done ---');
+})();
