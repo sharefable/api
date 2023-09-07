@@ -120,7 +120,7 @@ async function isFileExist(path: string): Promise<boolean> {
     }
 }
 
-export function generatePath(path: string, filename = pathToLoaderFile): string {
+function generatePath(path: string, filename = pathToLoaderFile): string {
     return `${rootQualifier}/tour/${path}/${filename}`;
 }
 
