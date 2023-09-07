@@ -1,7 +1,7 @@
 import AWS from 'aws-sdk';
 import mysql from 'mysql';
 import fs from 'fs';
-import {addMetaDataToExistingLoader} from "./loader-metadata";
+import {addMetaDataToExistingLoader, checkForCorrectMetaData} from "./loader-metadata";
 
 const dbConfig = {
     host: process.env.DB_HOST,
@@ -72,9 +72,12 @@ async function createLoaderFileIfNotExist() {
                 batch.map(async key => {
                     const path = generatePath(key.asset_prefix_hash);
                     if (await isFileExist(path)) {
-                        // only required if metadata is not set while uploading loader.json
-                        await addMetaDataToExistingLoader(path);
-                        console.log(`tour=[${key.rid}] prefix=${key.asset_prefix_hash} loader exists. Either updating metadata or Skipping...`);
+                        if (!await checkForCorrectMetaData(path)) {
+                            await addMetaDataToExistingLoader(path);
+                            console.log(`tour=[${key.rid}] prefix=${key.asset_prefix_hash} loader exists. Updating metadata...`);
+                        } else {
+                            console.log(`tour=[${key.rid}] prefix=${key.asset_prefix_hash} loader exists. Skipping...`);
+                        }
                     } else {
                         if (await isFileExist(generatePath(key.asset_prefix_hash, indexFile))) {
                             await uploadFileToS3(path)
