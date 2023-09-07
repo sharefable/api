@@ -1,6 +1,7 @@
 import AWS from 'aws-sdk';
 import mysql from 'mysql';
 import fs from 'fs';
+import {addMetaDataToExistingLoader} from "./loader-metadata";
 
 const dbConfig = {
     host: process.env.DB_HOST,
@@ -15,7 +16,7 @@ const rootQualifier = process.env.ROOT_QUALIFIER;
 const pathToLoaderFile = 'loader.json';
 const indexFile = "index.json";
 
-const s3 = new AWS.S3({region: process.env.AWS_S3_REGION});
+export const s3 = new AWS.S3({region: process.env.AWS_S3_REGION});
 
 interface Tour {
     rid: string;
@@ -71,7 +72,9 @@ async function createLoaderFileIfNotExist() {
                 batch.map(async key => {
                     const path = generatePath(key.asset_prefix_hash);
                     if (await isFileExist(path)) {
-                        console.log(`tour=[${key.rid}] prefix=${key.asset_prefix_hash} loader exists. Skipping...`)
+                        // only required if metadata is not set while uploading loader.json
+                        await addMetaDataToExistingLoader(path);
+                        console.log(`tour=[${key.rid}] prefix=${key.asset_prefix_hash} loader exists. Either updating metadata or Skipping...`);
                     } else {
                         if (await isFileExist(generatePath(key.asset_prefix_hash, indexFile))) {
                             await uploadFileToS3(path)
@@ -93,6 +96,8 @@ async function uploadFileToS3(path: string) {
         Bucket: bucketName,
         Key: path,
         Body: fs.readFileSync('loader.json', 'utf-8'),
+        ContentType: 'application/json',
+        CacheControl: 'max-age=0'
     };
     await s3.upload(params).promise();
 }
@@ -115,7 +120,7 @@ async function isFileExist(path: string): Promise<boolean> {
     }
 }
 
-function generatePath(path: string, filename = pathToLoaderFile): string {
+export function generatePath(path: string, filename = pathToLoaderFile): string {
     return `${rootQualifier}/tour/${path}/${filename}`;
 }
 
