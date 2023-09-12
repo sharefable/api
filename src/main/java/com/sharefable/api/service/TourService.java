@@ -9,10 +9,8 @@ import com.sharefable.api.entity.Tour;
 import com.sharefable.api.entity.User;
 import com.sharefable.api.repo.ScreenRepo;
 import com.sharefable.api.repo.TourRepo;
-import com.sharefable.api.transport.req.ReqDuplicateTour;
-import com.sharefable.api.transport.req.ReqNewTour;
-import com.sharefable.api.transport.req.ReqRecordEdit;
-import com.sharefable.api.transport.req.ReqRenameGeneric;
+import com.sharefable.api.transport.EditTour;
+import com.sharefable.api.transport.req.*;
 import com.sharefable.api.transport.resp.RespTour;
 import com.sharefable.api.transport.resp.RespTourWithScreens;
 import lombok.extern.slf4j.Slf4j;
@@ -32,7 +30,6 @@ public class TourService extends ServiceBase {
     private final S3Config s3Config;
     private final ScreenService screenService;
 
-
     @Autowired
     public TourService(TourRepo tourRepo, AppSettings settings, S3Service s3Service, S3Config s3Config, ScreenRepo screenRepo, ScreenService screenService) {
         super(settings, s3Service, s3Config, screenRepo, tourRepo);
@@ -50,6 +47,7 @@ public class TourService extends ServiceBase {
     public RespTour createNewTour(ReqNewTour req, User createdByUser) {
         String prefixHash = Utils.createUuidWord();
         uploadTemplateFileToS3(prefixHash, DATA_FILE_TYPE.TOUR_INDEX);
+        uploadTemplateFileToS3(prefixHash, DATA_FILE_TYPE.TOUR_LOADER);
 
         Tour tour = Tour.builder()
             .createdBy(createdByUser)
@@ -81,15 +79,14 @@ public class TourService extends ServiceBase {
     }
 
     @Transactional
-    public RespTour updateEditForTour(ReqRecordEdit body, User userEntity) {
+    public RespTour updateEditForTour(ReqRecordEdit body, User userEntity, EditTour fileTobeEdited) {
         Tour tour = getEntityByRIdWithAuthValidation(Tour.class, body.rid(), userEntity);
 
         uploadDataFileToS3(
             body.editData(),
             tour.getAssetPrefixHash(),
-            S3Config.getEntityFiles().dataFile(),
+            fileTobeEdited == EditTour.INDEX ? S3Config.getEntityFiles().dataFile() : S3Config.getEntityFiles().loaderFile(),
             S3Config.AssetType.Tour);
-
 
         tour.setUpdatedAt(Utils.getCurrentUtcTimestamp());
         Tour updatedTour = tourRepo.save(tour);
@@ -108,13 +105,18 @@ public class TourService extends ServiceBase {
     @Transactional
     public RespTourWithScreens duplicateTour(ReqDuplicateTour body, User user) {
         Tour fromTour = getEntityByRIdWithAuthValidation(Tour.class, body.fromTourRid(), user);
-        AssetFilePath fromTourFilePath = s3Config.getQualifiedPathFor(
+        AssetFilePath fromTourDataFilePath = s3Config.getQualifiedPathFor(
             S3Config.AssetType.Tour,
             fromTour.getAssetPrefixHash(),
             S3Config.getEntityFiles().dataFile().filename());
+        AssetFilePath fromTourLoaderFilePath = s3Config.getQualifiedPathFor(
+            S3Config.AssetType.Tour,
+            fromTour.getAssetPrefixHash(),
+            S3Config.getEntityFiles().loaderFile().filename());
 
         String prefixHash = Utils.createUuidWord();
-        copyDataFileToS3(fromTourFilePath, prefixHash, DATA_FILE_TYPE.TOUR_INDEX);
+        copyDataFileToS3(fromTourDataFilePath, prefixHash, DATA_FILE_TYPE.TOUR_INDEX);
+        copyDataFileToS3(fromTourLoaderFilePath, prefixHash, DATA_FILE_TYPE.TOUR_LOADER);
 
         String rid = Utils.createReadableId(body.duplicateTourName());
         Tour tour = Tour.builder()
@@ -194,5 +196,12 @@ public class TourService extends ServiceBase {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "");
         }
         */
+    }
+
+    @Transactional
+    public List<RespTour> removeTour(ReqTourRid body, User userEntity) {
+        Tour tour = getEntityByRIdWithAuthValidation(Tour.class, body.tourRid(), userEntity);
+        tourRepo.delete(tour);
+        return getAllToursForOrg(userEntity.getBelongsToOrg());
     }
 }

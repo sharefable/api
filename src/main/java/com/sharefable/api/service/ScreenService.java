@@ -91,11 +91,9 @@ public class ScreenService extends ServiceBase {
                 return respScreen;
             } catch (JsonProcessingException e) {
                 log.error("Something went wrong when updating image location on serialized json. Message: {}", e.getMessage());
-                e.printStackTrace();
                 throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while saving screen");
             } catch (Exception e) {
                 log.error("Something went wrong when saving a image screen. Message: {}", e.getMessage());
-                e.printStackTrace();
                 throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while saving screen");
             }
         }
@@ -120,7 +118,6 @@ public class ScreenService extends ServiceBase {
             return RespScreen.from(storedScreen);
         } catch (Exception e) {
             log.error("Error while uploading file to s3. Message: {}", e.getMessage());
-            e.printStackTrace();
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while saving screen");
         }
     }
@@ -152,12 +149,12 @@ public class ScreenService extends ServiceBase {
 
 
     @Transactional(propagation = Propagation.MANDATORY)
-    Screen cloneScreen(Screen sourceScreen, User user, Tour tour) {
+    public Screen cloneScreen(Screen sourceScreen, User user, Tour tour) {
         return cloneScreen(sourceScreen.getDisplayName(), sourceScreen, user, tour);
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    Screen cloneScreen(String displayName, Screen sourceScreen, User user, Tour tour) {
+    public Screen cloneScreen(String displayName, Screen sourceScreen, User user, Tour tour) {
         String prefixHash = Utils.createUuidWord();
         AssetFilePath fromScreenFilePath = s3Config.getQualifiedPathFor(
             S3Config.AssetType.Screen,
@@ -169,20 +166,29 @@ public class ScreenService extends ServiceBase {
             S3Config.AssetType.Screen,
             sourceScreen.getAssetPrefixHash(),
             S3Config.getEntityFiles().editFile().filename());
+        AssetFilePath fromImgScreenFilePath = s3Config.getQualifiedPathFor(
+            S3Config.AssetType.Screen,
+            sourceScreen.getAssetPrefixHash(),
+            S3Config.getEntityFiles().imgFile().filename());
 
         AssetFilePath toScreenFilePath = s3Config.getQualifiedPathFor(
             S3Config.AssetType.Screen, prefixHash, S3Config.getEntityFiles().dataFile().filename());
         AssetFilePath toThumbnailPath = s3Config.getQualifiedPathFor(
             S3Config.AssetType.Common, UUID.randomUUID().toString());
+        AssetFilePath toImgScreenFilePath = s3Config.getQualifiedPathFor(
+            S3Config.AssetType.Screen, prefixHash, S3Config.getEntityFiles().imgFile().filename());
 
         Callable<AssetFilePath> screenFileCopier = () -> s3Service.copy(fromScreenFilePath, toScreenFilePath);
         Callable<AssetFilePath> thumbnailCopier = () -> s3Service.copy(fromThumbnailPath, toThumbnailPath);
+        Callable<AssetFilePath> imgFileCopier = () -> s3Service.copy(fromImgScreenFilePath, toImgScreenFilePath);
         Callable<AssetFilePath> editFileCopier = Utils.isParentScreen(sourceScreen)
             ? () -> uploadTemplateFileToS3(prefixHash, DATA_FILE_TYPE.SCREEN_EDIT)
             : () -> copyDataFileToS3(fromScreenEditFilePath, prefixHash, DATA_FILE_TYPE.SCREEN_EDIT);
 
         try {
-            List<AssetFilePath> assetFiles = Utils.runInParallel(screenFileCopier, thumbnailCopier, editFileCopier);
+            List<AssetFilePath> assetFiles = sourceScreen.getType() == ScreenType.SerDom
+                ? Utils.runInParallel(screenFileCopier, thumbnailCopier, editFileCopier)
+                : Utils.runInParallel(screenFileCopier, thumbnailCopier, imgFileCopier);
             AssetFilePath thumbnailFile = assetFiles.get(1);
 
             Screen screen = Screen.builder()
@@ -203,7 +209,6 @@ public class ScreenService extends ServiceBase {
             return screenRepo.save(screen);
         } catch (Exception e) {
             log.error("Error while copying file from parent screen to child screen. Message: {}", e.getMessage());
-            e.printStackTrace();
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong");
         }
     }
@@ -245,11 +250,9 @@ public class ScreenService extends ServiceBase {
             return RespScreen.from(storedScreen);
         } catch (IOException e) {
             log.error("Something is wrong while getting the image from s3{}", e.getMessage());
-            e.printStackTrace();
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while creating thumbnail");
         } catch (Exception e) {
             log.error("Something is wrong while resizing the image {}", e.getMessage());
-            e.printStackTrace();
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while creating thumbnail");
         }
     }
@@ -259,7 +262,7 @@ public class ScreenService extends ServiceBase {
         Screen screen = getEntityByRIdWithAuthValidation(Screen.class, body.screenRid(), user);
         Tour tour = getEntityByRIdWithAuthValidation(Tour.class, body.tourRid(), user);
 
-        Set<Tour> tours = new HashSet<>();
+        Set<Tour> tours = screen.getTours();
         tours.add(tour);
         screen.setTours(tours);
         Screen storedScreen = screenRepo.save(screen);

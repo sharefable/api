@@ -164,6 +164,15 @@ Content-Type: application/json
   "rid": "untitled-4n0193hgecfkf2qn"
 }
 
+### delete tour
+POST {{api-host}}/v1/f/deltour
+Authorization: {{auth-header}}
+Content-Type: application/json
+
+{
+  "tourRid": "untitled-etxa2y6h1fw0tkh2"
+}
+
 ### get tour by rid
 GET {{api-host}}/v1/tour?rid=default-tour-xq4eulkm
 Content-Type: application/json
@@ -218,12 +227,22 @@ Content-Type: application/json
   "editData": "{\"v\": \"2023-01-10\", \"lastUpdatedAtUtc\": -1, \"entities\": {}}"
 }
 
-### video transcoding
-POST {{api-host}}/v1/vdt
+### update loader file of tour
+POST {{api-host}}/v1/f/recordtrloaderedit
+Authorization: {{auth-header}}
 Content-Type: application/json
 
 {
-  "path": "https://proxy-assets-staging.s3.ap-south-1.amazonaws.com/ip/f98c03d5c9b246f2b8c4461bf0747c30",
+  "rid": "new-tour-ld9v520e24qq1wqe",
+  "editData": "{\"v\": \"2023-01-10\", \"lastUpdatedAtUtc\": -1, \"logo\": { \"url\": \"https://s3.amazonaws.com/app.sharefable.com/favicon.png\"}, \"loader\": { \"url\": \"https://sample.com\", \"type\": \"gif\"}}"
+}
+
+### video transcoding
+POST {{api-host}}/v1/f/vdt
+Content-Type: application/json
+
+{
+  "path": "https://fable-tour-app-gamma.s3.ap-south-1.amazonaws.com/akashgoswami/job_test/8b892ccba9b445559f93e30d77a6161e",
   "assn": {
     "entityRid": "untitled-zq5chiy51agttmh0",
     "entityType": 1
@@ -231,13 +250,46 @@ Content-Type: application/json
 }
 
 ### img resizing
-POST {{api-host}}/v1/rzeimg
+POST {{api-host}}/v1/f/rzeimg
 Content-Type: application/json
 
 {
-  "path": "https://proxy-assets-staging.s3.ap-south-1.amazonaws.com/ip/Rancho_Cucamonga_Tree_16.png",
+  "path": "https://fable-tour-app-gamma.s3.ap-south-1.amazonaws.com/akashgoswami/job_test/test_img_3.png",
   "assn": {
     "entityRid": "untitled-zq5chiy51agttmh0",
     "entityType": 1
+  }
+}
+
+### log user events
+# stress test ab -p body.json -T application/json  -c 100 -n 2000 http://localhost:8080/v1/lue
+# save the following payload in body.json
+POST https://api.service.staging.sharefable.com/v1/lue?sub=YW5uX2J0bl9jbGlja2Vk
+Content-Type: application/json
+
+{
+  "id": "b6cbbe83-6b16-49ee-a709-85f15873235",
+  "event": "ann_btn_clicked",
+  "aid": "b6cbbe83-6b16-49ee-a709-85f15873a7e9",
+  "sid": "d70481b0-22d8-4479-85d4-50f84ddd2c12",
+  "uts": 1689258678,
+  "tz": "-330",
+  "payload_tour_id": 41,
+  "payload_ann_id": "1.2.6.1.0.0.0.0.0.2.0.1",
+  "payload_btn_id": "1687886172cdaedd67baa4d",
+  "payload_btn_type": "next",
+  "fam": "ue"
+}
+
+
+### NF HOOK
+POST {{api-host}}/v1/nfhook
+Content-Type: application/json
+
+{
+  "eventName": "EBOOK_DOWNLOAD",
+  "payload": {
+    "firstName": "Test",
+    "email": "test@test.com"
   }
 }

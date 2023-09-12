@@ -29,6 +29,7 @@ import java.util.*;
 @Slf4j
 public abstract class ServiceBase {
     private static final String PATH_TO_SCHEMA_FILE_FOR_TOUR_INDEX = "/data-schema/v=%s/tour/index.json";
+    private static final String PATH_TO_SCHEMA_FILE_FOR_TOUR_LOADER = "/data-schema/v=%s/tour/loader.json";
     private static final String PATH_TO_SCHEMA_FILE_FOR_SCREEN_EDIT = "/data-schema/v=%s/screen/edits.json";
 
     private final S3Service s3Service;
@@ -46,7 +47,7 @@ public abstract class ServiceBase {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    Optional<AssetFilePath> uploadBase64ImageToS3(String imageData, S3Config.AssetType assetType) {
+    public Optional<AssetFilePath> uploadBase64ImageToS3(String imageData, S3Config.AssetType assetType) {
         Pair<byte[], ImageType> imgDataAndType = Utils.getImageDataFromBase64Str(imageData);
 
         if (imgDataAndType.getValue1() == ImageType.Unknown) {
@@ -69,13 +70,19 @@ public abstract class ServiceBase {
         return Optional.ofNullable(assetFilePath);
     }
 
-    protected TemplateFile getTemplateFileLocFor(DATA_FILE_TYPE type) {
+    public TemplateFile getTemplateFileLocFor(DATA_FILE_TYPE type) {
         String schemaVersion = settings.currentSchemaVersion().toValue();
         return switch (type) {
             case TOUR_INDEX -> new TemplateFile(
                 String.format(PATH_TO_SCHEMA_FILE_FOR_TOUR_INDEX, schemaVersion),
                 S3Config.AssetType.Tour,
                 S3Config.getEntityFiles().dataFile()
+            );
+
+            case TOUR_LOADER -> new TemplateFile(
+                String.format(PATH_TO_SCHEMA_FILE_FOR_TOUR_LOADER, schemaVersion),
+                S3Config.AssetType.Tour,
+                S3Config.getEntityFiles().loaderFile()
             );
 
             case SCREEN_EDIT -> new TemplateFile(
@@ -88,14 +95,14 @@ public abstract class ServiceBase {
 
 
     @Transactional(propagation = Propagation.MANDATORY)
-    AssetFilePath copyDataFileToS3(AssetFilePath fromEntityDataFile, String prefixHash, DATA_FILE_TYPE type) {
+    public AssetFilePath copyDataFileToS3(AssetFilePath fromEntityDataFile, String prefixHash, DATA_FILE_TYPE type) {
         TemplateFile tFile = getTemplateFileLocFor(type);
         AssetFilePath toEntityDataFile = s3Config.getQualifiedPathFor(tFile.type, prefixHash, tFile.toFile().filename());
         return s3Service.copy(fromEntityDataFile, toEntityDataFile);
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    protected AssetFilePath uploadTemplateFileToS3(String prefixHash, DATA_FILE_TYPE type) {
+    public AssetFilePath uploadTemplateFileToS3(String prefixHash, DATA_FILE_TYPE type) {
         TemplateFile tFile = getTemplateFileLocFor(type);
         try (InputStream resourceAsStream = getClass().getResourceAsStream(tFile.fromPath())) {
             if (resourceAsStream == null) {
@@ -105,14 +112,13 @@ public abstract class ServiceBase {
             String fileContent = IOUtils.toString(resourceAsStream, StandardCharsets.UTF_8);
             return uploadDataFileToS3(fileContent, prefixHash, tFile.toFile(), tFile.type());
         } catch (IOException e) {
-            e.printStackTrace();
             throw new RuntimeException(e);
         }
     }
 
 
     @Transactional(propagation = Propagation.MANDATORY)
-    AssetFilePath uploadDataFileToS3(String content, String prefixHash, S3Config.FileConfig config, S3Config.AssetType assetType) {
+    public AssetFilePath uploadDataFileToS3(String content, String prefixHash, S3Config.FileConfig config, S3Config.AssetType assetType) {
         AssetFilePath assetFilePath = s3Config.getQualifiedPathFor(assetType, prefixHash, config.filename());
         Map<String, String> userDefinedMetadata = new HashMap<>(1);
         userDefinedMetadata.put(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);
@@ -151,6 +157,7 @@ public abstract class ServiceBase {
 
     public enum DATA_FILE_TYPE {
         TOUR_INDEX,
+        TOUR_LOADER,
         SCREEN_EDIT
     }
 
