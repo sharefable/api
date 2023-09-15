@@ -9,16 +9,10 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
 
-import java.util.HashMap;
-import java.util.Map;
-
 @Component
 @Slf4j
 public class SentryUserInfoConfig implements SentryUserProvider {
-
     private final UserService userService;
-
-    private Map<String, String> otherUserDetails = new HashMap<>();
 
     public SentryUserInfoConfig(UserService userService) {
         this.userService = userService;
@@ -29,15 +23,12 @@ public class SentryUserInfoConfig implements SentryUserProvider {
         if (SecurityContextHolder.getContext().getAuthentication().getPrincipal() instanceof Jwt) {
             Jwt jwt = (Jwt) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
             try {
-                com.sharefable.api.entity.User fableUser = userService.getOrCreateUserFromJwt(jwt);
-                otherUserDetails.put("orgId", fableUser.getBelongsToOrg().toString());
-                otherUserDetails.put("Active", fableUser.getActive().toString());
-                sentryUser.setEmail(fableUser.getEmail());
-                sentryUser.setUsername(fableUser.getFirstName() + fableUser.getLastName());
-                sentryUser.setData(otherUserDetails);
+                UserService.UserClaimFromAuth0 fableUser = userService.getUserClaimsFromAuth0(jwt);
+                sentryUser.setEmail(fableUser.email());
                 return sentryUser;
             } catch (JsonProcessingException e) {
-                log.warn("Error while setting sentry user");
+                log.error("Error while sending user to sentry");
+                e.printStackTrace();
             }
         }
         return null;
