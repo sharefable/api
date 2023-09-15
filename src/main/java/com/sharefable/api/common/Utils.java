@@ -19,6 +19,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -212,6 +213,14 @@ public interface Utils {
             return matcher.group(1);
         }
         return "";
+    }
+
+    static String calculateParticularDateFromCurrentDate(Integer numberOfDays) {
+        Instant currentUTCInstant = Instant.now();
+        Instant thirtyDaysAgoUTCInstant = currentUTCInstant.minus(java.time.Period.ofDays(numberOfDays));
+        LocalDateTime particularUTCLocalDateTime = LocalDateTime.ofInstant(thirtyDaysAgoUTCInstant, ZoneId.of("UTC"));
+        String particularDate = particularUTCLocalDateTime.toLocalDate().toString();
+        return particularDate.replace("-", "");
     }
 
 }

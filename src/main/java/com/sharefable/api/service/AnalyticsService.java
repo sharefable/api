@@ -1,43 +1,105 @@
 package com.sharefable.api.service;
 
-import com.sharefable.api.config.AppSettings;
-import com.sharefable.api.config.S3Config;
-import com.sharefable.api.entity.Analytics;
-import com.sharefable.api.repo.AnalyticsRepo;
-import com.sharefable.api.repo.ScreenRepo;
+import com.sharefable.api.common.Utils;
+import com.sharefable.api.entity.AnalyticsAnnClick;
+import com.sharefable.api.entity.AnalyticsMetrics;
+import com.sharefable.api.entity.Tour;
+import com.sharefable.api.entity.User;
+import com.sharefable.api.repo.AnalyticsAnnClickRepo;
+import com.sharefable.api.repo.AnalyticsMetricsRepo;
 import com.sharefable.api.repo.TourRepo;
-import com.sharefable.api.transport.resp.RespAnalytics;
+import com.sharefable.api.transport.resp.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 @Service
 @Slf4j
-public class AnalyticsService extends ServiceBase {
-    private final AnalyticsRepo analyticsRepo;
-    private ScreenService screenService;
-    private S3Config s3Config;
-    private TourRepo tourRepo;
-
+public class AnalyticsService {
+    private final AnalyticsMetricsRepo analyticsMetricsRepo;
+    private final AnalyticsAnnClickRepo analyticsAnnClickRepo;
+    private final TourRepo tourRepo;
 
     @Autowired
-    public AnalyticsService(AnalyticsRepo analyticsRepo, TourRepo tourRepo, AppSettings settings, S3Service s3Service, S3Config s3Config, ScreenRepo screenRepo, ScreenService screenService) {
-        super(settings, s3Service, s3Config, screenRepo, tourRepo);
-        this.analyticsRepo = analyticsRepo;
+    public AnalyticsService(AnalyticsMetricsRepo analyticsMetricsRepo, AnalyticsAnnClickRepo analyticsAnnClickRepo, TourRepo tourRepo) {
+        this.analyticsMetricsRepo = analyticsMetricsRepo;
+        this.analyticsAnnClickRepo = analyticsAnnClickRepo;
+        this.tourRepo = tourRepo;
     }
 
     @Transactional(readOnly = true)
-    public RespAnalytics getNoOfViewsByTourId(String tourId) {
+    public RespTourView getTotalViewsForTour(Long tourId, Integer days, User user) {
+        validateTourBelongsToUser(user, tourId);
+        List<AnalyticsMetrics> maybeMetrics = analyticsMetricsRepo.findByTourId(tourId);
 
-        List<Analytics> analytics = analyticsRepo.findAllByTourId(tourId);
+        if (maybeMetrics.isEmpty()) {
+            log.warn("No analytics entry is present for this tour id {} at the time", tourId);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No analytics entry is present for this tour id {} at the time");
+        }
+        String dateBeforeCertainDays = Utils.calculateParticularDateFromCurrentDate(days);
+        Long totalViews = analyticsMetricsRepo.findSumOfAllViewsForTourId(tourId, dateBeforeCertainDays);
+        if (totalViews == null) {
+            return RespTourView.Empty();
+        }
+        return RespTourView.builder()
+            .tourId(tourId)
+            .totalViews(totalViews)
+            .build();
+    }
 
-        long sumOfViews = analytics.stream()
-                .mapToLong(Analytics::getAllViews)
-                .sum();
+    @Transactional(readOnly = true)
+    public RespTourAnnViews getAnnViews(Long tourId, Integer days, User user) {
+        validateTourBelongsToUser(user, tourId);
+        List<AnalyticsAnnClick> maybeAnnClick = analyticsAnnClickRepo.findByTourId(tourId);
+        if (maybeAnnClick.isEmpty()) {
+            log.warn("No analytics entry is present for this tour id {} at the time", tourId);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No analytics entry is present for this tour id [" + tourId + "] at the time");
+        }
+        String dateBeforeCertainDays = Utils.calculateParticularDateFromCurrentDate(days);
+        List<TourAnnWithViews> tourAnnWithViews = analyticsAnnClickRepo.findTotalViewsForAnn(tourId, dateBeforeCertainDays);
+        if (tourAnnWithViews.isEmpty()) {
+            return RespTourAnnViews.Empty();
+        }
+        return RespTourAnnViews.builder()
+            .tourId(tourId)
+            .tourAnnWithViews(tourAnnWithViews)
+            .build();
 
-        return RespAnalytics.builder().noOfViews(sumOfViews).build();
+    }
+
+    @Transactional(readOnly = true)
+    public RespTourAnnWithPercentile getStepsVisited(Long tourId, Integer days, User user) {
+        validateTourBelongsToUser(user, tourId);
+        List<AnalyticsAnnClick> maybeAnnClick = analyticsAnnClickRepo.findByTourId(tourId);
+        if (maybeAnnClick.isEmpty()) {
+            log.warn("No analytics entry is present for this tour id {} at the time", tourId);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No analytics entry present for this tour at the time");
+        }
+        String dateBeforeCertainDays = Utils.calculateParticularDateFromCurrentDate(days);
+        List<TourAnnViewsWithPercentile> annInfo = analyticsAnnClickRepo.findTotalViewWithPercentile(tourId, dateBeforeCertainDays);
+        if (annInfo.isEmpty()) {
+            return RespTourAnnWithPercentile.Empty();
+        }
+        return RespTourAnnWithPercentile.builder()
+            .tourAnnInfo(annInfo)
+            .build();
+    }
+
+    private void validateTourBelongsToUser(User user, Long tourId) {
+        Optional<Tour> maybeTour = tourRepo.findById(tourId);
+        if (maybeTour.isPresent()) {
+            if (Objects.equals(user.getBelongsToOrg(), maybeTour.get().getBelongsToOrg())) {
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User does not have access to this tour: " + tourId);
+            }
+        }
+        log.warn("Tour for tour id {} is not present", tourId);
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Tour for tour id [" + tourId + "] not present");
     }
 }

@@ -43,6 +43,7 @@ public interface Routes {
     String GET_ALL_USER_IN_ORG = __BEHIND_LOGIN__ + "/users";
     String ACTIVATE_OR_DEACTIVATE_USER = __BEHIND_LOGIN__ + "/aodusr";
     String GEN_CHECKOUT_URL = __BEHIND_LOGIN__ + "/genchckouturl";
-    String NO_OF_VIEWS = "/noofviews";
-    String ANN_VIEW_INFO = "/annviewinfo";
+    String TOTAL_VIEWS = __BEHIND_LOGIN__ + "/totalviews";
+    String ANN_VIEW = __BEHIND_LOGIN__ + "/annviews";
+    String STEPS_VISITED = __BEHIND_LOGIN__ + "/stpsvis";
 }

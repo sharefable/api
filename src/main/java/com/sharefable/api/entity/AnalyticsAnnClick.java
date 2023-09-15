@@ -14,25 +14,16 @@ import lombok.experimental.SuperBuilder;
 @AllArgsConstructor
 @ToString
 @SuperBuilder(toBuilder = true)
-public class AnalyticsAnn extends EntityBase {
+public class AnalyticsAnnClick extends AnalyticsBase {
     @Column(nullable = false)
-    private String dateYmd;
-
-    @Column(nullable = false)
-    private String entryDurationType;
+    private String annId;
 
     @Column(nullable = false)
-    private long tourId;
+    private Long uniqueViews;
 
     @Column(nullable = false)
-    private long annId;
+    private Long allViews;
 
-    @Column(nullable = false, name = "views_unique")
-    private long uniqueViews;
-
-    @Column(nullable = false, name = "views_all")
-    private long allViews;
-
-    @Column(nullable = false, name = "time_spent_dist")
+    @Column(nullable = false)
     private String timeSpentDist;
 }

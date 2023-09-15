@@ -293,3 +293,19 @@ Content-Type: application/json
     "email": "test@test.com"
   }
 }
+
+### Total Visitors
+GET {{api-host}}/v1/f/totalviews?tourId=247&d=60
+Authorization: {{auth-header}}
+Content-Type: application/json
+
+### Funnel data
+GET {{api-host}}/v1/f/annviews?tourId=5&d=60
+Authorization: {{auth-header}}
+Content-Type: application/json
+
+
+### steps visited
+GET {{api-host}}/v1/f/stpsvis?tourId=5&d=60
+Authorization: {{auth-header}}
+Content-Type: application/json
