@@ -19,10 +19,10 @@ public class AnalyticsAnnClick extends AnalyticsBase {
     private String annId;
 
     @Column(nullable = false)
-    private Long uniqueViews;
+    private Long viewsUnique;
 
     @Column(nullable = false)
-    private Long allViews;
+    private Long viewsAll;
 
     @Column(nullable = false)
     private String timeSpentDist;

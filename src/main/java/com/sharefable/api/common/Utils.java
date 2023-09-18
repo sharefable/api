@@ -215,10 +215,10 @@ public interface Utils {
         return "";
     }
 
-    static String calculateParticularDateFromCurrentDate(Integer numberOfDays) {
-        Instant currentUTCInstant = Instant.now();
-        Instant thirtyDaysAgoUTCInstant = currentUTCInstant.minus(java.time.Period.ofDays(numberOfDays));
-        LocalDateTime particularUTCLocalDateTime = LocalDateTime.ofInstant(thirtyDaysAgoUTCInstant, ZoneId.of("UTC"));
+    static String calculateParticularUtcDateFromCurrentUtc(Integer numberOfDays) {
+        Instant currentUTC = Instant.now();
+        Instant specificDateFromCurrentUTC = currentUTC.minus(java.time.Period.ofDays(numberOfDays));
+        LocalDateTime particularUTCLocalDateTime = LocalDateTime.ofInstant(specificDateFromCurrentUTC, ZoneId.of("UTC"));
         String particularDate = particularUTCLocalDateTime.toLocalDate().toString();
         return particularDate.replace("-", "");
     }

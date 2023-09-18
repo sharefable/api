@@ -8,7 +8,11 @@ import com.sharefable.api.entity.User;
 import com.sharefable.api.repo.AnalyticsAnnClickRepo;
 import com.sharefable.api.repo.AnalyticsMetricsRepo;
 import com.sharefable.api.repo.TourRepo;
-import com.sharefable.api.transport.resp.*;
+import com.sharefable.api.transport.TourAnnViewsWithPercentile;
+import com.sharefable.api.transport.TourAnnWithViews;
+import com.sharefable.api.transport.resp.RespTourAnnViews;
+import com.sharefable.api.transport.resp.RespTourAnnWithPercentile;
+import com.sharefable.api.transport.resp.RespTourView;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -43,7 +47,7 @@ public class AnalyticsService {
             log.warn("No analytics entry is present for this tour id {} at the time", tourId);
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No analytics entry is present for this tour id {} at the time");
         }
-        String dateBeforeCertainDays = Utils.calculateParticularDateFromCurrentDate(days);
+        String dateBeforeCertainDays = Utils.calculateParticularUtcDateFromCurrentUtc(days);
         Long totalViews = analyticsMetricsRepo.findSumOfAllViewsForTourId(tourId, dateBeforeCertainDays);
         if (totalViews == null) {
             return RespTourView.Empty();
@@ -62,7 +66,7 @@ public class AnalyticsService {
             log.warn("No analytics entry is present for this tour id {} at the time", tourId);
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No analytics entry is present for this tour id [" + tourId + "] at the time");
         }
-        String dateBeforeCertainDays = Utils.calculateParticularDateFromCurrentDate(days);
+        String dateBeforeCertainDays = Utils.calculateParticularUtcDateFromCurrentUtc(days);
         List<TourAnnWithViews> tourAnnWithViews = analyticsAnnClickRepo.findTotalViewsForAnn(tourId, dateBeforeCertainDays);
         if (tourAnnWithViews.isEmpty()) {
             return RespTourAnnViews.Empty();
@@ -82,7 +86,7 @@ public class AnalyticsService {
             log.warn("No analytics entry is present for this tour id {} at the time", tourId);
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No analytics entry present for this tour at the time");
         }
-        String dateBeforeCertainDays = Utils.calculateParticularDateFromCurrentDate(days);
+        String dateBeforeCertainDays = Utils.calculateParticularUtcDateFromCurrentUtc(days);
         List<TourAnnViewsWithPercentile> annInfo = analyticsAnnClickRepo.findTotalViewWithPercentile(tourId, dateBeforeCertainDays);
         if (annInfo.isEmpty()) {
             return RespTourAnnWithPercentile.Empty();
@@ -95,8 +99,8 @@ public class AnalyticsService {
     private void validateTourBelongsToUser(User user, Long tourId) {
         Optional<Tour> maybeTour = tourRepo.findById(tourId);
         if (maybeTour.isPresent()) {
-            if (Objects.equals(user.getBelongsToOrg(), maybeTour.get().getBelongsToOrg())) {
-                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User does not have access to this tour: " + tourId);
+            if (!Objects.equals(user.getBelongsToOrg(), maybeTour.get().getBelongsToOrg())) {
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User does not have access to this tour: " + tourId + ", as the user doesn't belong to the org");
             }
         }
         log.warn("Tour for tour id {} is not present", tourId);

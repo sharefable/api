@@ -1,7 +1,6 @@
-package com.sharefable.api.transport.resp;
+package com.sharefable.api.transport;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.sharefable.api.transport.GenerateTSDef;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -20,8 +19,8 @@ import lombok.extern.slf4j.Slf4j;
 public class TourAnnViewsWithPercentile {
     private String annId;
     private Long totalViews;
-    private Long percentile75;
-    private Long percentile90;
-    private Long percentile95;
-    private Long percentile99;
+    private Double percentile75;
+    private Double percentile90;
+    private Double percentile95;
+    private Double percentile99;
 }

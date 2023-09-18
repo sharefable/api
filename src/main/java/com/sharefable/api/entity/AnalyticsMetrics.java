@@ -16,8 +16,8 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder(toBuilder = true)
 public class AnalyticsMetrics extends AnalyticsBase {
     @Column(nullable = false)
-    private Long uniqueViews;
+    private Long viewsUnique;
 
     @Column(nullable = false)
-    private Long allViews;
+    private Long viewsAll;
 }

@@ -11,7 +11,7 @@ import java.util.List;
 @Repository
 public interface AnalyticsMetricsRepo extends CrudRepository<AnalyticsMetrics, Long> {
 
-    @Query(value = "SELECT SUM(metrics.allViews) FROM AnalyticsMetrics metrics WHERE metrics.tourId=:tourId AND metrics.dateYmd > :ymd")
+    @Query(value = "SELECT SUM(metrics.viewsAll) FROM AnalyticsMetrics metrics WHERE metrics.tourId=:tourId AND metrics.dateYmd >= :ymd")
     Long findSumOfAllViewsForTourId(Long tourId, String ymd);
 
     List<AnalyticsMetrics> findByTourId(Long tourId);

@@ -1,7 +1,6 @@
-package com.sharefable.api.transport.resp;
+package com.sharefable.api.transport;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.sharefable.api.transport.GenerateTSDef;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

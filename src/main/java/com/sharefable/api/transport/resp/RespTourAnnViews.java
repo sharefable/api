@@ -2,6 +2,7 @@ package com.sharefable.api.transport.resp;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.sharefable.api.transport.GenerateTSDef;
+import com.sharefable.api.transport.TourAnnWithViews;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
