@@ -46,4 +46,5 @@ public interface Routes {
     String TOTAL_VIEWS = __BEHIND_LOGIN__ + "/totalviews";
     String ANN_VIEW = __BEHIND_LOGIN__ + "/annviews";
     String STEPS_VISITED = __BEHIND_LOGIN__ + "/stpsvis";
+    String CONVERSION = __BEHIND_LOGIN__ + "/convrsn";
 }

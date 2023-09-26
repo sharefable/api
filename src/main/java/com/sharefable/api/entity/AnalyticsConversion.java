@@ -7,7 +7,7 @@ import lombok.*;
 import lombok.experimental.SuperBuilder;
 
 @Entity
-@Table(name = "analytics_tour_ann_clicks")
+@Table(name = "analytics_conversion")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -16,7 +16,7 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder(toBuilder = true)
 public class AnalyticsConversion extends AnalyticsBase {
     @Column(nullable = false)
-    private Long btnId;
+    private String btnId;
 
     @Column(nullable = false)
     private Long clicks;

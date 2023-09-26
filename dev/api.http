@@ -295,17 +295,22 @@ Content-Type: application/json
 }
 
 ### Total Visitors
-GET {{api-host}}/v1/f/totalviews?tourId=247&d=60
+GET {{api-host}}/v1/f/totalviews?tour_id=247&d=60
 Authorization: {{auth-header}}
 Content-Type: application/json
 
 ### Funnel data
-GET {{api-host}}/v1/f/annviews?tourId=5&d=60
+GET {{api-host}}/v1/f/annviews?tour_id=5&d=60
 Authorization: {{auth-header}}
 Content-Type: application/json
 
 
 ### steps visited
-GET {{api-host}}/v1/f/stpsvis?tourId=5&d=60
+GET {{api-host}}/v1/f/stpsvis?tour_id=5&d=60
+Authorization: {{auth-header}}
+Content-Type: application/json
+
+### Conversion
+GET {{api-host}}/v1/f/convrsn?tour_id=5&d=60
 Authorization: {{auth-header}}
 Content-Type: application/json
