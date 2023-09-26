@@ -293,3 +293,12 @@ Content-Type: application/json
     "email": "test@test.com"
   }
 }
+
+### Publish tour
+POST {{api-host}}/v1/f/publishtour
+Authorization: {{auth-header}}
+Content-Type: application/json
+
+{
+  "tourRid": "publish-test-zt33uweystk4wzwa"
+}

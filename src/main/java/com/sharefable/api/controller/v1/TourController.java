@@ -86,4 +86,9 @@ public class TourController {
         return ApiResp.<RespTour[]>builder().status(ApiResp.ResponseStatus.Success).data(allTours.toArray(RespTour[]::new)).build();
     }
 
+    @RequestMapping(value = Routes.PUBLISH_TOUR, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+    public String publishTour(@RequestBody ReqTourRid body, @AuthUser User user) {
+        tourService.publishTour(body, user);
+        return "ok";
+    }
 }

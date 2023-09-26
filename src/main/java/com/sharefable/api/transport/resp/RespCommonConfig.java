@@ -19,5 +19,9 @@ public class RespCommonConfig extends ResponseBase {
     private String dataFileName;
     private String loaderFileName;
     private String editFileName;
+    private String publishDataFileName;
+    private String publishLoaderFileName;
+    private String publishEditFileName;
+    private String publishTourRespFileName;
     private SchemaVersion latestSchemaVersion;
 }

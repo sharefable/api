@@ -25,6 +25,10 @@ public class S3Config {
     private static final String EDIT_FILE_NAME = "edits.json";
     private static final String LOADER_FILE_NAME = "loader.json";
     private static final String IMAGE_FILE_NAME = "index.img";
+    private static final String PUBLISH_DATA_FILE_NAME = "0_index.json";
+    private static final String PUBLISH_EDIT_FILE_NAME = "0_edits.json";
+    private static final String PUBLISH_LOADER_FILE_NAME = "0_loader.json";
+    private static final String PUBLISH_TOUR_RESP_FILE_NAME = "d_data.json";
     private static final String PATH_FOR_COMMON_ASSET = "/cmn";
     private static final String PATH_FOR_PROXY_ASSET = "/proxy_asset";
     private static final String PATH_FOR_SCREEN_ASSET = "/srn/%s";
@@ -45,7 +49,11 @@ public class S3Config {
             new FileConfig(DATA_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache),
             new FileConfig(EDIT_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache),
             new FileConfig(LOADER_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache),
-            new FileConfig(IMAGE_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache));
+            new FileConfig(IMAGE_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache),
+            new FileConfig(PUBLISH_DATA_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache),
+            new FileConfig(PUBLISH_EDIT_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache),
+            new FileConfig(PUBLISH_LOADER_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache),
+            new FileConfig(PUBLISH_TOUR_RESP_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache));
     }
 
     private String getPathForAssetType(AssetType type) {
@@ -128,6 +136,7 @@ public class S3Config {
     }
 
     public record EntityFilesConfig(FileConfig dataFile, FileConfig editFile, FileConfig loaderFile,
-                                    FileConfig imgFile) {
+                                    FileConfig imgFile, FileConfig publishDataFile, FileConfig publishEditFile,
+                                    FileConfig publishLoaderFile, FileConfig publishTourRespFile) {
     }
 }

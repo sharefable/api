@@ -148,7 +148,11 @@ public class WorkspaceService extends ServiceBase {
             .tourAssetPath(pathConfig.tourAsset())
             .dataFileName(entityFilesConfig.dataFile().filename())
             .loaderFileName(entityFilesConfig.loaderFile().filename())
-            .editFileName(entityFilesConfig.editFile().filename());
+            .editFileName(entityFilesConfig.editFile().filename())
+            .publishDataFileName(entityFilesConfig.publishDataFile().filename())
+            .publishLoaderFileName(entityFilesConfig.publishLoaderFile().filename())
+            .publishEditFileName(entityFilesConfig.publishEditFile().filename())
+            .publishTourRespFileName(entityFilesConfig.publishTourRespFile().filename());
     }
 
     public RespUploadUrl getPreSignedUrlToUploadFile(User user, String contentType, Optional<String> extension) {
