@@ -295,7 +295,7 @@ Content-Type: application/json
 }
 
 ### Publish tour
-POST {{api-host}}/v1/f/publishtour
+POST {{api-host}}/v1/f/tpub
 Authorization: {{auth-header}}
 Content-Type: application/json
 

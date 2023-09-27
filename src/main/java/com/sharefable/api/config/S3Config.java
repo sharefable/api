@@ -25,12 +25,13 @@ public class S3Config {
     private static final String EDIT_FILE_NAME = "edits.json";
     private static final String LOADER_FILE_NAME = "loader.json";
     private static final String IMAGE_FILE_NAME = "index.img";
-    private static final String PUBLISH_DATA_FILE_NAME = "0_index.json";
-    private static final String PUBLISH_EDIT_FILE_NAME = "0_edits.json";
-    private static final String PUBLISH_LOADER_FILE_NAME = "0_loader.json";
-    private static final String PUBLISH_TOUR_RESP_FILE_NAME = "d_data.json";
+    private static final String PUBLISHED_DATA_FILE_NAME = "0_index.json";
+    private static final String PUBLISHED_EDIT_FILE_NAME = "0_edits.json";
+    private static final String PUBLISHED_LOADER_FILE_NAME = "0_loader.json";
+    private static final String PUBLISHED_TOUR_ENTITY_FILE_NAME = "0_d_data.json";
     private static final String PATH_FOR_COMMON_ASSET = "/cmn";
     private static final String PATH_FOR_PROXY_ASSET = "/proxy_asset";
+    private static final String PATH_FOR_PUBLISHED_TOUR_ASSET = "/pub_tour/%s";
     private static final String PATH_FOR_SCREEN_ASSET = "/srn/%s";
     private static final String PATH_FOR_TOUR_ASSET = "/tour/%s";
     private static final String PATH_FOR_USER_UPLOADED_ASSET = "/usr/org/%s";
@@ -50,10 +51,10 @@ public class S3Config {
             new FileConfig(EDIT_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache),
             new FileConfig(LOADER_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache),
             new FileConfig(IMAGE_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache),
-            new FileConfig(PUBLISH_DATA_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache),
-            new FileConfig(PUBLISH_EDIT_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache),
-            new FileConfig(PUBLISH_LOADER_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache),
-            new FileConfig(PUBLISH_TOUR_RESP_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache));
+            new FileConfig(PUBLISHED_DATA_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache),
+            new FileConfig(PUBLISHED_EDIT_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache),
+            new FileConfig(PUBLISHED_LOADER_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache),
+            new FileConfig(PUBLISHED_TOUR_ENTITY_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache));
     }
 
     private String getPathForAssetType(AssetType type) {
@@ -62,6 +63,7 @@ public class S3Config {
             case Tour -> PATH_FOR_TOUR_ASSET;
             case Screen -> PATH_FOR_SCREEN_ASSET;
             case Common -> PATH_FOR_COMMON_ASSET;
+            case PublishedTour -> PATH_FOR_PUBLISHED_TOUR_ASSET;
             case UserGenerated -> PATH_FOR_USER_UPLOADED_ASSET;
         };
     }
@@ -75,7 +77,8 @@ public class S3Config {
         return new PathConfigForClient(
             AssetFilePath.from(assetFilePath, getPrefixPath(AssetType.Common, "") + "/").getS3UriToFile(),
             AssetFilePath.from(assetFilePath, getPrefixPath(AssetType.Screen, "")).getS3UriToFile(),
-            AssetFilePath.from(assetFilePath, getPrefixPath(AssetType.Tour, "")).getS3UriToFile()
+            AssetFilePath.from(assetFilePath, getPrefixPath(AssetType.Tour, "")).getS3UriToFile(),
+            AssetFilePath.from(assetFilePath, getPrefixPath(AssetType.PublishedTour, "")).getS3UriToFile()
         );
     }
 
@@ -121,7 +124,9 @@ public class S3Config {
         Screen,
         Tour,
         Common,
-        UserGenerated
+        UserGenerated,
+
+        PublishedTour
     }
 
     public enum DATA_FILE_CACHE_POLICY {
@@ -129,14 +134,15 @@ public class S3Config {
         NoCache,
     }
 
-    public record PathConfigForClient(String commonAsset, String screenAsset, String tourAsset) {
+    public record PathConfigForClient(String commonAsset, String screenAsset, String tourAsset,
+                                      String tourPublishedAsset) {
     }
 
     public record FileConfig(String filename, DATA_FILE_CACHE_POLICY cachePolicy) {
     }
 
     public record EntityFilesConfig(FileConfig dataFile, FileConfig editFile, FileConfig loaderFile,
-                                    FileConfig imgFile, FileConfig publishDataFile, FileConfig publishEditFile,
-                                    FileConfig publishLoaderFile, FileConfig publishTourRespFile) {
+                                    FileConfig imgFile, FileConfig publishedDataFile, FileConfig publishedEditFile,
+                                    FileConfig publishedLoaderFile, FileConfig publishedTourEntityFile) {
     }
 }
