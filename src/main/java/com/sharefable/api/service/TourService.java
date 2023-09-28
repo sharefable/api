@@ -1,6 +1,7 @@
 package com.sharefable.api.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sharefable.api.common.ApiResp;
 import com.sharefable.api.common.AssetFilePath;
 import com.sharefable.api.common.Utils;
 import com.sharefable.api.config.AppSettings;
@@ -233,7 +234,8 @@ public class TourService extends ServiceBase {
 
         try {
             RespTourWithScreens respTourWithScreens = RespTourWithScreens.from(tour);
-            String tourResp = objectMapper.writeValueAsString(respTourWithScreens);
+            ApiResp<RespTourWithScreens> apiResp = ApiResp.<RespTourWithScreens>builder().data(respTourWithScreens).build();
+            String tourResp = objectMapper.writeValueAsString(apiResp);
             AssetFilePath fromTourDataFilePath = s3Config.getQualifiedPathFor(
                 S3Config.AssetType.Tour,
                 tour.getAssetPrefixHash(),
