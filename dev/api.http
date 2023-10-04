@@ -2,7 +2,7 @@
 # @name=health
 GET {{api-host}}/health
 
-### health
+### cconfig
 # @name=cconfig
 GET {{api-host}}/v1/cconfig
 
