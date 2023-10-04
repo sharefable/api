@@ -2,6 +2,10 @@
 # @name=health
 GET {{api-host}}/health
 
+### health
+# @name=cconfig
+GET {{api-host}}/v1/cconfig
+
 
 ### get user
 GET {{api-host}}/v1/f/iam

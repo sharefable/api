@@ -31,7 +31,7 @@ public class S3Config {
     private static final String PUBLISHED_TOUR_ENTITY_FILE_NAME = "0_d_data.json";
     private static final String PATH_FOR_COMMON_ASSET = "/cmn";
     private static final String PATH_FOR_PROXY_ASSET = "/proxy_asset";
-    private static final String PATH_FOR_PUBLISHED_TOUR_ASSET = "/pub_tour/%s";
+    private static final String PATH_FOR_PUBLISHED_TOUR_ASSET = "/ptour/%s";
     private static final String PATH_FOR_SCREEN_ASSET = "/srn/%s";
     private static final String PATH_FOR_TOUR_ASSET = "/tour/%s";
     private static final String PATH_FOR_USER_UPLOADED_ASSET = "/usr/org/%s";
