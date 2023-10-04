@@ -125,7 +125,6 @@ public class S3Config {
         Tour,
         Common,
         UserGenerated,
-
         PublishedTour
     }
 
@@ -134,15 +133,24 @@ public class S3Config {
         NoCache,
     }
 
-    public record PathConfigForClient(String commonAsset, String screenAsset, String tourAsset,
-                                      String tourPublishedAsset) {
+    public record PathConfigForClient(
+        String commonAsset,
+        String screenAsset,
+        String tourAsset,
+        String tourPublishedAsset) {
     }
 
     public record FileConfig(String filename, DATA_FILE_CACHE_POLICY cachePolicy) {
     }
 
-    public record EntityFilesConfig(FileConfig dataFile, FileConfig editFile, FileConfig loaderFile,
-                                    FileConfig imgFile, FileConfig publishedDataFile, FileConfig publishedEditFile,
-                                    FileConfig publishedLoaderFile, FileConfig publishedTourEntityFile) {
+    public record EntityFilesConfig(
+        FileConfig dataFile,
+        FileConfig editFile,
+        FileConfig loaderFile,
+        FileConfig imgFile,
+        FileConfig publishedDataFile,
+        FileConfig publishedEditFile,
+        FileConfig publishedLoaderFile,
+        FileConfig publishedTourEntityFile) {
     }
 }
