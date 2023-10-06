@@ -25,29 +25,29 @@ public class AnalyticsController {
 
     @RequestMapping(value = Routes.TOTAL_VIEWS, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAuthority(@Perm.VIEW_ANALYTICS)")
-    public ApiResp<RespTourView> getTotalViews(@RequestParam(name = "tour_id") Long tourId, @RequestParam(name = "d") Integer days, @AuthUser User user) {
-        RespTourView resp = analyticsService.getTotalViewsForTour(tourId, days, user);
+    public ApiResp<RespTourView> getTotalViews(@RequestParam(name = "rid") String rid, @RequestParam(name = "d") Integer days, @AuthUser User user) {
+        RespTourView resp = analyticsService.getTotalVisitorsForTour(rid, days, user);
         return ApiResp.<RespTourView>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
     }
 
     @RequestMapping(value = Routes.ANN_VIEW, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAuthority(@Perm.VIEW_ANALYTICS)")
-    public ApiResp<RespTourAnnViews> getAnnViewInfo(@RequestParam(name = "tour_id") Long tourId, @RequestParam(name = "d") Integer days, @AuthUser User user) {
-        RespTourAnnViews resp = analyticsService.getAnnViews(tourId, days, user);
+    public ApiResp<RespTourAnnViews> getAnnViewInfo(@RequestParam(name = "rid") String rid, @RequestParam(name = "d") Integer days, @AuthUser User user) {
+        RespTourAnnViews resp = analyticsService.getAnnViews(rid, days, user);
         return ApiResp.<RespTourAnnViews>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
     }
 
     @RequestMapping(value = Routes.STEPS_VISITED, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAuthority(@Perm.VIEW_ANALYTICS)")
-    public ApiResp<RespTourAnnWithPercentile> getStepsVisited(@RequestParam(name = "tour_id") Long tourId, @RequestParam(name = "d") Integer days, @AuthUser User user) {
-        RespTourAnnWithPercentile resp = analyticsService.getStepsVisited(tourId, days, user);
+    public ApiResp<RespTourAnnWithPercentile> getStepsVisited(@RequestParam(name = "rid") String rid, @RequestParam(name = "d") Integer days, @AuthUser User user) {
+        RespTourAnnWithPercentile resp = analyticsService.getTimeSpentForEachAnnotation(rid, days, user);
         return ApiResp.<RespTourAnnWithPercentile>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
     }
 
     @RequestMapping(value = Routes.CONVERSION, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
     @PreAuthorize("hasAuthority(@Perm.VIEW_ANALYTICS)")
-    public ApiResp<RespConversion> getConversion(@RequestParam(name = "tour_id") Long tourId, @RequestParam(name = "d") Integer days, @AuthUser User user) {
-        RespConversion resp = analyticsService.getTourConversion(tourId, days, user);
+    public ApiResp<RespConversion> getConversion(@RequestParam(name = "rid") String rid, @RequestParam(name = "d") Integer days, @AuthUser User user) {
+        RespConversion resp = analyticsService.getTourConversion(rid, days, user);
         return ApiResp.<RespConversion>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
     }
 }

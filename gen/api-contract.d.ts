@@ -1,12 +1,18 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2023-08-31 04:38:40.
+
+// Generated using typescript-generator version 2.35.1025 on 2023-10-06 19:17:42.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
     data: T;
     errStr: string;
     errCode: ErrorCode;
+}
+
+export interface ButtonClicks {
+    btnId: string;
+    totalClicks: number;
 }
 
 export interface EntityHoldingInfoBase extends Serializable {
@@ -33,6 +39,25 @@ export interface MediaTypeEntityHolding extends EntityHoldingInfoBase {
 }
 
 export interface PaymentTerms {
+}
+
+export interface TotalVisitorsByYmd {
+    totalViews: number;
+    ymd: string;
+}
+
+export interface TourAnnViewsWithPercentile {
+    annId: string;
+    totalViews: number;
+    percentile75: number;
+    percentile90: number;
+    percentile95: number;
+    percentile99: number;
+}
+
+export interface TourAnnWithViews {
+    annId: string;
+    totalViews: number;
 }
 
 export interface VideoTranscodingJobInfo extends JobProcessingInfo {
@@ -145,6 +170,11 @@ export interface RespCommonConfig extends ResponseBase {
     latestSchemaVersion: SchemaVersion;
 }
 
+export interface RespConversion {
+    tourId: number;
+    buttonsWithTotalClicks: ButtonClicks[];
+}
+
 export interface RespHealth extends ResponseBase {
     status: string;
 }
@@ -198,6 +228,21 @@ export interface RespTour extends ResponseBase {
     displayName: string;
     description: string;
     createdBy: RespUser;
+}
+
+export interface RespTourAnnViews {
+    tourId: number;
+    tourAnnWithViews: TourAnnWithViews[];
+}
+
+export interface RespTourAnnWithPercentile {
+    tourAnnInfo: TourAnnViewsWithPercentile[];
+}
+
+export interface RespTourView {
+    tourId: number;
+    totalViews: number;
+    totalVisitorsByYmd: TotalVisitorsByYmd[];
 }
 
 export interface RespTourWithScreens extends RespTour {

@@ -12,6 +12,6 @@ import java.util.List;
 public interface AnalyticsConversionRepo extends CrudRepository<AnalyticsConversion, Long> {
     List<AnalyticsConversion> findByTourId(Long tourId);
 
-    @Query(value = "SELECT NEW com.sharefable.api.transport.ButtonClicks(conversion.btnId, SUM(conversion.clicks)) FROM AnalyticsConversion conversion WHERE conversion.tourId=:tourId AND conversion.dateYmd >= :ymd GROUP BY conversion.btnId")
+    @Query(value = "SELECT NEW com.sharefable.api.transport.ButtonClicks(conversion.btnId, SUM(conversion.clicks)) FROM AnalyticsConversion conversion WHERE conversion.tourId=:tourId AND conversion.dateYmd > :ymd GROUP BY conversion.btnId")
     List<ButtonClicks> findClicksForAllButtonIdInATour(Long tourId, String ymd);
 }
