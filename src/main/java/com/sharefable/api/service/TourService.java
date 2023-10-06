@@ -23,6 +23,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.Callable;
 import java.util.stream.Collectors;
@@ -275,7 +277,8 @@ public class TourService extends ServiceBase {
                 }
             }
             Utils.runInParallel(tourInfoCopier.toArray(new Callable[0]));
-            tour.setLastPublishedDate(Utils.getCurrentUtcTimestamp());
+            tour.setLastPublishedDate(Timestamp.from(Instant.now()));
+            tour.setUpdatedAt(Timestamp.from(Instant.now()));
             Tour savedTour = tourRepo.save(tour);
             return RespTour.from(savedTour);
         } catch (Exception e) {

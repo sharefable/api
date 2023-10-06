@@ -31,6 +31,8 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.URL;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.List;
 import java.util.*;
 import java.util.concurrent.Callable;
@@ -292,7 +294,7 @@ public class ScreenService extends ServiceBase {
             S3Config.AssetType.Screen);
 
         // Updates the updatedAt
-        screen.setUpdatedAt(Utils.getCurrentUtcTimestamp());
+        screen.setUpdatedAt(Timestamp.from(Instant.now()));
         Screen updatedScreen = screenRepo.save(screen);
         return RespScreen.from(updatedScreen);
     }
