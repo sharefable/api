@@ -14,6 +14,7 @@ import com.sharefable.api.repo.ScreenRepo;
 import com.sharefable.api.repo.TourRepo;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.javatuples.Pair;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -49,7 +50,7 @@ public abstract class ServiceBase implements DefaultThumbnail {
 
     @Transactional(propagation = Propagation.MANDATORY)
     public Optional<AssetFilePath> uploadBase64ImageToS3(String imageData, S3Config.AssetType assetType) {
-        if (imageData.isEmpty() || imageData.equals(" ")) {
+        if (StringUtils.isBlank(imageData)) {
             imageData = THUMBNAIL_DATA;
         }
         Pair<byte[], ImageType> imgDataAndType = Utils.getImageDataFromBase64Str(imageData);
