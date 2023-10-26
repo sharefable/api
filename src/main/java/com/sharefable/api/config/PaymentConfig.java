@@ -20,10 +20,10 @@ import java.util.Map;
 @Slf4j
 public class PaymentConfig {
     private static final Map<PaymentTerms.Plan, Map<PaymentTerms.Interval, String>> PAYMENT_TERMS_PLAN = Map.of(
-        PaymentTerms.Plan.PRO,
+        PaymentTerms.Plan.STARTUP,
         Map.of(
-            PaymentTerms.Interval.MONTHLY, "pro-USD-Monthly",
-            PaymentTerms.Interval.YEARLY, "pro-USD-Yearly"
+            PaymentTerms.Interval.MONTHLY, "startup-USD-Monthly",
+            PaymentTerms.Interval.YEARLY, "startup-USD-Yearly"
         ),
         PaymentTerms.Plan.BUSINESS,
         Map.of(
