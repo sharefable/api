@@ -23,6 +23,7 @@ import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.DefaultUriBuilderFactory;
 
+import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -52,20 +53,6 @@ public class ProxyAssetService {
         this.restClient.setUriTemplateHandler(defaultUriBuilderFactory);
     }
 
-    public ResponseEntity<byte[]> getUrlResponse(ParsedReqProxyAsset body, String origin) {
-        HttpHeaders headers = new HttpHeaders();
-        if (!StringUtils.isBlank(body.getCookie())) {
-            headers.add(HttpHeaders.COOKIE, body.getCookie());
-        }
-        if (!StringUtils.isBlank(body.getUserAgent())) {
-            headers.add(HttpHeaders.USER_AGENT, body.getUserAgent());
-        }
-        HttpEntity<Void> entity = new HttpEntity<>(headers);
-
-        ResponseEntity<byte[]> resp = this.restClient.exchange(origin, HttpMethod.GET, entity, byte[].class);
-        return resp;
-    }
-
     @Transactional
     public RespProxyAsset createProxyAsset(ParsedReqProxyAsset body) {
         String origin = body.getOrigin();
@@ -82,19 +69,36 @@ public class ProxyAssetService {
             return RespProxyAsset.from(origin);
         }
 
-        Optional<ProxyAsset> proxyAsset = proxyAssetRepo.findProxyAssetByRid(hashedOrigin);
-        if (proxyAsset.isPresent()) {
+        Optional<ProxyAsset> maybeProxyAsset = proxyAssetRepo.findProxyAssetByRid(hashedOrigin);
+        if (maybeProxyAsset.isPresent()) {
+            ProxyAsset proxyAsset = maybeProxyAsset.get();
+            RespProxyAsset respProxyAsset = RespProxyAsset.from(proxyAsset, s3Config);
             if (body.getBody().get()) {
-                ResponseEntity<byte[]> resp = getUrlResponse(body, origin);
-                RespProxyAsset respProxyAsset = RespProxyAsset.from(proxyAsset.get(), s3Config);
-                respProxyAsset.setContent(new String(resp.getBody()));
-                return respProxyAsset;
+                String proxyUri = proxyAsset.getProxyUri();
+                AssetFilePath assetFilePath = s3Config.getQualifiedPathFor(S3Config.AssetType.ProxyAsset, proxyUri);
+                try {
+                    byte[] content = s3Service.getObjectContent(assetFilePath);
+                    respProxyAsset.setContent(Optional.of(new String(content)));
+                } catch (IOException e) {
+                    log.error("Something went wrong while getting content from s3 for origin {} {}", origin, e.getMessage());
+                    Sentry.captureException(e);
+                    return RespProxyAsset.Empty();
+                }
             }
-            return RespProxyAsset.from(proxyAsset.get(), s3Config);
+            return respProxyAsset;
         }
-
         try {
-            ResponseEntity<byte[]> resp = getUrlResponse(body, origin);
+
+            HttpHeaders headers = new HttpHeaders();
+            if (!StringUtils.isBlank(body.getCookie())) {
+                headers.add(HttpHeaders.COOKIE, body.getCookie());
+            }
+            if (!StringUtils.isBlank(body.getUserAgent())) {
+                headers.add(HttpHeaders.USER_AGENT, body.getUserAgent());
+            }
+            HttpEntity<Void> entity = new HttpEntity<>(headers);
+
+            ResponseEntity<byte[]> resp = this.restClient.exchange(origin, HttpMethod.GET, entity, byte[].class);
             // if css then convert the body to string and parse the body for further urls and process those again
             // if not then continue with previous code
 
@@ -162,8 +166,7 @@ public class ProxyAssetService {
                 ProxyAsset savedAsset = proxyAssetRepo.save(asset);
                 RespProxyAsset respProxyAsset = RespProxyAsset.from(savedAsset, s3Config);
                 if (body.getBody().get()) {
-                    respProxyAsset.setContent(new String(resp.getBody()));
-                    return respProxyAsset;
+                    respProxyAsset.setContent(Optional.of(new String(resp.getBody())));
                 }
                 return respProxyAsset;
 
