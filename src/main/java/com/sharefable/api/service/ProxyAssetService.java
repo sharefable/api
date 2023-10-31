@@ -85,8 +85,7 @@ public class ProxyAssetService {
         Optional<ProxyAsset> proxyAsset = proxyAssetRepo.findProxyAssetByRid(hashedOrigin);
         if (proxyAsset.isPresent()) {
             if (body.getBody().get()) {
-                ProxyAsset asset = proxyAsset.get();
-                ResponseEntity<byte[]> resp = getUrlResponse(body, asset.getFullOriginUrl());
+                ResponseEntity<byte[]> resp = getUrlResponse(body, origin);
                 RespProxyAsset respProxyAsset = RespProxyAsset.from(proxyAsset.get(), s3Config);
                 respProxyAsset.setContent(new String(resp.getBody()));
                 return respProxyAsset;
