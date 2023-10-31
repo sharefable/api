@@ -21,6 +21,7 @@ import java.lang.reflect.InvocationTargetException;
 @GenerateTSDef
 public class RespProxyAsset extends ResponseBase {
     private String proxyUri;
+    private String content;
 
     public static RespProxyAsset from(ProxyAsset asset, S3Config pathConfig) {
         try {

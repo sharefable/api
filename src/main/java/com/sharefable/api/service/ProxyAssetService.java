@@ -52,6 +52,20 @@ public class ProxyAssetService {
         this.restClient.setUriTemplateHandler(defaultUriBuilderFactory);
     }
 
+    public ResponseEntity<byte[]> getUrlResponse(ParsedReqProxyAsset body, String origin) {
+        HttpHeaders headers = new HttpHeaders();
+        if (!StringUtils.isBlank(body.getCookie())) {
+            headers.add(HttpHeaders.COOKIE, body.getCookie());
+        }
+        if (!StringUtils.isBlank(body.getUserAgent())) {
+            headers.add(HttpHeaders.USER_AGENT, body.getUserAgent());
+        }
+        HttpEntity<Void> entity = new HttpEntity<>(headers);
+
+        ResponseEntity<byte[]> resp = this.restClient.exchange(origin, HttpMethod.GET, entity, byte[].class);
+        return resp;
+    }
+
     @Transactional
     public RespProxyAsset createProxyAsset(ParsedReqProxyAsset body) {
         String origin = body.getOrigin();
@@ -70,21 +84,18 @@ public class ProxyAssetService {
 
         Optional<ProxyAsset> proxyAsset = proxyAssetRepo.findProxyAssetByRid(hashedOrigin);
         if (proxyAsset.isPresent()) {
+            if (body.getBody().get()) {
+                ProxyAsset asset = proxyAsset.get();
+                ResponseEntity<byte[]> resp = getUrlResponse(body, asset.getFullOriginUrl());
+                RespProxyAsset respProxyAsset = RespProxyAsset.from(proxyAsset.get(), s3Config);
+                respProxyAsset.setContent(new String(resp.getBody()));
+                return respProxyAsset;
+            }
             return RespProxyAsset.from(proxyAsset.get(), s3Config);
         }
 
-        HttpHeaders headers = new HttpHeaders();
-        if (!StringUtils.isBlank(body.getCookie())) {
-            headers.add(HttpHeaders.COOKIE, body.getCookie());
-        }
-        if (!StringUtils.isBlank(body.getUserAgent())) {
-            headers.add(HttpHeaders.USER_AGENT, body.getUserAgent());
-        }
-        HttpEntity<Void> entity = new HttpEntity<>(headers);
-
         try {
-            ResponseEntity<byte[]> resp = this.restClient.exchange(origin, HttpMethod.GET, entity, byte[].class);
-
+            ResponseEntity<byte[]> resp = getUrlResponse(body, origin);
             // if css then convert the body to string and parse the body for further urls and process those again
             // if not then continue with previous code
 
@@ -150,7 +161,12 @@ public class ProxyAssetService {
                     .build();
 
                 ProxyAsset savedAsset = proxyAssetRepo.save(asset);
-                return RespProxyAsset.from(savedAsset, s3Config);
+                RespProxyAsset respProxyAsset = RespProxyAsset.from(savedAsset, s3Config);
+                if (body.getBody().get()) {
+                    respProxyAsset.setContent(new String(resp.getBody()));
+                    return respProxyAsset;
+                }
+                return respProxyAsset;
 
 
             } else {
