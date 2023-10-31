@@ -169,8 +169,6 @@ public class ProxyAssetService {
                     respProxyAsset.setContent(Optional.of(new String(resp.getBody())));
                 }
                 return respProxyAsset;
-
-
             } else {
                 log.error("Cannot get asset {} . Empty body or not okay status. Status = {}", origin, status);
                 return RespProxyAsset.Empty();
