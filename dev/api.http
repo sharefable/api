@@ -392,3 +392,27 @@ Content-Type: application/json
   "uts": 1710847525,
   "tz": "-330"
 }
+
+### get token for linked account
+GET {{api-host}}/v1/f/vr/ct/tknlnkdacc
+Authorization: {{auth-header}}
+Content-Type: application/json
+
+### get applications for linked account
+GET {{api-host}}/v1/f/vr/ct/lstapp
+Authorization: {{auth-header}}
+Content-Type: application/json
+
+### post event
+POST {{api-host}}/v1/vr/ct/evnt?rid=1234
+Content-Type: application/json
+
+{
+  "event": "Register user sample",
+  "payload": {
+    "first_name": "Test",
+    "last_name": "Test",
+    "phone": "",
+    "email": "test@test.com"
+  }
+}
