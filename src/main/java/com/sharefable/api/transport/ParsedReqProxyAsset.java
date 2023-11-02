@@ -13,8 +13,6 @@ import lombok.extern.slf4j.Slf4j;
 import java.net.MalformedURLException;
 import java.net.URISyntaxException;
 import java.net.URL;
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Optional;
 
@@ -33,11 +31,10 @@ public class ParsedReqProxyAsset extends ReqProxyAsset {
 
     @SuppressWarnings("removal")
     public static Optional<ParsedReqProxyAsset> from(ReqProxyAsset req) {
-        req.setOrigin(URLDecoder.decode(req.getOrigin(), StandardCharsets.UTF_8));
-
         ParsedReqProxyAsset parsedReq = new ParsedReqProxyAsset();
         parsedReq.setOrigin(req.getOrigin());
         parsedReq.setClientInfo(req.getClientInfo());
+        parsedReq.setBody(Optional.of(req.getBody().orElse(false)));
         try {
             URL originParsed = new URL(req.getOrigin());
             parsedReq.setOriginParsed(originParsed);
@@ -78,6 +75,7 @@ public class ParsedReqProxyAsset extends ReqProxyAsset {
             parsedReq.setUserAgent(this.getUserAgent());
             parsedReq.setOrigin(originParsed.toString());
             parsedReq.setClientInfo(this.getClientInfo());
+            parsedReq.setBody(this.getBody());
             return Optional.of(parsedReq);
         } catch (MalformedURLException | URISyntaxException e) {
             log.error("Could not parse url because of error {}", e.getMessage());
