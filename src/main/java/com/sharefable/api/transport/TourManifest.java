@@ -12,8 +12,7 @@ import java.util.List;
 @SuperBuilder(toBuilder = true)
 @GenerateTSDef
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class TourScreenInfo {
-
+public class TourManifest {
     private String name;
     private String url;
     private List<ScreenAssets> screenAssets;

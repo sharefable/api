@@ -12,7 +12,7 @@ import lombok.experimental.SuperBuilder;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ScreenAssets {
     private String thumbnail;
-    private String screenName;
-    private String screenUrl;
+    private String name;
+    private String url;
     private String icon;
 }

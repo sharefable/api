@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sharefable.api.common.ApiResp;
 import com.sharefable.api.common.AssetFilePath;
 import com.sharefable.api.common.Utils;
+import com.sharefable.api.config.AppConfig;
 import com.sharefable.api.config.AppSettings;
 import com.sharefable.api.config.S3Config;
 import com.sharefable.api.entity.Screen;
@@ -14,7 +15,7 @@ import com.sharefable.api.repo.TourRepo;
 import com.sharefable.api.transport.EditTour;
 import com.sharefable.api.transport.ScreenAssets;
 import com.sharefable.api.transport.ScreenType;
-import com.sharefable.api.transport.TourScreenInfo;
+import com.sharefable.api.transport.TourManifest;
 import com.sharefable.api.transport.req.*;
 import com.sharefable.api.transport.resp.RespTour;
 import com.sharefable.api.transport.resp.RespTourWithScreens;
@@ -22,6 +23,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -33,19 +35,27 @@ import java.util.stream.Collectors;
 @Slf4j
 public class TourService extends ServiceBase {
     private final static ObjectMapper objectMapper = new ObjectMapper();
-    private static final String DOMAIN_URL = "https://app.sharefable.com/demo/";
     private final TourRepo tourRepo;
     private final S3Config s3Config;
     private final ScreenService screenService;
     private final S3Service s3Service;
+    private final AppConfig appConfig;
 
     @Autowired
-    public TourService(TourRepo tourRepo, AppSettings settings, S3Service s3Service, S3Config s3Config, ScreenRepo screenRepo, ScreenService screenService) {
+    public TourService(
+        TourRepo tourRepo,
+        AppSettings settings,
+        S3Service s3Service,
+        S3Config s3Config,
+        ScreenRepo screenRepo,
+        ScreenService screenService,
+        AppConfig appConfig) {
         super(settings, s3Service, s3Config, screenRepo, tourRepo);
         this.tourRepo = tourRepo;
         this.s3Config = s3Config;
         this.screenService = screenService;
         this.s3Service = s3Service;
+        this.appConfig = appConfig;
     }
 
     @Transactional
@@ -104,21 +114,29 @@ public class TourService extends ServiceBase {
         return RespTour.from(updatedTour);
     }
 
+    @Transactional
     public RespTour renameTour(ReqRenameGeneric body, User userEntity) {
         Tour tour = getEntityByRIdWithAuthValidation(Tour.class, body.rid(), userEntity);
         String oldRid = tour.getRid();
         String newName = body.newName();
         tour.setDisplayName(newName);
         tour.setRid(Utils.createReadableId(newName));
-        Tour updatedTour = tourRepo.save(tour);
-        if (tour.getLastPublishedDate() != null) {
-            uploadTourScreenInfoToS3(updatedTour);
-            modifyPublishedTourEntityPath(oldRid, tour.getRid());
+
+        try {
+            Tour updatedTour = tourRepo.save(tour);
+            if (tour.getLastPublishedDate() != null) {
+                uploadTourScreenInfoToS3(updatedTour);
+                modifyPublishedTourEntityPath(oldRid, tour.getRid());
+            }
+            return RespTour.from(updatedTour);
+        } catch (Exception e) {
+            log.error("Error while trying to publish tour {}", e.getMessage());
+            e.printStackTrace();
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while trying to rename the tour");
         }
-        return RespTour.from(updatedTour);
     }
 
-    public void modifyPublishedTourEntityPath(String oldRid, String newRid) {
+    private void modifyPublishedTourEntityPath(String oldRid, String newRid) {
         AssetFilePath fromPubTourEntityFile = s3Config.getQualifiedPathFor(
             S3Config.AssetType.PublishedTour,
             oldRid,
@@ -286,29 +304,31 @@ public class TourService extends ServiceBase {
             return RespTour.from(savedTour);
         } catch (Exception e) {
             log.error("Error while trying to publish tour {}", e.getMessage());
+            e.printStackTrace();
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while trying to publish tour");
         }
     }
 
+    @Transactional(propagation = Propagation.MANDATORY)
     public void uploadTourScreenInfoToS3(Tour tour) {
-        TourScreenInfo tourScreenInfo = TourScreenInfo.builder()
+        TourManifest tourManifest = TourManifest.builder()
             .name(tour.getDisplayName())
-            .url(DOMAIN_URL + tour.getRid())
+            .url(appConfig.getUrlForDemo() + "/" + tour.getRid())
             .build();
         List<ScreenAssets> screenAssets = new ArrayList<>();
         try {
             for (Screen screen : tour.getScreens()) {
                 ScreenAssets screenAsset = ScreenAssets.builder()
-                    .screenName(screen.getDisplayName())
-                    .screenUrl(screen.getUrl())
+                    .name(screen.getDisplayName())
+                    .url(screen.getUrl())
                     .thumbnail(screen.getThumbnail())
                     .icon(screen.getIcon())
                     .build();
                 screenAssets.add(screenAsset);
             }
-            tourScreenInfo.setScreenAssets(screenAssets);
-            String tourScreenInfoAsString = objectMapper.writeValueAsString(tourScreenInfo);
-            uploadDataFileToS3(tourScreenInfoAsString, tour.getRid(), S3Config.getEntityFiles().publishedTourAndScreenFile(), S3Config.AssetType.PublishedTour);
+            tourManifest.setScreenAssets(screenAssets);
+            String tourScreenInfoAsString = objectMapper.writeValueAsString(tourManifest);
+            uploadDataFileToS3(tourScreenInfoAsString, tour.getRid(), S3Config.getEntityFiles().manifestFile(), S3Config.AssetType.PublishedTour);
         } catch (Exception e) {
             throw new RuntimeException("Something went wrong while sending tour screen info to s3 " + e.getMessage());
         }
