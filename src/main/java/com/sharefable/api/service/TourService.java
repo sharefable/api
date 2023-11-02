@@ -12,7 +12,9 @@ import com.sharefable.api.entity.User;
 import com.sharefable.api.repo.ScreenRepo;
 import com.sharefable.api.repo.TourRepo;
 import com.sharefable.api.transport.EditTour;
+import com.sharefable.api.transport.ScreenAssets;
 import com.sharefable.api.transport.ScreenType;
+import com.sharefable.api.transport.TourScreenInfo;
 import com.sharefable.api.transport.req.*;
 import com.sharefable.api.transport.resp.RespTour;
 import com.sharefable.api.transport.resp.RespTourWithScreens;
@@ -31,6 +33,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class TourService extends ServiceBase {
     private final static ObjectMapper objectMapper = new ObjectMapper();
+    private static final String DOMAIN_URL = "https://app.sharefable.com/demo/";
     private final TourRepo tourRepo;
     private final S3Config s3Config;
     private final ScreenService screenService;
@@ -109,6 +112,7 @@ public class TourService extends ServiceBase {
         tour.setRid(Utils.createReadableId(newName));
         Tour updatedTour = tourRepo.save(tour);
         if (tour.getLastPublishedDate() != null) {
+            uploadTourScreenInfoToS3(updatedTour);
             modifyPublishedTourEntityPath(oldRid, tour.getRid());
         }
         return RespTour.from(updatedTour);
@@ -235,6 +239,7 @@ public class TourService extends ServiceBase {
         Set<Screen> screens = tour.getScreens();
 
         try {
+            uploadTourScreenInfoToS3(tour);
             RespTourWithScreens respTourWithScreens = RespTourWithScreens.from(tour);
             ApiResp<RespTourWithScreens> apiResp = ApiResp.<RespTourWithScreens>builder().data(respTourWithScreens).build();
             String tourResp = objectMapper.writeValueAsString(apiResp);
@@ -282,6 +287,30 @@ public class TourService extends ServiceBase {
         } catch (Exception e) {
             log.error("Error while trying to publish tour {}", e.getMessage());
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while trying to publish tour");
+        }
+    }
+
+    public void uploadTourScreenInfoToS3(Tour tour) {
+        TourScreenInfo tourScreenInfo = TourScreenInfo.builder()
+            .name(tour.getDisplayName())
+            .url(DOMAIN_URL + tour.getRid())
+            .build();
+        List<ScreenAssets> screenAssets = new ArrayList<>();
+        try {
+            for (Screen screen : tour.getScreens()) {
+                ScreenAssets screenAsset = ScreenAssets.builder()
+                    .screenName(screen.getDisplayName())
+                    .screenUrl(screen.getUrl())
+                    .thumbnail(screen.getThumbnail())
+                    .icon(screen.getIcon())
+                    .build();
+                screenAssets.add(screenAsset);
+            }
+            tourScreenInfo.setScreenAssets(screenAssets);
+            String tourScreenInfoAsString = objectMapper.writeValueAsString(tourScreenInfo);
+            uploadDataFileToS3(tourScreenInfoAsString, tour.getRid(), S3Config.getEntityFiles().publishedTourAndScreenFile(), S3Config.AssetType.PublishedTour);
+        } catch (Exception e) {
+            throw new RuntimeException("Something went wrong while sending tour screen info to s3 " + e.getMessage());
         }
     }
 }
