@@ -20,6 +20,7 @@ import com.sharefable.api.transport.req.*;
 import com.sharefable.api.transport.resp.RespTour;
 import com.sharefable.api.transport.resp.RespTourWithScreens;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -125,7 +126,7 @@ public class TourService extends ServiceBase {
         try {
             Tour updatedTour = tourRepo.save(tour);
             if (tour.getLastPublishedDate() != null) {
-                uploadTourScreenInfoToS3(updatedTour);
+                uploadTourManifestToS3(updatedTour);
                 modifyPublishedTourEntityPath(oldRid, tour.getRid());
             }
             return RespTour.from(updatedTour);
@@ -257,7 +258,7 @@ public class TourService extends ServiceBase {
         Set<Screen> screens = tour.getScreens();
 
         try {
-            uploadTourScreenInfoToS3(tour);
+            uploadTourManifestToS3(tour);
             RespTourWithScreens respTourWithScreens = RespTourWithScreens.from(tour);
             ApiResp<RespTourWithScreens> apiResp = ApiResp.<RespTourWithScreens>builder().data(respTourWithScreens).build();
             String tourResp = objectMapper.writeValueAsString(apiResp);
@@ -310,18 +311,22 @@ public class TourService extends ServiceBase {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public void uploadTourScreenInfoToS3(Tour tour) {
+    public void uploadTourManifestToS3(Tour tour) {
         TourManifest tourManifest = TourManifest.builder()
+            .version(1)
             .name(tour.getDisplayName())
             .url(appConfig.getUrlForDemo() + "/" + tour.getRid())
             .build();
         List<ScreenAssets> screenAssets = new ArrayList<>();
         try {
+            S3Config.PathConfigForClient pathConfigForClient = s3Config.getPathConfigForClient();
+            String commonAssetPath = pathConfigForClient.commonAsset();
             for (Screen screen : tour.getScreens()) {
+                if (StringUtils.isBlank(screen.getThumbnail())) continue;
                 ScreenAssets screenAsset = ScreenAssets.builder()
                     .name(screen.getDisplayName())
                     .url(screen.getUrl())
-                    .thumbnail(screen.getThumbnail())
+                    .thumbnail(commonAssetPath + screen.getThumbnail())
                     .icon(screen.getIcon())
                     .build();
                 screenAssets.add(screenAsset);

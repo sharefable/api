@@ -13,6 +13,7 @@ import java.util.List;
 @GenerateTSDef
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class TourManifest {
+    private Integer version;
     private String name;
     private String url;
     private List<ScreenAssets> screenAssets;

@@ -14,7 +14,7 @@ import org.springframework.context.annotation.Configuration;
 @Data
 @Slf4j
 public class AppConfig {
-    private static final String PATH_TO_DEMO = "/demo";
+    private static final String PATH_TO_DEMO = "/p/demo";
     private String dns;
 
     public String getUrlForDemo() {
