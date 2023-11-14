@@ -306,3 +306,8 @@ Content-Type: application/json
 {
   "tourRid": "publish-test-zt33uweystk4wzwa"
 }
+
+### Create default tour
+GET {{api-host}}/v1/f/deftour
+Authorization: {{auth-header}}
+Content-Type: application/json

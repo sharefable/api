@@ -8,8 +8,10 @@ import com.sharefable.api.config.AppConfig;
 import com.sharefable.api.config.AppSettings;
 import com.sharefable.api.config.S3Config;
 import com.sharefable.api.entity.Screen;
+import com.sharefable.api.entity.Settings;
 import com.sharefable.api.entity.Tour;
 import com.sharefable.api.entity.User;
+import com.sharefable.api.repo.AppSettingsRepo;
 import com.sharefable.api.repo.ScreenRepo;
 import com.sharefable.api.repo.TourRepo;
 import com.sharefable.api.transport.EditTour;
@@ -41,6 +43,7 @@ public class TourService extends ServiceBase {
     private final ScreenService screenService;
     private final S3Service s3Service;
     private final AppConfig appConfig;
+    private final AppSettingsRepo appSettingsRepo;
 
     @Autowired
     public TourService(
@@ -50,13 +53,15 @@ public class TourService extends ServiceBase {
         S3Config s3Config,
         ScreenRepo screenRepo,
         ScreenService screenService,
-        AppConfig appConfig) {
+        AppConfig appConfig,
+        AppSettingsRepo appSettingsRepo) {
         super(settings, s3Service, s3Config, screenRepo, tourRepo);
         this.tourRepo = tourRepo;
         this.s3Config = s3Config;
         this.screenService = screenService;
         this.s3Service = s3Service;
         this.appConfig = appConfig;
+        this.appSettingsRepo = appSettingsRepo;
     }
 
     @Transactional
@@ -78,6 +83,7 @@ public class TourService extends ServiceBase {
             .rid(Utils.createReadableId(req.name()))
             .assetPrefixHash(prefixHash)
             .belongsToOrg(createdByUser.getBelongsToOrg())
+            .isDefaultTour(false)
             .build();
 
         Tour storedTour = tourRepo.save(tour);
@@ -150,8 +156,13 @@ public class TourService extends ServiceBase {
     }
 
     @Transactional
-    public RespTourWithScreens duplicateTour(ReqDuplicateTour body, User user) {
-        Tour fromTour = getEntityByRIdWithAuthValidation(Tour.class, body.fromTourRid(), user);
+    public RespTourWithScreens duplicateTour(ReqDuplicateTour body, User user, Boolean duplicateDefaultTour) {
+        Tour fromTour;
+        if (duplicateDefaultTour) {
+            fromTour = tourRepo.findByRid(body.fromTourRid()).orElseThrow();
+        } else {
+            fromTour = getEntityByRIdWithAuthValidation(Tour.class, body.fromTourRid(), user);
+        }
         AssetFilePath fromTourDataFilePath = s3Config.getQualifiedPathFor(
             S3Config.AssetType.Tour,
             fromTour.getAssetPrefixHash(),
@@ -165,13 +176,15 @@ public class TourService extends ServiceBase {
         copyDataFileToS3(fromTourDataFilePath, prefixHash, DATA_FILE_TYPE.TOUR_INDEX);
         copyDataFileToS3(fromTourLoaderFilePath, prefixHash, DATA_FILE_TYPE.TOUR_LOADER);
 
-        String rid = Utils.createReadableId(body.duplicateTourName());
+        String tourDisplayName = StringUtils.isBlank(body.duplicateTourName()) ? fromTour.getDisplayName() : body.duplicateTourName();
+        String rid = Utils.createReadableId(tourDisplayName);
         Tour tour = Tour.builder()
             .assetPrefixHash(prefixHash)
-            .belongsToOrg(fromTour.getBelongsToOrg())
+            .belongsToOrg(duplicateDefaultTour ? user.getBelongsToOrg() : fromTour.getBelongsToOrg())
             .rid(rid)
-            .displayName(body.duplicateTourName())
+            .displayName(tourDisplayName)
             .description(fromTour.getDescription())
+            .isDefaultTour(duplicateDefaultTour)
             .createdBy(user)
             .build();
         Tour savedTour = tourRepo.save(tour);
@@ -336,6 +349,28 @@ public class TourService extends ServiceBase {
             uploadDataFileToS3(tourScreenInfoAsString, tour.getRid(), S3Config.getEntityFiles().manifestFile(), S3Config.AssetType.PublishedTour);
         } catch (Exception e) {
             throw new RuntimeException("Something went wrong while sending tour screen info to s3 " + e.getMessage());
+        }
+    }
+
+    @Transactional
+    public List<RespTourWithScreens> createDefaultTour(User userEntity) {
+        Optional<Settings> maybeDefaultTour = appSettingsRepo.findSettingsByK("DEFAULT_TOUR");
+        List<RespTourWithScreens> defaultTours = new ArrayList<>();
+        try {
+            if (maybeDefaultTour.isPresent()) {
+                String[] defaultTourRid = maybeDefaultTour.get().getV().split(",");
+
+                for (String rid : defaultTourRid) {
+                    ReqDuplicateTour reqDuplicateTour = new ReqDuplicateTour("", rid);
+                    RespTourWithScreens respTourWithScreens = duplicateTour(reqDuplicateTour, userEntity, true);
+                    defaultTours.add(respTourWithScreens);
+                }
+            }
+            return defaultTours;
+        } catch (Exception e) {
+            log.error("Error while trying to create default tours for organisation{}", e.getMessage());
+            e.printStackTrace();
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while trying to create default tours for organisation");
         }
     }
 }

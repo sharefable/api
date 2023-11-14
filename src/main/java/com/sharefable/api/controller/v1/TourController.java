@@ -75,7 +75,7 @@ public class TourController {
     @Transactional
     public ApiResp<RespTourWithScreens> duplicateTour(@RequestBody ReqDuplicateTour body, @AuthUser User user) {
         ReqDuplicateTour nBody = body.normalizeDisplayName();
-        RespTourWithScreens resp = tourService.duplicateTour(nBody, user);
+        RespTourWithScreens resp = tourService.duplicateTour(nBody, user, false);
         return ApiResp.<RespTourWithScreens>builder().data(resp).build();
     }
 
@@ -90,5 +90,11 @@ public class TourController {
     public ApiResp<RespTour> publishTour(@RequestBody ReqTourRid body, @AuthUser User user) {
         RespTour resp = tourService.publishTour(body, user);
         return ApiResp.<RespTour>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
+    }
+
+    @RequestMapping(value = Routes.DEFAULT_TOUR, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ApiResp<RespTourWithScreens[]> getDefaultTour(@AuthUser User user) {
+        List<RespTourWithScreens> allDefaultTours = tourService.createDefaultTour(user);
+        return ApiResp.<RespTourWithScreens[]>builder().status(ApiResp.ResponseStatus.Success).data(allDefaultTours.toArray(RespTourWithScreens[]::new)).build();
     }
 }
