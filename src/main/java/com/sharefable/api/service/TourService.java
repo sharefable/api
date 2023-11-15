@@ -364,7 +364,7 @@ public class TourService extends ServiceBase {
                 Tour copyofTour = this.copyTour(tour);
                 copyofTour.setBelongsToOrg(user.getBelongsToOrg());
                 copyofTour.setSample(true);
-                respSampleTours.add(this.duplicateTour(tour, user));
+                respSampleTours.add(this.duplicateTour(copyofTour, user));
             }
             return respSampleTours;
         } catch (Exception e) {
