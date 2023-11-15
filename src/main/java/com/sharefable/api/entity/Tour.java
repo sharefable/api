@@ -33,7 +33,7 @@ public class Tour extends EntityBaseWithOwnership {
     private Timestamp lastPublishedDate;
 
     @Column(nullable = false)
-    private Boolean isDefaultTour;
+    private Boolean sample;
 
     @ManyToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinTable(
