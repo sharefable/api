@@ -80,7 +80,7 @@ public class TourService extends ServiceBase {
             .rid(Utils.createReadableId(req.name()))
             .assetPrefixHash(prefixHash)
             .belongsToOrg(createdByUser.getBelongsToOrg())
-            .sample(false)
+            .onboarding(false)
             .build();
 
         Tour storedTour = tourRepo.save(tour);
@@ -157,7 +157,7 @@ public class TourService extends ServiceBase {
         Tour fromTour = getEntityByRIdWithAuthValidation(Tour.class, body.fromTourRid(), user);
         Tour copyTour = this.copyTour(fromTour);
         copyTour.setDisplayName(body.duplicateTourName());
-        copyTour.setSample(false);
+        copyTour.setOnboarding(false);
         return this.duplicateTour(copyTour, user);
     }
 
@@ -183,7 +183,7 @@ public class TourService extends ServiceBase {
             .rid(rid)
             .displayName(fromTour.getDisplayName())
             .description(fromTour.getDescription())
-            .sample(fromTour.getSample())
+            .onboarding(fromTour.getOnboarding())
             .createdBy(user)
             .build();
         Tour savedTour = tourRepo.save(tour);
@@ -352,25 +352,25 @@ public class TourService extends ServiceBase {
     }
 
     @Transactional
-    public List<RespTourWithScreens> createSampleTour(User user) {
-        List<Long> sampleTourIds = Arrays.stream(settings.sampleTourIds().split(","))
+    public List<RespTourWithScreens> createDefaultTour(User user) {
+        List<Long> defaultTourIds = Arrays.stream(settings.defaultTourIds().split(","))
             .map(Long::valueOf)
             .collect(Collectors.toList());
-        List<Tour> sampleTours = tourRepo.findAllByIdIn(sampleTourIds);
-        List<RespTourWithScreens> respSampleTours = new ArrayList<>();
+        List<Tour> defaultTours = tourRepo.findAllByIdIn(defaultTourIds);
+        List<RespTourWithScreens> respDefaultTours = new ArrayList<>();
 
         try {
-            for (Tour tour : sampleTours) {
+            for (Tour tour : defaultTours) {
                 Tour copyofTour = this.copyTour(tour);
                 copyofTour.setBelongsToOrg(user.getBelongsToOrg());
-                copyofTour.setSample(true);
-                respSampleTours.add(this.duplicateTour(copyofTour, user));
+                copyofTour.setOnboarding(true);
+                respDefaultTours.add(this.duplicateTour(copyofTour, user));
             }
-            return respSampleTours;
+            return respDefaultTours;
         } catch (Exception e) {
-            log.error("Error while trying to create sample tours for organisation {}", e.getMessage());
+            log.error("Error while trying to create default tours for organisation {}", e.getMessage());
             e.printStackTrace();
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while trying to create sample tours for organisation");
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while trying to create default tours for organisation");
         }
     }
 
@@ -382,7 +382,7 @@ public class TourService extends ServiceBase {
             .displayName(tour.getDisplayName())
             .description(tour.getDescription())
             .screens(tour.getScreens())
-            .sample(tour.getSample())
+            .onboarding(tour.getOnboarding())
             .createdBy(tour.getCreatedBy())
             .build();
     }
