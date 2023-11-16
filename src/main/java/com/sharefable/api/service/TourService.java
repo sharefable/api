@@ -162,7 +162,7 @@ public class TourService extends ServiceBase {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    protected RespTourWithScreens duplicateTour(Tour fromTour, User user) {
+    public RespTourWithScreens duplicateTour(Tour fromTour, User user) {
         AssetFilePath fromTourDataFilePath = s3Config.getQualifiedPathFor(
             S3Config.AssetType.Tour,
             fromTour.getAssetPrefixHash(),
@@ -352,25 +352,25 @@ public class TourService extends ServiceBase {
     }
 
     @Transactional
-    public List<RespTourWithScreens> createDefaultTour(User user) {
-        List<Long> defaultTourIds = Arrays.stream(settings.defaultTourIds().split(","))
+    public List<RespTourWithScreens> createOnboardingTourInUserAccount(User user) {
+        List<Long> onboardingTourIds = Arrays.stream(settings.onboardingTourIds().split(","))
             .map(Long::valueOf)
             .collect(Collectors.toList());
-        List<Tour> defaultTours = tourRepo.findAllByIdIn(defaultTourIds);
-        List<RespTourWithScreens> respDefaultTours = new ArrayList<>();
+        List<Tour> onboardingTours = tourRepo.findAllByIdIn(onboardingTourIds);
+        List<RespTourWithScreens> respOnboardingTours = new ArrayList<>();
 
         try {
-            for (Tour tour : defaultTours) {
+            for (Tour tour : onboardingTours) {
                 Tour copyofTour = this.copyTour(tour);
                 copyofTour.setBelongsToOrg(user.getBelongsToOrg());
                 copyofTour.setOnboarding(true);
-                respDefaultTours.add(this.duplicateTour(copyofTour, user));
+                respOnboardingTours.add(this.duplicateTour(copyofTour, user));
             }
-            return respDefaultTours;
+            return respOnboardingTours;
         } catch (Exception e) {
-            log.error("Error while trying to create default tours for organisation {}", e.getMessage());
+            log.error("Error while trying to create onboarding tours for organisation {}", e.getMessage());
             e.printStackTrace();
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while trying to create default tours for organisation");
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while trying to create onboarding tours for organisation");
         }
     }
 
