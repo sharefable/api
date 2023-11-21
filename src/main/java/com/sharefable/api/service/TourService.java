@@ -19,6 +19,7 @@ import com.sharefable.api.transport.TourManifest;
 import com.sharefable.api.transport.req.*;
 import com.sharefable.api.transport.resp.RespTour;
 import com.sharefable.api.transport.resp.RespTourWithScreens;
+import io.sentry.Sentry;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -353,24 +354,37 @@ public class TourService extends ServiceBase {
 
     @Transactional
     public List<RespTourWithScreens> createOnboardingTourInUserAccount(User user) {
-        List<Long> onboardingTourIds = Arrays.stream(settings.onboardingTourIds().split(","))
-            .map(Long::valueOf)
-            .collect(Collectors.toList());
-        List<Tour> onboardingTours = tourRepo.findAllByIdIn(onboardingTourIds);
         List<RespTourWithScreens> respOnboardingTours = new ArrayList<>();
-
         try {
-            for (Tour tour : onboardingTours) {
-                Tour copyofTour = this.copyTour(tour);
-                copyofTour.setBelongsToOrg(user.getBelongsToOrg());
-                copyofTour.setOnboarding(true);
-                respOnboardingTours.add(this.duplicateTour(copyofTour, user));
+            List<Long> onboardingTourIds = Arrays.stream(settings.onboardingTourIds().split(","))
+                .map(Long::valueOf)
+                .collect(Collectors.toList());
+            Map<Long, Tour> onboardingTours = tourRepo.findAllByIdIn(onboardingTourIds).stream()
+                .collect(Collectors.toMap(Tour::getId, obj -> obj));
+
+            for (Long tourId : onboardingTourIds) {
+                if (onboardingTours.containsKey(tourId)) {
+                    log.warn("Creating onboarding tours with tour id {} for organisation {}", tourId, user.getBelongsToOrg());
+                    Tour tour = onboardingTours.get(tourId);
+                    Tour copyofTour = this.copyTour(tour);
+                    copyofTour.setBelongsToOrg(user.getBelongsToOrg());
+                    copyofTour.setOnboarding(true);
+                    respOnboardingTours.add(this.duplicateTour(copyofTour, user));
+                } else {
+                    log.error("Error while trying to create onboarding tours for an organisation as there is no tour with tour id {} present in db", tourId);
+                    Sentry.captureMessage("Error while trying to create onboarding tours for an organisation as there is no tour with tour id " + tourId + " id present in db");
+                }
             }
             return respOnboardingTours;
+        } catch (NumberFormatException ex) {
+            log.error("Error while trying to create onboarding tours for an organisation as there is no tour ids present in db {}", ex.getMessage());
+            ex.printStackTrace();
+            Sentry.captureException(ex);
+            return respOnboardingTours;
         } catch (Exception e) {
-            log.error("Error while trying to create onboarding tours for organisation {}", e.getMessage());
+            log.error("Error while trying to create onboarding tours for an organisation {}", e.getMessage());
             e.printStackTrace();
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while trying to create onboarding tours for organisation");
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while trying to create an onboarding tours for organisation");
         }
     }
 
