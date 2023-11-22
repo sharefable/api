@@ -37,6 +37,8 @@ import java.util.stream.Collectors;
 @Slf4j
 public class TourService extends ServiceBase {
     private final static ObjectMapper objectMapper = new ObjectMapper();
+    private final static String ONBOARDING_ERR_TOUR_NOT_PRESENT = "Error while trying to create onboarding tours for an organisation as there is no tour present in db for tour id ";
+    private final static String ONBOARDING_ERR_NO_TOUR_IDS = "This error is occurring because there may be no onboarding tour ids present in db while trying to create onboarding tours for an organisation";
     private final TourRepo tourRepo;
     private final S3Config s3Config;
     private final ScreenService screenService;
@@ -356,33 +358,33 @@ public class TourService extends ServiceBase {
     public List<RespTourWithScreens> createOnboardingTourInUserAccount(User user) {
         List<RespTourWithScreens> respOnboardingTours = new ArrayList<>();
         try {
-            List<Long> onboardingTourIds = Arrays.stream(settings.onboardingTourIds().split(","))
-                .map(Long::valueOf)
-                .collect(Collectors.toList());
-            Map<Long, Tour> onboardingTours = tourRepo.findAllByIdIn(onboardingTourIds).stream()
-                .collect(Collectors.toMap(Tour::getId, obj -> obj));
+            String onboardingTourIds = settings.onboardingTourIds();
+            if (onboardingTourIds != null && !StringUtils.isBlank(onboardingTourIds)) {
+                List<Long> parsedOnboardingTourIds = Arrays.stream(settings.onboardingTourIds().trim().split(","))
+                    .map(Long::valueOf)
+                    .collect(Collectors.toList());
+                Map<Long, Tour> onboardingTours = tourRepo.findAllByIdIn(parsedOnboardingTourIds).stream()
+                    .collect(Collectors.toMap(Tour::getId, obj -> obj));
 
-            for (Long tourId : onboardingTourIds) {
-                if (onboardingTours.containsKey(tourId)) {
-                    log.warn("Creating onboarding tours with tour id {} for organisation {}", tourId, user.getBelongsToOrg());
-                    Tour tour = onboardingTours.get(tourId);
-                    Tour copyofTour = this.copyTour(tour);
-                    copyofTour.setBelongsToOrg(user.getBelongsToOrg());
-                    copyofTour.setOnboarding(true);
-                    respOnboardingTours.add(this.duplicateTour(copyofTour, user));
-                } else {
-                    log.error("Error while trying to create onboarding tours for an organisation as there is no tour with tour id {} present in db", tourId);
-                    Sentry.captureMessage("Error while trying to create onboarding tours for an organisation as there is no tour with tour id " + tourId + " id present in db");
+                for (Long tourId : parsedOnboardingTourIds) {
+                    if (onboardingTours.containsKey(tourId)) {
+                        Tour tour = onboardingTours.get(tourId);
+                        Tour copyofTour = this.copyTour(tour);
+                        copyofTour.setBelongsToOrg(user.getBelongsToOrg());
+                        copyofTour.setOnboarding(true);
+                        respOnboardingTours.add(this.duplicateTour(copyofTour, user));
+                    } else {
+                        log.error(ONBOARDING_ERR_TOUR_NOT_PRESENT + "{}", tourId);
+                        Sentry.captureMessage(ONBOARDING_ERR_TOUR_NOT_PRESENT + tourId);
+                    }
                 }
+            } else {
+                log.error(ONBOARDING_ERR_NO_TOUR_IDS);
+                Sentry.captureMessage(ONBOARDING_ERR_NO_TOUR_IDS);
             }
             return respOnboardingTours;
-        } catch (NumberFormatException ex) {
-            log.error("Error while trying to create onboarding tours for an organisation as there is no tour ids present in db {}", ex.getMessage());
-            ex.printStackTrace();
-            Sentry.captureException(ex);
-            return respOnboardingTours;
         } catch (Exception e) {
-            log.error("Error while trying to create onboarding tours for an organisation {}", e.getMessage());
+            log.error("Something went wrong while trying to create onboarding tours for an organisation {}", e.getMessage());
             e.printStackTrace();
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while trying to create an onboarding tours for organisation");
         }
