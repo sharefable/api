@@ -129,6 +129,7 @@ public class TourService extends ServiceBase {
         String oldRid = tour.getRid();
         String newName = body.newName();
         tour.setDisplayName(newName);
+        tour.setDescription(body.description().isPresent() ? body.description().get() : tour.getDescription());
         tour.setRid(Utils.createReadableId(newName));
 
         try {

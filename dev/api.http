@@ -164,8 +164,9 @@ Authorization: {{auth-header}}
 Content-Type: application/json
 
 {
-  "newName": "Lights out and away we go",
-  "rid": "untitled-4n0193hgecfkf2qn"
+  "newName": "Test",
+  "description": "I am a testing tour",
+  "rid": "test-8uo80qw7qcrr2e0b"
 }
 
 ### delete tour
