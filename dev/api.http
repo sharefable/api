@@ -182,7 +182,7 @@ GET {{api-host}}/v1/tour?rid=default-tour-xq4eulkm
 Content-Type: application/json
 
 ### get tour by rid with screens
-GET {{api-host}}/v1/tour?rid=untitled-4n0193hgecfkf2qn&s=1
+GET {{api-host}}/v1/tour?rid=my-first-tour-google-c-4fa5jpioriohse1b&s=1
 Content-Type: application/json
 
 
@@ -311,3 +311,13 @@ Content-Type: application/json
 GET {{api-host}}/v1/f/conbtrs
 Authorization: {{auth-header}}
 Content-Type: application/json
+
+### duplicate tour
+POST {{api-host}}/v1/f/duptour
+Authorization: {{auth-header}}
+Content-Type: application/json
+
+{
+  "duplicateTourName": "Copy of tour",
+  "fromTourRid": "my-first-tour-google-c-uko1xzaxzb5k6a0b"
+}
