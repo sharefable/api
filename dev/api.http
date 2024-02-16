@@ -126,6 +126,7 @@ Content-Type: application/json
 
 {
   "newName": "Lights out and away we go",
+  "description": "I am a testing tour",
   "rid": "hacker-news-z9czhtl128zka745"
 }
 
