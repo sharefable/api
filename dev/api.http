@@ -308,7 +308,7 @@ Content-Type: application/json
 }
 
 ### Create default tour
-GET {{api-host}}/v1/f/conbtrs
+POST {{api-host}}/v1/f/conbtrs
 Authorization: {{auth-header}}
 Content-Type: application/json
 
