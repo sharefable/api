@@ -28,6 +28,7 @@ public interface Routes {
     String GET_ALL_TOURS = __BEHIND_LOGIN__ + "/tours";
     String NEW_TOUR = __BEHIND_LOGIN__ + "/newtour";
     String DELETE_TOUR = __BEHIND_LOGIN__ + "/deltour";
+    String UPDATE_TOUR_PROPERTY = __BEHIND_LOGIN__ + "/upttrprop";
     String UPLOAD_LINK = __BEHIND_LOGIN__ + "/getuploadlink";
     String RECORD_EL_EDIT = __BEHIND_LOGIN__ + "/recordeledit";
     String RECORD_TOUR_EDIT = __BEHIND_LOGIN__ + "/recordtredit";

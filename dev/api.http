@@ -322,3 +322,12 @@ Content-Type: application/json
   "duplicateTourName": "Copy of tour",
   "fromTourRid": "my-first-tour-google-c-uko1xzaxzb5k6a0b"
 }
+
+### Update tour progress property
+POST {{api-host}}/v1/f/upttrprop
+Authorization: {{auth-header}}
+Content-Type: application/json
+
+{
+  "tourRid": "onbording-1-jwfxoj8ycp4nzi0r"
+}

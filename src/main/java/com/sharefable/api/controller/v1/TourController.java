@@ -97,4 +97,10 @@ public class TourController {
         List<RespTourWithScreens> allOnboardingTours = tourService.createOnboardingTourInUserAccount(user);
         return ApiResp.<RespTourWithScreens[]>builder().status(ApiResp.ResponseStatus.Success).data(allOnboardingTours.toArray(RespTourWithScreens[]::new)).build();
     }
+
+    @RequestMapping(value = Routes.UPDATE_TOUR_PROPERTY, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ApiResp<RespTour> updateTourProperty(@RequestBody ReqTourRid body, @AuthUser User user) {
+        RespTour tour = tourService.updateTourProperty(body, user);
+        return ApiResp.<RespTour>builder().status(ApiResp.ResponseStatus.Success).data(tour).build();
+    }
 }

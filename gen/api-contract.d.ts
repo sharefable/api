@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2024-02-16 18:06:56.
+// Generated using typescript-generator version 2.35.1025 on 2024-02-19 17:36:35.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -223,6 +223,7 @@ export interface RespTour extends ResponseBase {
     description: string;
     lastPublishedDate: Date;
     onboarding: boolean;
+    inProgress: boolean;
     createdBy: RespUser;
 }
 

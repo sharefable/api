@@ -83,6 +83,7 @@ public class TourService extends ServiceBase {
                 .displayName(req.name())
                 .description(req.description().orElse(""))
                 .rid(Utils.createReadableId(req.name()))
+                .inProgress(false)
                 .assetPrefixHash(prefixHash)
                 .belongsToOrg(createdByUser.getBelongsToOrg())
                 .onboarding(false)
@@ -183,6 +184,7 @@ public class TourService extends ServiceBase {
                 .assetPrefixHash(prefixHash)
                 .belongsToOrg(fromTour.getBelongsToOrg())
                 .rid(rid)
+                .inProgress(true)
                 .displayName(fromTour.getDisplayName())
                 .description(fromTour.getDescription())
                 .onboarding(fromTour.getOnboarding())
@@ -206,6 +208,9 @@ public class TourService extends ServiceBase {
         Set<Screen> clonedScreens = new HashSet<>(sourceScreens.size());
         Map<String, String> sourceAndClonedScreenIdMap = new HashMap<>(sourceScreens.size());
         for (Screen sourceScreen : sourceScreens) {
+            if (!shouldCloneParentScreens && sourceScreen.getType() == ScreenType.Img) {
+                continue;
+            }
             Screen clonedScreen = screenService.cloneScreen(newSourceScreen ->
                     newSourceScreen.parentScreenId(
                             sourceScreen.getType() != ScreenType.SerDom ? 0L : shouldCloneParentScreens ? oldAndNewParentScreenMap.get(sourceScreen.getParentScreenId())
@@ -213,8 +218,9 @@ public class TourService extends ServiceBase {
             clonedScreens.add(clonedScreen);
             sourceAndClonedScreenIdMap.put(Long.toString(sourceScreen.getId()), Long.toString(clonedScreen.getId()));
         }
-        savedTour.setScreens(clonedScreens);
-        RespTourWithScreens resp = RespTourWithScreens.from(savedTour);
+        Tour.TourBuilder<?, ?> updatedTourBuilder = savedTour.toBuilder().screens(clonedScreens);
+        Tour updatedTour = updatedTourBuilder.build();
+        RespTourWithScreens resp = RespTourWithScreens.from(updatedTour);
         resp.setIdxm(Optional.of(sourceAndClonedScreenIdMap));
 
 
@@ -391,5 +397,12 @@ public class TourService extends ServiceBase {
             log.error("Something went wrong while trying to create onboarding tours for an organisation", e);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while trying to create an onboarding tours for organisation");
         }
+    }
+
+    @Transactional
+    public RespTour updateTourProperty(ReqTourRid body, User userEntity) {
+        Tour tour = getEntityByRIdWithAuthValidation(Tour.class, body.tourRid(), userEntity);
+        tour.setInProgress(!tour.getInProgress());
+        return RespTour.from(tour);
     }
 }
