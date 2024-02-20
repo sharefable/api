@@ -72,14 +72,14 @@ public class UserService {
         }
 
         User newUser = User.builder()
-            .email(user.email())
-            .avatar(user.picture())
-            .authId(authId)
-            .firstName(StringUtils.substring(user.givenName, 0, 49))
-            .lastName(StringUtils.substring(user.familyName, 0, 49))
-            .domainBlacklisted(isWorkEmail)
-            .active(true)
-            .build();
+                .email(user.email())
+                .avatar(user.picture())
+                .authId(authId)
+                .firstName(StringUtils.substring(user.givenName, 0, 49))
+                .lastName(StringUtils.substring(user.familyName, 0, 49))
+                .domainBlacklisted(!isWorkEmail)
+                .active(true)
+                .build();
         sendNotificationToSlack(user.email());
 
         if (!isWorkEmail) {
@@ -87,9 +87,9 @@ public class UserService {
             if (orgs.isEmpty()) {
                 String rid = Utils.createReadableId(emailDomain);
                 Org.OrgBuilder orgBuilder = Org.builder()
-                    .displayName(emailDomain)
-                    .domain(emailDomain)
-                    .rid(rid);
+                        .displayName(emailDomain)
+                        .domain(emailDomain)
+                        .rid(rid);
                 Org org = orgBuilder.build();
                 Org savedOrg = orgRepo.save(org);
                 newUser.setBelongsToOrg(savedOrg.getId());
