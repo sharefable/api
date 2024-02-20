@@ -4,7 +4,9 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sharefable.api.common.ExcludeEmailDomain;
 import com.sharefable.api.common.Utils;
+import com.sharefable.api.entity.Org;
 import com.sharefable.api.entity.User;
+import com.sharefable.api.repo.OrgRepo;
 import com.sharefable.api.repo.UserRepo;
 import com.sharefable.api.transport.NfEvents;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +19,7 @@ import org.springframework.stereotype.Service;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 @Slf4j
 @Service
@@ -24,6 +27,8 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class UserService {
     private final UserRepo userRepo;
+    private final OrgRepo orgRepo;
+    //    private final WorkspaceService workspaceService;
     private final NfHookService nfHookService;
     private final SubscriptionService subService;
 
@@ -57,21 +62,42 @@ public class UserService {
     }
 
     public User createNewUserIfNotExist(UserClaimFromAuth0 user, String authId) {
-        String emailDomain = Utils.getDomainFromEmail(user.email());
+        String emailDomain = Utils.getDomainFromEmailForRespectiveEmail(user.email());
         if (StringUtils.isBlank(emailDomain)) {
             log.error("Can't find domain from email {}", user.email());
             throw new IllegalStateException("Can't create user");
         }
         User newUser = User.builder()
-            .email(user.email())
-            .avatar(user.picture())
-            .authId(authId)
-            .firstName(StringUtils.substring(user.givenName, 0, 49))
-            .lastName(StringUtils.substring(user.familyName, 0, 49))
-            .domainBlacklisted(ExcludeEmailDomain.NOT_ALLOWED.contains(emailDomain))
-            .active(true)
-            .build();
+                .email(user.email())
+                .avatar(user.picture())
+                .authId(authId)
+                .firstName(StringUtils.substring(user.givenName, 0, 49))
+                .lastName(StringUtils.substring(user.familyName, 0, 49))
+                .domainBlacklisted(ExcludeEmailDomain.NOT_ALLOWED.contains(emailDomain))
+                .active(true)
+                .build();
         sendNotificationToSlack(user.email());
+
+        if (newUser.getDomainBlacklisted()) {
+
+//            workspaceService.createNewOrgAndAssignUserToIt(new ReqNewOrg("", ""), newUser);
+//            return userRepo.findUserByEmail(Utils.getDomainFromEmailForRespectiveEmail(newUser.getEmail())).get();
+            Set<Org> orgs = orgRepo.findOrgByDomain(emailDomain);
+            if (orgs.isEmpty()) {
+                String rid = Utils.createReadableId(emailDomain);
+                Org.OrgBuilder orgBuilder = Org.builder()
+                        .displayName(emailDomain)
+                        .domain(emailDomain)
+                        .rid(rid);
+                Org org = orgBuilder.build();
+                Org savedOrg = orgRepo.save(org);
+                newUser.setBelongsToOrg(savedOrg.getId());
+                return userRepo.save(newUser);
+            } else {
+                log.error("Organisation already present for {}", newUser.getEmail());
+                throw new IllegalStateException("Can't create user");
+            }
+        }
         return userRepo.save(newUser);
     }
 

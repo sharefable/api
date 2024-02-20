@@ -67,15 +67,15 @@ public interface Utils {
     static String createReadableId(String name) {
         String uuid = getShortRandomId();
         return StringUtils.appendIfMissing(
-            StringUtils.substring(
-                name
-                    .toLowerCase()
-                    .replaceAll("\\s+", "-")
-                    .replaceAll("[^\\w-]+", "")
-                    .replaceAll("-+", "-"),
-                0, 22
-            ),
-            "-") + uuid;
+                StringUtils.substring(
+                        name
+                                .toLowerCase()
+                                .replaceAll("\\s+", "-")
+                                .replaceAll("[^\\w-]+", "")
+                                .replaceAll("-+", "-"),
+                        0, 22
+                ),
+                "-") + uuid;
     }
 
     static String createUuidWord() {
@@ -111,7 +111,7 @@ public interface Utils {
     }
 
     static <K extends EntityBase> ResponseBase fromEntityToTransportObject(K entity)
-        throws NoSuchMethodException, InvocationTargetException, InstantiationException, IllegalAccessException {
+            throws NoSuchMethodException, InvocationTargetException, InstantiationException, IllegalAccessException {
         TransportObjRef objRefAnnotation = entity.getClass().getAnnotation(TransportObjRef.class);
         if (objRefAnnotation == null) {
             throw new RuntimeException("An entity must be associated with corresponding transport object. Entity: " + entity.getClass());
@@ -209,4 +209,15 @@ public interface Utils {
         return "";
     }
 
+    static String getDomainFromEmailForRespectiveEmail(String email) {
+        String domain = getDomainFromEmail(email);
+        if (ExcludeEmailDomain.NOT_ALLOWED.contains(domain)) {
+            domain = email.replaceAll("\\W", "-").toLowerCase();
+            if (domain.length() > 255) {
+                return domain.substring(0, 255);
+            }
+            return domain;
+        }
+        return domain;
+    }
 }
