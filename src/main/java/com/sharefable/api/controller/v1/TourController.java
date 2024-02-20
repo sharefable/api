@@ -13,7 +13,6 @@ import com.sharefable.api.transport.resp.RespTourWithScreens;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
@@ -28,7 +27,7 @@ public class TourController {
     private final TourService tourService;
 
     @RequestMapping(value = Routes.GET_ALL_TOURS, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAuthority(@Perm.READ_TOUR)")
+    //@PreAuthorize("hasAuthority(@Perm.READ_TOUR)")
     public ApiResp<RespTour[]> getAllTours(@AuthUser User user) {
         Long orgId = user.getBelongsToOrg();
         List<RespTour> allTours = tourService.getAllToursForOrg(orgId);
@@ -36,7 +35,7 @@ public class TourController {
     }
 
     @RequestMapping(value = Routes.NEW_TOUR, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
+    //@PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
     public ApiResp<RespTour> newTour(@RequestBody ReqNewTour body, @AuthUser User user) {
         ReqNewTour req = body.normalizeDisplayName();
         RespTour tour = tourService.createNewTour(req, user);
@@ -50,21 +49,21 @@ public class TourController {
     }
 
     @RequestMapping(value = Routes.RECORD_TOUR_EDIT, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
+    //@PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
     public ApiResp<RespTour> recordEdit(@RequestBody ReqRecordEdit body, @AuthUser User user) {
         RespTour resp = tourService.updateEditForTour(body, user, EditTour.INDEX);
         return ApiResp.<RespTour>builder().data(resp).build();
     }
 
     @RequestMapping(value = Routes.RECORD_TOUR_LOADER_EDIT, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
+    //@PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
     public ApiResp<RespTour> recordLoaderEdit(@RequestBody ReqRecordEdit body, @AuthUser User user) {
         RespTour resp = tourService.updateEditForTour(body, user, EditTour.LOADER);
         return ApiResp.<RespTour>builder().data(resp).build();
     }
 
     @RequestMapping(value = Routes.RENAME_TOUR, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
+    //@PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
     public ApiResp<RespTour> renameTour(@RequestBody ReqRenameGeneric body, @AuthUser User user) {
         ReqRenameGeneric nBody = body.normalizeDisplayName();
         RespTour resp = tourService.renameTour(nBody, user);
@@ -72,7 +71,7 @@ public class TourController {
     }
 
     @RequestMapping(value = Routes.DUPLICATE_TOUR, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
+    //@PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
     @Transactional
     public ApiResp<RespTourWithScreens> duplicateTour(@RequestBody ReqDuplicateTour body, @AuthUser User user) {
         ReqDuplicateTour nBody = body.normalizeDisplayName();
@@ -81,7 +80,7 @@ public class TourController {
     }
 
     @RequestMapping(value = Routes.DELETE_TOUR, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-    @PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
+    //@PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
     public ApiResp<RespTour[]> deleteTour(@RequestBody ReqTourRid body, @AuthUser User user) {
         List<RespTour> allTours = tourService.removeTour(body, user);
         return ApiResp.<RespTour[]>builder().status(ApiResp.ResponseStatus.Success).data(allTours.toArray(RespTour[]::new)).build();

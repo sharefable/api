@@ -17,7 +17,6 @@ import com.sharefable.api.transport.resp.RespUser;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.nio.charset.StandardCharsets;
@@ -84,7 +83,7 @@ public class WorkspaceController {
         return ApiResp.<String>builder().status(ApiResp.ResponseStatus.Success).data("ok").build();
     }
 
-    @PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
+    //@PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
     @RequestMapping(value = Routes.UPLOAD_LINK, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
     public ApiResp<RespUploadUrl> getPresignedUrl(
         @RequestParam("te") String contentTypeEncoded,
