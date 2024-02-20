@@ -10,6 +10,7 @@ public interface Routes {
     String GET_TOUR = "/tour";
     String LOG_USER_EVENTS = "/lue";
     String NF_HOOK = "/nfhook";
+    String REFRESH_SETTINGS = "/refreshsettings";
     String CHARGEBEE_WEBHOOK = "/wh/cb";
 
     /* === Routes with authentication === */

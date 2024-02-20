@@ -73,9 +73,15 @@ public class WorkspaceController {
     public ApiResp<RespCommonConfig> getCommonConfig() {
         RespCommonConfig.RespCommonConfigBuilder builder = RespCommonConfig.builder();
         wsService.getCommonConfig(builder);
-        builder.latestSchemaVersion(settings.currentSchemaVersion());
+        builder.latestSchemaVersion(settings.getCurrentSchemaVersion());
         RespCommonConfig resp = builder.build();
         return ApiResp.<RespCommonConfig>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
+    }
+
+    @RequestMapping(value = Routes.REFRESH_SETTINGS, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ApiResp<String> refreshSettings() {
+        settings.load();
+        return ApiResp.<String>builder().status(ApiResp.ResponseStatus.Success).data("ok").build();
     }
 
     @PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")

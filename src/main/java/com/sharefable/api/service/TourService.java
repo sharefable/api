@@ -371,9 +371,9 @@ public class TourService extends ServiceBase {
     public List<RespTourWithScreens> createOnboardingTourInUserAccount(User user) {
         List<RespTourWithScreens> respOnboardingTours = new ArrayList<>();
         try {
-            String onboardingTourIds = settings.onboardingTourIds();
+            String onboardingTourIds = settings.getOnboardingTourIds();
             if (onboardingTourIds != null && !StringUtils.isBlank(onboardingTourIds)) {
-                List<Long> parsedOnboardingTourIds = Arrays.stream(settings.onboardingTourIds().trim().split(","))
+                List<Long> parsedOnboardingTourIds = Arrays.stream(settings.getOnboardingTourIds().trim().split(","))
                     .map(Long::valueOf)
                     .collect(Collectors.toList());
                 List<Tour> onboardingTours = tourRepo.findAllByIdIn(parsedOnboardingTourIds);
