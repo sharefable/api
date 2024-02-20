@@ -18,6 +18,7 @@ import com.sharefable.api.transport.resp.RespUploadUrl;
 import com.sharefable.api.transport.resp.RespUser;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.javatuples.Pair;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -52,7 +53,8 @@ public class WorkspaceService extends ServiceBase {
 
     @Transactional
     public RespOrg createNewOrgAndAssignUserToIt(ReqNewOrg body, User user) {
-        String emailDomain = Utils.getDomainFromEmailForRespectiveEmail(user.getEmail());
+        Pair<String, Boolean> domainInf = Utils.getDomainFromEmailForRespectiveEmail(user.getEmail());
+        String emailDomain = domainInf.getValue0();
 
         // For now only one org per domain is allowed
         Set<Org> orgs = orgRepo.findOrgByDomain(emailDomain);
@@ -61,12 +63,12 @@ public class WorkspaceService extends ServiceBase {
             return RespOrg.from(orgs.iterator().next());
         }
 
-        String displayName = StringUtils.isBlank(body.displayName()) ? emailDomain : body.displayName();
+        String displayName = body.displayName();
         String rid = Utils.createReadableId(displayName);
         Org.OrgBuilder orgBuilder = Org.builder()
-                .displayName(displayName)
-                .domain(emailDomain)
-                .rid(rid);
+            .displayName(displayName)
+            .domain(emailDomain)
+            .rid(rid);
         if (StringUtils.isNotBlank(body.thumbnail())) {
             Optional<AssetFilePath> assetFilePath = uploadBase64ImageToS3(body.thumbnail(), S3Config.AssetType.Common);
             assetFilePath.ifPresent(filePath -> orgBuilder.thumbnail(filePath.getFilePath()));
@@ -102,7 +104,8 @@ public class WorkspaceService extends ServiceBase {
 
     @Transactional(readOnly = true)
     public RespOrg getOrgByEmail(String email) {
-        String emailDomain = Utils.getDomainFromEmailForRespectiveEmail(email);
+        Pair<String, Boolean> domainInf = Utils.getDomainFromEmailForRespectiveEmail(email);
+        String emailDomain = domainInf.getValue0();
         Set<Org> org = orgRepo.findOrgByDomain(emailDomain);
         return org.isEmpty() ? RespOrg.Empty() : RespOrg.from(org.iterator().next());
 
@@ -110,7 +113,8 @@ public class WorkspaceService extends ServiceBase {
 
     @Transactional
     public RespUser assignUserToImplicitOrg(User user) {
-        String emailDomain = Utils.getDomainFromEmailForRespectiveEmail(user.getEmail());
+        Pair<String, Boolean> domainInf = Utils.getDomainFromEmailForRespectiveEmail(user.getEmail());
+        String emailDomain = domainInf.getValue0();
         Set<Org> orgs = orgRepo.findOrgByDomain(emailDomain);
         if (!orgs.isEmpty()) {
             Org org = orgs.iterator().next();
@@ -127,12 +131,14 @@ public class WorkspaceService extends ServiceBase {
         RespUser respUser = RespUser.from(user);
         // No DB operation should happen if the user is part of an org already.
         if (user.getBelongsToOrg() == null) {
+            Pair<String, Boolean> domainInf = Utils.getDomainFromEmailForRespectiveEmail(user.getEmail());
+            String emailDomain = domainInf.getValue0();
             // If user is not part of an org then find out is there implicit org that is present as part of user's
             // email domain
-            Set<Org> orgs = orgRepo.findOrgByDomain(Utils.getDomainFromEmailForRespectiveEmail(user.getEmail()));
+            Set<Org> orgs = orgRepo.findOrgByDomain(emailDomain);
             respUser.setOrgAssociation(!orgs.isEmpty()
-                    ? RespUser.UserOrgAssociation.Implicit
-                    : RespUser.UserOrgAssociation.NA);
+                ? RespUser.UserOrgAssociation.Implicit
+                : RespUser.UserOrgAssociation.NA);
         } else {
             respUser.setOrgAssociation(RespUser.UserOrgAssociation.Explicit);
         }
@@ -143,18 +149,18 @@ public class WorkspaceService extends ServiceBase {
         S3Config.PathConfigForClient pathConfig = s3Config.getPathConfigForClient();
         S3Config.EntityFilesConfig entityFilesConfig = S3Config.getEntityFiles();
         builder
-                .commonAssetPath(pathConfig.commonAsset())
-                .screenAssetPath(pathConfig.screenAsset())
-                .tourAssetPath(pathConfig.tourAsset())
-                .pubTourAssetPath(pathConfig.tourPublishedAsset())
-                .dataFileName(entityFilesConfig.dataFile().filename())
-                .loaderFileName(entityFilesConfig.loaderFile().filename())
-                .editFileName(entityFilesConfig.editFile().filename())
-                .pubDataFileName(entityFilesConfig.publishedDataFile().filename())
-                .pubLoaderFileName(entityFilesConfig.publishedLoaderFile().filename())
-                .pubEditFileName(entityFilesConfig.publishedEditFile().filename())
-                .pubTourEntityFileName(entityFilesConfig.publishedTourEntityFile().filename())
-                .manifestFileName(entityFilesConfig.manifestFile().filename());
+            .commonAssetPath(pathConfig.commonAsset())
+            .screenAssetPath(pathConfig.screenAsset())
+            .tourAssetPath(pathConfig.tourAsset())
+            .pubTourAssetPath(pathConfig.tourPublishedAsset())
+            .dataFileName(entityFilesConfig.dataFile().filename())
+            .loaderFileName(entityFilesConfig.loaderFile().filename())
+            .editFileName(entityFilesConfig.editFile().filename())
+            .pubDataFileName(entityFilesConfig.publishedDataFile().filename())
+            .pubLoaderFileName(entityFilesConfig.publishedLoaderFile().filename())
+            .pubEditFileName(entityFilesConfig.publishedEditFile().filename())
+            .pubTourEntityFileName(entityFilesConfig.publishedTourEntityFile().filename())
+            .manifestFileName(entityFilesConfig.manifestFile().filename());
     }
 
     public RespUploadUrl getPreSignedUrlToUploadFile(User user, String contentType, Optional<String> extension) {
@@ -163,14 +169,14 @@ public class WorkspaceService extends ServiceBase {
             filename += StringUtils.prependIfMissing(extension.get(), ".");
         }
         AssetFilePath filePath = s3Config.getQualifiedPathFor(
-                S3Config.AssetType.UserGenerated, user.getBelongsToOrg().toString(), filename);
+            S3Config.AssetType.UserGenerated, user.getBelongsToOrg().toString(), filename);
         URL url = s3Service.preSignedUrl(filePath, contentType);
         log.warn("content type {} url {}", contentType, url);
         return RespUploadUrl.builder()
-                .url(url.toString())
-                .expiry("default")
-                .filename(filename)
-                .build();
+            .url(url.toString())
+            .expiry("default")
+            .filename(filename)
+            .build();
     }
 
     public List<RespUser> getAllUsersInOrg(Long orgId) {
