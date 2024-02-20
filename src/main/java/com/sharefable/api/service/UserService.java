@@ -61,7 +61,6 @@ public class UserService {
     }
 
     public User createNewUserIfNotExist(UserClaimFromAuth0 user, String authId) {
-//        boolean isDomainBlacklisted = ExcludeEmailDomain.NOT_ALLOWED.contains(user.email());
         Pair<String, Boolean> domainInf = Utils.getDomainFromEmailForRespectiveEmail(user.email());
         String emailDomain = domainInf.getValue0();
         Boolean isWorkEmail = domainInf.getValue1();
@@ -72,14 +71,14 @@ public class UserService {
         }
 
         User newUser = User.builder()
-                .email(user.email())
-                .avatar(user.picture())
-                .authId(authId)
-                .firstName(StringUtils.substring(user.givenName, 0, 49))
-                .lastName(StringUtils.substring(user.familyName, 0, 49))
-                .domainBlacklisted(!isWorkEmail)
-                .active(true)
-                .build();
+            .email(user.email())
+            .avatar(user.picture())
+            .authId(authId)
+            .firstName(StringUtils.substring(user.givenName, 0, 49))
+            .lastName(StringUtils.substring(user.familyName, 0, 49))
+            .domainBlacklisted(!isWorkEmail)
+            .active(true)
+            .build();
         sendNotificationToSlack(user.email());
 
         if (!isWorkEmail) {
@@ -87,9 +86,9 @@ public class UserService {
             if (orgs.isEmpty()) {
                 String rid = Utils.createReadableId(emailDomain);
                 Org.OrgBuilder orgBuilder = Org.builder()
-                        .displayName(emailDomain)
-                        .domain(emailDomain)
-                        .rid(rid);
+                    .displayName(emailDomain)
+                    .domain(emailDomain)
+                    .rid(rid);
                 Org org = orgBuilder.build();
                 Org savedOrg = orgRepo.save(org);
                 newUser.setBelongsToOrg(savedOrg.getId());
