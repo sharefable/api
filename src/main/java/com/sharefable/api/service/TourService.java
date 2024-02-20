@@ -208,9 +208,6 @@ public class TourService extends ServiceBase {
         Set<Screen> clonedScreens = new HashSet<>(sourceScreens.size());
         Map<String, String> sourceAndClonedScreenIdMap = new HashMap<>(sourceScreens.size());
         for (Screen sourceScreen : sourceScreens) {
-            if (!shouldCloneParentScreens && sourceScreen.getType() == ScreenType.Img) {
-                continue;
-            }
             Screen clonedScreen = screenService.cloneScreen(newSourceScreen ->
                     newSourceScreen.parentScreenId(
                             sourceScreen.getType() != ScreenType.SerDom ? 0L : shouldCloneParentScreens ? oldAndNewParentScreenMap.get(sourceScreen.getParentScreenId())
