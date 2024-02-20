@@ -6,6 +6,7 @@ import com.sharefable.api.controller.Routes;
 import com.sharefable.api.entity.User;
 import com.sharefable.api.service.TourService;
 import com.sharefable.api.transport.EditTour;
+import com.sharefable.api.transport.ReqTourPropUpdate;
 import com.sharefable.api.transport.req.*;
 import com.sharefable.api.transport.resp.RespTour;
 import com.sharefable.api.transport.resp.RespTourWithScreens;
@@ -99,7 +100,7 @@ public class TourController {
     }
 
     @RequestMapping(value = Routes.UPDATE_TOUR_PROPERTY, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ApiResp<RespTour> updateTourProperty(@RequestBody ReqTourRid body, @AuthUser User user) {
+    public ApiResp<RespTour> updateTourProperty(@RequestBody ReqTourPropUpdate body, @AuthUser User user) {
         RespTour tour = tourService.updateTourProperty(body, user);
         return ApiResp.<RespTour>builder().status(ApiResp.ResponseStatus.Success).data(tour).build();
     }

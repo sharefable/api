@@ -324,7 +324,7 @@ Content-Type: application/json
 }
 
 ### Update tour progress property
-POST {{api-host}}/v1/f/upttrprop
+POST {{api-host}}/v1/f/updtrprop
 Authorization: {{auth-header}}
 Content-Type: application/json
 
