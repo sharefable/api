@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2024-03-05 16:39:08.
+// Generated using typescript-generator version 2.35.1025 on 2024-03-05 16:43:47.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -325,6 +325,12 @@ export interface SumViews {
 export const enum EntityType {
     Screen = 0,
     Tour = 1,
+}
+
+export const enum EntryDuratinType {
+    CURRENT = "CURRENT",
+    DAILY = "DAILY",
+    LIFETIME = "LIFETIME",
 }
 
 export const enum JobProcessingStatus {
