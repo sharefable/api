@@ -1,7 +1,7 @@
 package com.sharefable.api.transport;
 
 @GenerateTSDef
-public enum EntryDuratinType {
+public enum EntryDurationType {
     CURRENT,
     DAILY,
     LIFETIME

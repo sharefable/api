@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2024-03-05 16:43:47.
+// Generated using typescript-generator version 2.35.1025 on 2024-03-05 16:47:06.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -327,7 +327,7 @@ export const enum EntityType {
     Tour = 1,
 }
 
-export const enum EntryDuratinType {
+export const enum EntryDurationType {
     CURRENT = "CURRENT",
     DAILY = "DAILY",
     LIFETIME = "LIFETIME",
