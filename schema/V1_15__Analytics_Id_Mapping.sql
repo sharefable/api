@@ -20,5 +20,5 @@ CREATE TABLE fable_tour_app.analytics_aid_sid_mapping
     aid                 VARCHAR(255)  NOT NULL,
     sid                 VARCHAR(255)  NOT NULL
 );
-
+CREATE UNIQUE INDEX  IDX_UNQ_aid_sid ON fable_tour_app.analytics_aid_sid_mapping (aid, sid);
 CREATE INDEX IDX_aid_sid ON fable_tour_app.analytics_aid_sid_mapping (aid, sid);
