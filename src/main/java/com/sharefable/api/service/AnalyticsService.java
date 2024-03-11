@@ -8,7 +8,7 @@ import com.sharefable.api.config.S3Config;
 import com.sharefable.api.entity.*;
 import com.sharefable.api.repo.*;
 import com.sharefable.api.transport.*;
-import com.sharefable.api.transport.req.ReqUserLevelAnalytics;
+import com.sharefable.api.transport.req.ReqLeadActivityDataPost;
 import com.sharefable.api.transport.resp.*;
 import lombok.extern.slf4j.Slf4j;
 import org.javatuples.Pair;
@@ -127,64 +127,62 @@ public class AnalyticsService extends ServiceBase {
     }
 
     @Transactional(readOnly = true)
-    public RespTourUsers getUsersLevelAnalytics(String rid, Integer days, User user) {
+    public RespTourLeads getLeadsForATour(String rid, Integer days, User user) {
         Tour tour = tourService.getEntityByRIdWithAuthValidation(Tour.class, rid, user);
         List<AnalyticsUserAidMapping> analyticsUserAidMapping = analyticsUserAidMappingRepo.findByTourId(tour.getId());
         if (analyticsUserAidMapping.isEmpty()) {
-            log.warn("No analytics entry is present for this tour id {} at the time", tour.getId());
-            return RespTourUsers.Empty();
+            return RespTourLeads.Empty();
         }
         String dateBeforeCertainDays = Utils.calculateParticularUtcDateFromCurrentUtc(days);
-        List<TourUsers> allTourUsers = analyticsUserAidMappingRepo.findUsersByYmd(tour.getId(), dateBeforeCertainDays);
+        List<TourLeads> allTourLeads = analyticsUserAidMappingRepo.findLeadsByYmd(tour.getId(), dateBeforeCertainDays);
         Long uniqueEmails = analyticsUserAidMappingRepo.findUniqueEmails(tour.getId(), dateBeforeCertainDays);
-        if (allTourUsers.isEmpty()) {
-            log.warn("No analytics entry is present for this tour id {} at the time", tour.getId());
-            return RespTourUsers.Empty();
+        if (allTourLeads.isEmpty()) {
+            return RespTourLeads.Empty();
         }
-        return RespTourUsers.builder()
+        return RespTourLeads.builder()
             .UniqueEmailCount(uniqueEmails)
-            .tourUsers(allTourUsers)
+            .tourLeads(allTourLeads)
             .build();
     }
 
-    public RespUserLevelAnalyticsUrl uploadUserLevelAnalyticsToS3(ReqUserLevelAnalytics body) {
+    public RespLeadActivityUrl uploadLeadActivityToS3(ReqLeadActivityDataPost body) {
         try {
-            Pair<String, String> userLevelAnalyticsPath = getUserLevelAnalyticsPath(body.tourId(), body.aid());
-            String prefix = userLevelAnalyticsPath.getValue0();
-            String s3UriToFile = userLevelAnalyticsPath.getValue1();
+            Pair<String, String> leadAnalyticsPath = getLeadActivityPath(body.tourId(), body.aid());
+            String prefix = leadAnalyticsPath.getValue0();
+            String s3UriToFile = leadAnalyticsPath.getValue1();
             uploadDataFileToS3(
                 body.data(),
                 prefix,
-                S3Config.getEntityFiles().userLevelAnalytics(),
+                S3Config.getEntityFiles().leadActivityDataFile(),
                 S3Config.AssetType.Analytics);
 
-            return RespUserLevelAnalyticsUrl.builder()
-                .analyticsUrl(s3UriToFile)
+            return RespLeadActivityUrl.builder()
+                .leadActivityUrl(s3UriToFile)
                 .build();
         } catch (Exception e) {
-            log.error("Error while trying to upload analytics of an user to s3. Message: {}", e.getMessage());
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong");
+            log.error("Error while trying to upload activity of a lead to s3.", e);
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while trying to upload activity of a lead to s3");
         }
     }
 
-    public RespUserLevelAnalyticsUrl getUploadUserAnalyticsUrl(String rid, String aid, User user) {
+    public RespLeadActivityUrl getLeadActivityDataFile(String rid, String aid, User user) {
         Tour tour = tourService.getEntityByRIdWithAuthValidation(Tour.class, rid, user);
         try {
-            Pair<String, String> userLevelAnalyticsPath = getUserLevelAnalyticsPath(tour.getId(), aid);
-            String s3UriToFile = userLevelAnalyticsPath.getValue1();
-            return RespUserLevelAnalyticsUrl.builder()
-                .analyticsUrl(s3UriToFile)
+            Pair<String, String> leadAnalyticsPath = getLeadActivityPath(tour.getId(), aid);
+            String s3UriToFile = leadAnalyticsPath.getValue1();
+            return RespLeadActivityUrl.builder()
+                .leadActivityUrl(s3UriToFile)
                 .build();
         } catch (Exception e) {
-            log.error("Error while trying to get the user analytics s3 uri for tour rid{}. Message: {}", rid, e.getMessage());
+            log.error("Error while trying to get the lead activity s3 uri for tour rid {}.", rid, e);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong");
         }
     }
 
-    protected Pair<String, String> getUserLevelAnalyticsPath(Long tourId, String aid) {
+    protected Pair<String, String> getLeadActivityPath(Long tourId, String aid) {
         String prefixHash = tourId + "/" + aid;
         AssetFilePath qualifiedPathFor = s3Config.getQualifiedPathFor(
-            S3Config.AssetType.Analytics, prefixHash, S3Config.getEntityFiles().userLevelAnalytics().filename());
+            S3Config.AssetType.Analytics, prefixHash, S3Config.getEntityFiles().leadActivityDataFile().filename());
         return Pair.with(prefixHash, qualifiedPathFor.getS3UriToFile());
     }
 

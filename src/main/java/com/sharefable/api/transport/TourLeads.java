@@ -14,7 +14,7 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder(toBuilder = true)
 @GenerateTSDef
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class TourUsers {
+public class TourLeads {
     private String aid;
     private String email;
 }

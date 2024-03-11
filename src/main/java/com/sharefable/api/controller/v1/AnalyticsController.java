@@ -5,7 +5,7 @@ import com.sharefable.api.common.ApiResp;
 import com.sharefable.api.controller.Routes;
 import com.sharefable.api.entity.User;
 import com.sharefable.api.service.AnalyticsService;
-import com.sharefable.api.transport.req.ReqUserLevelAnalytics;
+import com.sharefable.api.transport.req.ReqLeadActivityDataPost;
 import com.sharefable.api.transport.resp.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -45,24 +45,24 @@ public class AnalyticsController {
         return ApiResp.<RespConversion>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
     }
 
-    @RequestMapping(value = Routes.GET_ALL_TOUR_USERS, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+    @RequestMapping(value = Routes.GET_ALL_TOUR_LEADS, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
 //    @PreAuthorize("hasAuthority(@Perm.VIEW_ANALYTICS)")
-    public ApiResp<RespTourUsers> getUsersLevelAnalytics(@RequestParam(name = "rid") String rid, @RequestParam(name = "d") Integer days, @AuthUser User user) {
-        RespTourUsers resp = analyticsService.getUsersLevelAnalytics(rid, days, user);
-        return ApiResp.<RespTourUsers>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
+    public ApiResp<RespTourLeads> getLeadsForATour(@RequestParam(name = "rid") String rid, @RequestParam(name = "d") Integer days, @AuthUser User user) {
+        RespTourLeads resp = analyticsService.getLeadsForATour(rid, days, user);
+        return ApiResp.<RespTourLeads>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
     }
 
-    @RequestMapping(value = Routes.UPLOAD_USER_LEVEL_ANALYTICS, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+    @RequestMapping(value = Routes.UPLOAD_LEAD_LEVEL_ANALYTICS, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
 //    @PreAuthorize("hasAuthority(@Perm.VIEW_ANALYTICS)")
-    public ApiResp<RespUserLevelAnalyticsUrl> uploadUserLevelAnalytics(@RequestBody ReqUserLevelAnalytics body) {
-        RespUserLevelAnalyticsUrl resp = analyticsService.uploadUserLevelAnalyticsToS3(body);
-        return ApiResp.<RespUserLevelAnalyticsUrl>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
+    public ApiResp<RespLeadActivityUrl> uploadLeadActivity(@RequestBody ReqLeadActivityDataPost body) {
+        RespLeadActivityUrl resp = analyticsService.uploadLeadActivityToS3(body);
+        return ApiResp.<RespLeadActivityUrl>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
     }
 
-    @RequestMapping(value = Routes.GET_UPLOAD_USER_LEVEL_ANALYTICS_URL, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+    @RequestMapping(value = Routes.GET_LEAD_ACTIVITY_DATA_FILE, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
 //    @PreAuthorize("hasAuthority(@Perm.VIEW_ANALYTICS)")
-    public ApiResp<RespUserLevelAnalyticsUrl> getUserLevelAnalyticsUrl(@RequestParam(name = "rid") String rid, @RequestParam(name = "aid") String aid, @AuthUser User user) {
-        RespUserLevelAnalyticsUrl resp = analyticsService.getUploadUserAnalyticsUrl(rid, aid, user);
-        return ApiResp.<RespUserLevelAnalyticsUrl>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
+    public ApiResp<RespLeadActivityUrl> getLeadActivityDataFile(@RequestParam(name = "rid") String rid, @RequestParam(name = "aid") String aid, @AuthUser User user) {
+        RespLeadActivityUrl resp = analyticsService.getLeadActivityDataFile(rid, aid, user);
+        return ApiResp.<RespLeadActivityUrl>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
     }
 }
