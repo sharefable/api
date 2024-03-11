@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2024-03-05 16:47:06.
+// Generated using typescript-generator version 2.35.1025 on 2024-03-11 13:42:18.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -84,6 +84,11 @@ export interface TourManifest {
     name: string;
     url: string;
     screenAssets: ScreenAssets[];
+}
+
+export interface TourUsers {
+    aid: string;
+    email: string;
 }
 
 export interface VideoTranscodingJobInfo extends JobProcessingInfo {
@@ -189,6 +194,16 @@ export interface ReqUpdateUser {
     lastName: string;
 }
 
+export interface ReqUserAnalytics {
+    tourId: number;
+    aid: string;
+    data: string;
+}
+
+export interface RespAnalyticsUrl {
+    analyticsUrl: string;
+}
+
 export interface RespCommonConfig extends ResponseBase {
     commonAssetPath: string;
     screenAssetPath: string;
@@ -232,6 +247,7 @@ export interface RespOrg extends ResponseBase {
 export interface RespProxyAsset extends ResponseBase {
     proxyUri: string;
     content?: string;
+    hasErr?: boolean;
 }
 
 export interface RespScreen extends ResponseBase {
@@ -276,6 +292,11 @@ export interface RespTourAnnViews {
 
 export interface RespTourAnnWithPercentile {
     tourAnnInfo: TourAnnViewsWithPercentile[];
+}
+
+export interface RespTourUsers {
+    tourUsers: TourUsers[];
+    uniqueEmailCount: number;
 }
 
 export interface RespTourView {
@@ -351,6 +372,7 @@ export const enum JobType {
     REFRESH_TOUR_METRICS = "REFRESH_TOUR_METRICS",
     REFRESH_USER_AID_MAPPING = "REFRESH_USER_AID_MAPPING",
     REFRESH_AID_SID_MAPPING = "REFRESH_AID_SID_MAPPING",
+    REFRESH_TOUR_USERS = "REFRESH_TOUR_USERS",
     ROLLUP_METRICS_CURRENT_TO_DAILY = "ROLLUP_METRICS_CURRENT_TO_DAILY",
     ROLLUP_CONVERSION_CURRENT_TO_DAILY = "ROLLUP_CONVERSION_CURRENT_TO_DAILY",
     ROLLUP_ANN_CLICK_CURRENT_TO_DAILY = "ROLLUP_ANN_CLICK_CURRENT_TO_DAILY",

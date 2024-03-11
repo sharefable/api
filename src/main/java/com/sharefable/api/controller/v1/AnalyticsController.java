@@ -5,16 +5,11 @@ import com.sharefable.api.common.ApiResp;
 import com.sharefable.api.controller.Routes;
 import com.sharefable.api.entity.User;
 import com.sharefable.api.service.AnalyticsService;
-import com.sharefable.api.transport.resp.RespConversion;
-import com.sharefable.api.transport.resp.RespTourAnnViews;
-import com.sharefable.api.transport.resp.RespTourAnnWithPercentile;
-import com.sharefable.api.transport.resp.RespTourView;
+import com.sharefable.api.transport.req.ReqUserAnalytics;
+import com.sharefable.api.transport.resp.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping(Routes.API_V1)
@@ -48,5 +43,26 @@ public class AnalyticsController {
     public ApiResp<RespConversion> getConversion(@RequestParam(name = "rid") String rid, @RequestParam(name = "d") Integer days, @AuthUser User user) {
         RespConversion resp = analyticsService.getTourConversion(rid, days, user);
         return ApiResp.<RespConversion>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
+    }
+
+    @RequestMapping(value = Routes.GET_ALL_TOUR_USERS, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+//    @PreAuthorize("hasAuthority(@Perm.VIEW_ANALYTICS)")
+    public ApiResp<RespTourUsers> getUsersLevelAnalytics(@RequestParam(name = "rid") String rid, @RequestParam(name = "d") Integer days, @AuthUser User user) {
+        RespTourUsers resp = analyticsService.getUsersLevelAnalytics(rid, days, user);
+        return ApiResp.<RespTourUsers>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
+    }
+
+    @RequestMapping(value = Routes.UPLOAD_USER_LEVEL_ANALYTICS, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+//    @PreAuthorize("hasAuthority(@Perm.VIEW_ANALYTICS)")
+    public ApiResp<RespAnalyticsUrl> uploadUserLevelAnalytics(@RequestBody ReqUserAnalytics body) {
+        RespAnalyticsUrl resp = analyticsService.uploadUserLevelAnalyticsToS3(body);
+        return ApiResp.<RespAnalyticsUrl>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
+    }
+
+    @RequestMapping(value = Routes.GET_UPLOAD_USER_LEVEL_ANALYTICS_URL, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+//    @PreAuthorize("hasAuthority(@Perm.VIEW_ANALYTICS)")
+    public ApiResp<RespAnalyticsUrl> getUserLevelAnalyticsUrl(@RequestParam(name = "rid") String rid, @RequestParam(name = "aid") String aid, @AuthUser User user) {
+        RespAnalyticsUrl resp = analyticsService.getUploadUserAnalyticsUrl(rid, aid, user);
+        return ApiResp.<RespAnalyticsUrl>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
     }
 }

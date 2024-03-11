@@ -355,3 +355,23 @@ Content-Type: application/json
 GET {{api-host}}/v1/f/convrsn?rid=publish-test&d=30
 Authorization: {{auth-header}}
 Content-Type: application/json
+
+### get users level analytics
+GET {{api-host}}/v1/f/gettrusr?rid=img-tour-gnn21p5cjvz5szay&d=30
+Authorization: {{auth-header}}
+Content-Type: application/json
+
+### Tour users analytics s3 url
+GET {{api-host}}/v1/f/getupdusranalyticsurl?rid=img-tour-gnn21p5cjvz5szay&aid=075149f5d4434a86bd8eafc1cbecfae1
+Authorization: {{auth-header}}
+Content-Type: application/json
+
+### Upload users level analytics to s3
+POST {{api-host}}/v1/updusranalytics
+Content-Type: application/json
+
+{
+  "tourId": 260,
+  "aid": "075149f5d4434a86bd8eafc1cbecfae1",
+  "data": ""
+}

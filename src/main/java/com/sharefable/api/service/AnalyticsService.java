@@ -1,40 +1,54 @@
 package com.sharefable.api.service;
 
+import com.sharefable.api.common.AssetFilePath;
 import com.sharefable.api.common.SumViews;
 import com.sharefable.api.common.Utils;
+import com.sharefable.api.config.AppSettings;
+import com.sharefable.api.config.S3Config;
 import com.sharefable.api.entity.*;
-import com.sharefable.api.repo.AnalyticsAnnClickRepo;
-import com.sharefable.api.repo.AnalyticsConversionRepo;
-import com.sharefable.api.repo.AnalyticsMetricsRepo;
-import com.sharefable.api.transport.ButtonClicks;
-import com.sharefable.api.transport.TotalVisitorsByYmd;
-import com.sharefable.api.transport.TourAnnViewsWithPercentile;
-import com.sharefable.api.transport.TourAnnWithViews;
-import com.sharefable.api.transport.resp.RespConversion;
-import com.sharefable.api.transport.resp.RespTourAnnViews;
-import com.sharefable.api.transport.resp.RespTourAnnWithPercentile;
-import com.sharefable.api.transport.resp.RespTourView;
+import com.sharefable.api.repo.*;
+import com.sharefable.api.transport.*;
+import com.sharefable.api.transport.req.ReqUserAnalytics;
+import com.sharefable.api.transport.resp.*;
 import lombok.extern.slf4j.Slf4j;
+import org.javatuples.Pair;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
 @Service
 @Slf4j
-public class AnalyticsService {
+public class AnalyticsService extends ServiceBase {
     private final AnalyticsMetricsRepo analyticsMetricsRepo;
     private final AnalyticsAnnClickRepo analyticsAnnClickRepo;
     private final AnalyticsConversionRepo analyticsConversionRepo;
+    private final AnalyticsUserAidMappingRepo analyticsUserAidMappingRepo;
     private final TourService tourService;
+    private final S3Config s3Config;
 
     @Autowired
-    public AnalyticsService(AnalyticsMetricsRepo analyticsMetricsRepo, AnalyticsAnnClickRepo analyticsAnnClickRepo, AnalyticsConversionRepo analyticsConversionRepo, TourService tourService) {
+    public AnalyticsService(
+        AnalyticsMetricsRepo analyticsMetricsRepo,
+        AnalyticsAnnClickRepo analyticsAnnClickRepo,
+        AnalyticsConversionRepo analyticsConversionRepo,
+        TourService tourService,
+        AnalyticsUserAidMappingRepo analyticsUserAidMappingRepo,
+        TourRepo tourRepo,
+        AppSettings settings,
+        S3Service s3Service,
+        ScreenRepo screenRepo,
+        S3Config s3Config) {
+        super(settings, s3Service, s3Config, screenRepo, tourRepo);
         this.analyticsMetricsRepo = analyticsMetricsRepo;
         this.analyticsAnnClickRepo = analyticsAnnClickRepo;
         this.analyticsConversionRepo = analyticsConversionRepo;
+        this.analyticsUserAidMappingRepo = analyticsUserAidMappingRepo;
         this.tourService = tourService;
+        this.s3Config = s3Config;
     }
 
     @Transactional(readOnly = true)
@@ -111,4 +125,67 @@ public class AnalyticsService {
             .buttonsWithTotalClicks(buttonInfo)
             .build();
     }
+
+    @Transactional(readOnly = true)
+    public RespTourUsers getUsersLevelAnalytics(String rid, Integer days, User user) {
+        Tour tour = tourService.getEntityByRIdWithAuthValidation(Tour.class, rid, user);
+        List<AnalyticsUserAidMapping> analyticsUserAidMapping = analyticsUserAidMappingRepo.findByTourId(tour.getId());
+        if (analyticsUserAidMapping.isEmpty()) {
+            log.warn("No analytics entry is present for this tour id {} at the time", tour.getId());
+            return RespTourUsers.Empty();
+        }
+        String dateBeforeCertainDays = Utils.calculateParticularUtcDateFromCurrentUtc(days);
+        List<TourUsers> allTourUsers = analyticsUserAidMappingRepo.findUsersByYmd(tour.getId(), dateBeforeCertainDays);
+        Long uniqueEmails = analyticsUserAidMappingRepo.findUniqueEmails(tour.getId(), dateBeforeCertainDays);
+        if (allTourUsers.isEmpty()) {
+            log.warn("No analytics entry is present for this tour id {} at the time", tour.getId());
+            return RespTourUsers.Empty();
+        }
+        return RespTourUsers.builder()
+            .UniqueEmailCount(uniqueEmails)
+            .tourUsers(allTourUsers)
+            .build();
+    }
+
+    public RespAnalyticsUrl uploadUserLevelAnalyticsToS3(ReqUserAnalytics body) {
+        try {
+            Pair<String, String> userLevelAnalyticsPath = getUserLevelAnalyticsPath(body.tourId(), body.aid());
+            String prefix = userLevelAnalyticsPath.getValue0();
+            String s3UriToFile = userLevelAnalyticsPath.getValue1();
+            uploadDataFileToS3(
+                body.data(),
+                prefix,
+                S3Config.getEntityFiles().userLevelAnalytics(),
+                S3Config.AssetType.Analytics);
+
+            return RespAnalyticsUrl.builder()
+                .analyticsUrl(s3UriToFile)
+                .build();
+        } catch (Exception e) {
+            log.error("Error while trying to upload analytics of an user to s3. Message: {}", e.getMessage());
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong");
+        }
+    }
+
+    public RespAnalyticsUrl getUploadUserAnalyticsUrl(String rid, String aid, User user) {
+        Tour tour = tourService.getEntityByRIdWithAuthValidation(Tour.class, rid, user);
+        try {
+            Pair<String, String> userLevelAnalyticsPath = getUserLevelAnalyticsPath(tour.getId(), aid);
+            String s3UriToFile = userLevelAnalyticsPath.getValue1();
+            return RespAnalyticsUrl.builder()
+                .analyticsUrl(s3UriToFile)
+                .build();
+        } catch (Exception e) {
+            log.error("Error while trying to get the user analytics s3 uri for tour rid{}. Message: {}", rid, e.getMessage());
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong");
+        }
+    }
+
+    protected Pair<String, String> getUserLevelAnalyticsPath(Long tourId, String aid) {
+        String prefixHash = tourId + "/" + aid;
+        AssetFilePath qualifiedPathFor = s3Config.getQualifiedPathFor(
+            S3Config.AssetType.Analytics, prefixHash, S3Config.getEntityFiles().userLevelAnalytics().filename());
+        return Pair.with(prefixHash, qualifiedPathFor.getS3UriToFile());
+    }
+
 }

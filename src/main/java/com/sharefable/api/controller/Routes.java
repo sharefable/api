@@ -51,4 +51,7 @@ public interface Routes {
     String ANN_VIEWS = __BEHIND_LOGIN__ + "/annviews";
     String STEPS_DURATION = __BEHIND_LOGIN__ + "/stpsdur";
     String CONVERSION = __BEHIND_LOGIN__ + "/convrsn";
+    String GET_ALL_TOUR_USERS = __BEHIND_LOGIN__ + "/gettrusr";
+    String UPLOAD_USER_LEVEL_ANALYTICS = "/updusranalytics";
+    String GET_UPLOAD_USER_LEVEL_ANALYTICS_URL = __BEHIND_LOGIN__ + "/getupdusranalyticsurl";
 }
