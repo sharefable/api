@@ -15,10 +15,10 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder(toBuilder = true)
 @GenerateTSDef
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class RespAnalyticsUrl {
+public class RespUserLevelAnalyticsUrl {
     private String analyticsUrl;
 
-    public static RespAnalyticsUrl Empty() {
-        return new RespAnalyticsUrl();
+    public static RespUserLevelAnalyticsUrl Empty() {
+        return new RespUserLevelAnalyticsUrl();
     }
 }

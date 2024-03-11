@@ -5,7 +5,7 @@ import com.sharefable.api.common.ApiResp;
 import com.sharefable.api.controller.Routes;
 import com.sharefable.api.entity.User;
 import com.sharefable.api.service.AnalyticsService;
-import com.sharefable.api.transport.req.ReqUserAnalytics;
+import com.sharefable.api.transport.req.ReqUserLevelAnalytics;
 import com.sharefable.api.transport.resp.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -54,15 +54,15 @@ public class AnalyticsController {
 
     @RequestMapping(value = Routes.UPLOAD_USER_LEVEL_ANALYTICS, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
 //    @PreAuthorize("hasAuthority(@Perm.VIEW_ANALYTICS)")
-    public ApiResp<RespAnalyticsUrl> uploadUserLevelAnalytics(@RequestBody ReqUserAnalytics body) {
-        RespAnalyticsUrl resp = analyticsService.uploadUserLevelAnalyticsToS3(body);
-        return ApiResp.<RespAnalyticsUrl>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
+    public ApiResp<RespUserLevelAnalyticsUrl> uploadUserLevelAnalytics(@RequestBody ReqUserLevelAnalytics body) {
+        RespUserLevelAnalyticsUrl resp = analyticsService.uploadUserLevelAnalyticsToS3(body);
+        return ApiResp.<RespUserLevelAnalyticsUrl>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
     }
 
     @RequestMapping(value = Routes.GET_UPLOAD_USER_LEVEL_ANALYTICS_URL, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
 //    @PreAuthorize("hasAuthority(@Perm.VIEW_ANALYTICS)")
-    public ApiResp<RespAnalyticsUrl> getUserLevelAnalyticsUrl(@RequestParam(name = "rid") String rid, @RequestParam(name = "aid") String aid, @AuthUser User user) {
-        RespAnalyticsUrl resp = analyticsService.getUploadUserAnalyticsUrl(rid, aid, user);
-        return ApiResp.<RespAnalyticsUrl>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
+    public ApiResp<RespUserLevelAnalyticsUrl> getUserLevelAnalyticsUrl(@RequestParam(name = "rid") String rid, @RequestParam(name = "aid") String aid, @AuthUser User user) {
+        RespUserLevelAnalyticsUrl resp = analyticsService.getUploadUserAnalyticsUrl(rid, aid, user);
+        return ApiResp.<RespUserLevelAnalyticsUrl>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
     }
 }

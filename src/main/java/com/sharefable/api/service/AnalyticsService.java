@@ -8,7 +8,7 @@ import com.sharefable.api.config.S3Config;
 import com.sharefable.api.entity.*;
 import com.sharefable.api.repo.*;
 import com.sharefable.api.transport.*;
-import com.sharefable.api.transport.req.ReqUserAnalytics;
+import com.sharefable.api.transport.req.ReqUserLevelAnalytics;
 import com.sharefable.api.transport.resp.*;
 import lombok.extern.slf4j.Slf4j;
 import org.javatuples.Pair;
@@ -147,7 +147,7 @@ public class AnalyticsService extends ServiceBase {
             .build();
     }
 
-    public RespAnalyticsUrl uploadUserLevelAnalyticsToS3(ReqUserAnalytics body) {
+    public RespUserLevelAnalyticsUrl uploadUserLevelAnalyticsToS3(ReqUserLevelAnalytics body) {
         try {
             Pair<String, String> userLevelAnalyticsPath = getUserLevelAnalyticsPath(body.tourId(), body.aid());
             String prefix = userLevelAnalyticsPath.getValue0();
@@ -158,7 +158,7 @@ public class AnalyticsService extends ServiceBase {
                 S3Config.getEntityFiles().userLevelAnalytics(),
                 S3Config.AssetType.Analytics);
 
-            return RespAnalyticsUrl.builder()
+            return RespUserLevelAnalyticsUrl.builder()
                 .analyticsUrl(s3UriToFile)
                 .build();
         } catch (Exception e) {
@@ -167,12 +167,12 @@ public class AnalyticsService extends ServiceBase {
         }
     }
 
-    public RespAnalyticsUrl getUploadUserAnalyticsUrl(String rid, String aid, User user) {
+    public RespUserLevelAnalyticsUrl getUploadUserAnalyticsUrl(String rid, String aid, User user) {
         Tour tour = tourService.getEntityByRIdWithAuthValidation(Tour.class, rid, user);
         try {
             Pair<String, String> userLevelAnalyticsPath = getUserLevelAnalyticsPath(tour.getId(), aid);
             String s3UriToFile = userLevelAnalyticsPath.getValue1();
-            return RespAnalyticsUrl.builder()
+            return RespUserLevelAnalyticsUrl.builder()
                 .analyticsUrl(s3UriToFile)
                 .build();
         } catch (Exception e) {
