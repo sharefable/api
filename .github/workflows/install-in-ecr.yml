@@ -61,37 +61,171 @@ jobs:
           channel-id: C06PUHK70AH # slack channel git-nfs
           payload: |
             {
-              "text": "GitHub Action failed",
-              "blocks": [
-                {
-                  "type": "section",
-                  "text": {
-                    "type": "mrkdwn",
-                    "text": "*Production deployment check failed* :fire_engine:\n High error rate detected after deployment! Rolling back..."
-                  }
-                },
-                {
-                  "type": "actions",
-                  "elements": [
-                    {
-                      "type": "button",
-                      "text": {
-                        "type": "plain_text",
-                        "text": ":github: Failed action"
-                      },
-                      "url": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-                    },
-                    {
-                      "type": "button",
-                      "text": {
-                        "type": "plain_text",
-                        "text": ":grafana: Grafana dashboard"
-                      },
-                      "url": "https://<your_organization>.grafana.net/d/my-app-dashboard?from=now-1h&to=now"
-                    }
-                  ]
-                }
-              ]
+            	"blocks": [
+            		{
+            			"type": "header",
+            			"text": {
+            				"type": "plain_text",
+            				"text": ":large_green_circle: api v${{ steps.version.outputs.V }}",
+            				"emoji": true
+            			}
+            		},
+            		{
+            			"type": "section",
+            			"text": {
+            				"type": "mrkdwn",
+            				"text": "Image successfully uploaded to ECR. Please perform manual deployment in ECS."
+            			},
+            			"accessory": {
+            				"type": "button",
+            				"text": {
+            					"type": "plain_text",
+            					"text": ":octocat: Pipeline",
+            					"emoji": true
+            				},
+            				"url": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            			}
+            		},
+            		{
+            			"type": "section",
+            			"text": {
+            				"type": "mrkdwn",
+            				"text": "Deployment checklist\n• Have env vars been changed (added/deleted/updated) ? - If no skip\n\t ▹ Make changes to _Vault_\n\t ▹ Make changes to env variables in _ECS Task Definition_\n• Upgrade version in _ECS Task Definition_\n• Deploy the updated task in _ECS Cluster_"
+            			}
+            		},
+            		{
+            			"type": "divider"
+            		},
+            		{
+            			"type": "rich_text",
+            			"elements": [
+            				{
+            					"type": "rich_text_section",
+            					"elements": [
+            						{
+            							"type": "text",
+            							"text": "Common infra",
+            							"style": {
+            								"bold": true
+            							}
+            						}
+            					]
+            				}
+            			]
+            		},
+            		{
+            			"type": "actions",
+            			"elements": [
+            				{
+            					"type": "button",
+            					"text": {
+            						"type": "plain_text",
+            						"text": ":aws: ECR",
+            						"emoji": true
+            					},
+            					"url": "https://ap-southeast-1.console.aws.amazon.com/ecr/repositories/private/556055615522/fable-api?region=ap-southeast-1"
+            				}
+            			]
+            		},
+            		{
+            			"type": "rich_text",
+            			"elements": [
+            				{
+            					"type": "rich_text_section",
+            					"elements": [
+            						{
+            							"type": "text",
+            							"text": "Staging",
+            							"style": {
+            								"bold": true
+            							}
+            						}
+            					]
+            				}
+            			]
+            		},
+            		{
+            			"type": "actions",
+            			"elements": [
+            				{
+            					"type": "button",
+            					"text": {
+            						"type": "plain_text",
+            						"text": ":aws: Vault",
+            						"emoji": true
+            					},
+            					"url": "https://ap-southeast-1.console.aws.amazon.com/ecr/repositories/private/556055615522/fable-api?region=ap-southeast-1"
+            				},
+            				{
+            					"type": "button",
+            					"text": {
+            						"type": "plain_text",
+            						"text": ":aws: ECS Task Definition",
+            						"emoji": true
+            					},
+            					"url": "https://ap-southeast-1.console.aws.amazon.com/ecs/v2/task-definitions/fable_api-staging?status=ACTIVE&region=ap-southeast-1"
+            				},
+            				{
+            					"type": "button",
+            					"text": {
+            						"type": "plain_text",
+            						"text": ":aws: ECS Service",
+            						"emoji": true
+            					},
+            					"url": "https://ap-southeast-1.console.aws.amazon.com/ecs/v2/clusters/fbl_cluster-staging/services/fbl_api-staging/health?region=ap-southeast-1"
+            				}
+            			]
+            		},
+            		{
+            			"type": "rich_text",
+            			"elements": [
+            				{
+            					"type": "rich_text_section",
+            					"elements": [
+            						{
+            							"type": "text",
+            							"text": "Prod",
+            							"style": {
+            								"bold": true
+            							}
+            						}
+            					]
+            				}
+            			]
+            		},
+            		{
+            			"type": "actions",
+            			"elements": [
+            				{
+            					"type": "button",
+            					"text": {
+            						"type": "plain_text",
+            						"text": ":aws-prod: Vault",
+            						"emoji": true
+            					},
+            					"url": "https://us-east-2.console.aws.amazon.com/systems-manager/parameters?region=us-east-2"
+            				},
+            				{
+            					"type": "button",
+            					"text": {
+            						"type": "plain_text",
+            						"text": ":aws-prod: ECS Task Definition",
+            						"emoji": true
+            					},
+            					"url": "https://us-east-2.console.aws.amazon.com/ecs/v2/task-definitions/api-prod?status=ACTIVE&region=us-east-2"
+            				},
+            				{
+            					"type": "button",
+            					"text": {
+            						"type": "plain_text",
+            						"text": ":aws-prod: ECS Service",
+            						"emoji": true
+            					},
+            					"url": "https://us-east-2.console.aws.amazon.com/ecs/v2/clusters/fbl_cluster-prod/services/api/health?region=us-east-2"
+            				}
+            			]
+            		}
+            	]
             }
         env:
           SLACK_WEBHOOK_URL: https://hooks.slack.com/services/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
