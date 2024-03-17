@@ -53,7 +53,45 @@ jobs:
           role-to-assume: ${{ vars.AWS_ROLE_TO_ASSUME }}
           role-session-name: app-deployment
 
-      - name: notify slack
+      - name: notify slack failure
+        uses: slackapi/slack-github-action@v1.24.0
+        if: ${{ failure() }}
+        with:
+          channel-id: C06PUHK70AH # slack channel git-nfs
+          payload: |
+            {
+            	"blocks": [
+            		{
+            			"type": "header",
+            			"text": {
+            				"type": "plain_text",
+            				"text": ":red_circle: api v1.1.3",
+            				"emoji": true
+            			}
+            		},
+            		{
+            			"type": "section",
+            			"text": {
+            				"type": "mrkdwn",
+            				"text": "Failed to publish image to registry. Check here"
+            			},
+            			"accessory": {
+            				"type": "button",
+            				"text": {
+            					"type": "plain_text",
+            					"text": ":octocat: Pipeline",
+            					"emoji": true
+            				},
+            				"url": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            			}
+            		}
+            	]
+            }
+        env:
+          SLACK_WEBHOOK_URL: https://hooks.slack.com/services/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
+          SLACK_WEBHOOK_TYPE: INCOMING_WEBHOOK
+
+      - name: notify slack success
         uses: slackapi/slack-github-action@v1.24.0
         # https://api.slack.com/apps/<your-app-id>/incoming-webhooks
         #        if: ${{ failure() }}
