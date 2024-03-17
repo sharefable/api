@@ -46,9 +46,6 @@ jobs:
         run: |
           echo "Builing for v=${{ steps.version.outputs.V }} env=${{ github.event.inputs.deploy_env }} branch=${{github.ref}}"
 
-      - name: Try to fail
-        run: exit 1
-
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v2
         with:
@@ -56,11 +53,40 @@ jobs:
           role-to-assume: ${{ vars.AWS_ROLE_TO_ASSUME }}
           role-session-name: app-deployment
 
+      - name: Manual approval
+        uses: trstringer/manual-approval@v1
+        timeout-minutes: 3
+        with:
+          secret: ${{ github.TOKEN }}
+          approvers: ${{vars.APPROVERS}}
+          minimum-approvals: 1
+          issue-title: |
+            Build and install v=${{ steps.version.outputs.V }} env=${{ github.event.inputs.deploy_env }} in ECR
+          issue-body: |
+            Make sure the server version in pom.xml is updated
+            **Please approve or deny within 3 min.**
+
+
+      - name: Checking if tag is present in ecr
+        run: >
+          if aws ecr describe-images --repository-name fable-api --region ap-southeast-1 --query 'sort_by(imageDetails,& imagePushedAt)[*].imageTags[]' | grep -q ${{ steps.version.outputs.V }}; then
+            echo "::error::Image ${{ steps.version.outputs.V }} already present in registry. Update version in pom.xml"; exit 1
+          else
+            echo "Image not found in registry. Will create a new tag with ${{ steps.version.outputs.V }}"
+          fi
+
+      - name: Creating empty env file
+        run: touch env.now
+
+      - name: Containerize build & install
+        run: |
+          make containerize v=${{ steps.version.outputs.V }}
+
       - name: notify slack failure
         uses: slackapi/slack-github-action@v1.24.0
         if: ${{ failure() }}
         with:
-          channel-id: C06PUHK70AH # slack channel git-nfs
+          channel-id: ${{vars.SLACK_CHANNEL_ID}}
           payload: |
             {
             	"blocks": [
@@ -76,7 +102,7 @@ jobs:
             			"type": "section",
             			"text": {
             				"type": "mrkdwn",
-            				"text": "Failed to publish image to registry. Check here"
+            				"text": "Failed to publish image to registry. Check pipeline log."
             			},
             			"accessory": {
             				"type": "button",
@@ -91,15 +117,13 @@ jobs:
             	]
             }
         env:
-          SLACK_WEBHOOK_URL: https://hooks.slack.com/services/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
+          SLACK_WEBHOOK_URL: ${{vars.SLACK_FEEDBACK_WEBHOOK}}
           SLACK_WEBHOOK_TYPE: INCOMING_WEBHOOK
 
       - name: notify slack success
         uses: slackapi/slack-github-action@v1.24.0
-        # https://api.slack.com/apps/<your-app-id>/incoming-webhooks
-        #        if: ${{ failure() }}
         with:
-          channel-id: C06PUHK70AH # slack channel git-nfs
+          channel-id: ${{vars.SLACK_CHANNEL_ID}}
           payload: |
             {
             	"blocks": [
@@ -269,37 +293,8 @@ jobs:
             	]
             }
         env:
-          SLACK_WEBHOOK_URL: https://hooks.slack.com/services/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
+          SLACK_WEBHOOK_URL: ${{vars.SLACK_FEEDBACK_WEBHOOK}}
           SLACK_WEBHOOK_TYPE: INCOMING_WEBHOOK
 
-#      - name: Manual approval
-#        uses: trstringer/manual-approval@v1
-#        timeout-minutes: 3
-#        with:
-#          secret: ${{ github.TOKEN }}
-#          approvers: ${{vars.APPROVERS}}
-#          minimum-approvals: 1
-#          issue-title: |
-#            Build and install v=${{ steps.version.outputs.V }} env=${{ github.event.inputs.deploy_env }} in ECR
-#          issue-body: |
-#            Make sure the server version in pom.xml is updated
-#            **Please approve or deny within 3 min.**
-#
-#
-#      - name: Checking if tag is present in ecr
-#        run: >
-#          if aws ecr describe-images --repository-name fable-api --region ap-southeast-1 --query 'sort_by(imageDetails,& imagePushedAt)[*].imageTags[]' | grep -q ${{ steps.version.outputs.V }}; then
-#            echo "::error::Image ${{ steps.version.outputs.V }} already present in registry. Update version in pom.xml"; exit 1
-#          else
-#            echo "Image not found in registry. Will create a new tag with ${{ steps.version.outputs.V }}"
-#          fi
-#
-#      - name: Creating empty env file
-#        run: touch env.now
-#
-#      - name: Containerize build & install
-#        run: |
-#          make containerize v=${{ steps.version.outputs.V }}
-#
-#      - run: |
-#          echo "### :warning: container img uploaded to ECR with v=${{steps.version.outputs.V}}. Please perform manual deployment in ECS." >> $GITHUB_STEP_SUMMARY
+      - run: |
+          echo "### :warning: container img uploaded to ECR with v=${{steps.version.outputs.V}}. Please perform manual deployment in ECS." >> $GITHUB_STEP_SUMMARY
