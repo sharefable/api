@@ -46,6 +46,9 @@ jobs:
         run: |
           echo "Builing for v=${{ steps.version.outputs.V }} env=${{ github.event.inputs.deploy_env }} branch=${{github.ref}}"
 
+      - name: Try to fail
+        run: exit 1
+
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v2
         with:
