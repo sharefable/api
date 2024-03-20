@@ -46,7 +46,8 @@ public class CobaltService {
       ResponseEntity<RespAccountToken> resp = this.restClient.exchange(cobaltConfig.getTokenUrl(), HttpMethod.POST, entity, RespAccountToken.class);
       return resp.getBody();
     } catch (Exception e) {
-      throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while getting the access token" + e.getMessage());
+      log.error("#getTokenForLinkedAccount", e);
+      throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong");
     }
   }
 
@@ -58,7 +59,8 @@ public class CobaltService {
       ResponseEntity<RespLinkedApps[]> resp = this.restClient.exchange(cobaltConfig.getListAppUrl(), HttpMethod.GET, entity, RespLinkedApps[].class);
       return Arrays.asList(Objects.requireNonNull(resp.getBody()));
     } catch (Exception e) {
-      throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while getting list of application for the linked account" + e.getMessage());
+      log.error("#getAllApplicationForLinkedAccount", e);
+      throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while getting list of application for the linked account");
     }
   }
 
@@ -73,7 +75,8 @@ public class CobaltService {
       HttpEntity<ReqCobaltEvent> entity = new HttpEntity<>(event, headers);
       this.restClient.exchange(cobaltConfig.getAppEventUrl(), HttpMethod.POST, entity, String.class);
     } catch (Exception e) {
-      throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while sending event" + e.getMessage());
+      log.error("#sendEventToCobalt", e);
+      throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while sending event");
     }
   }
 
