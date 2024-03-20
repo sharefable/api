@@ -15,4 +15,4 @@ CREATE TABLE fable_tour_app.analytics_cta_clicked
     url                 VARCHAR(255)  NOT NULL
 );
 
-CREATE INDEX IDX_aid_email_tour_id ON fable_tour_app.analytics_cta_clicked(aid, email, tour_id);
+CREATE INDEX IDX_tour_id_aid_email ON fable_tour_app.analytics_cta_clicked(tour_id, aid, email);
