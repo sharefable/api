@@ -64,4 +64,7 @@ public interface Routes {
   String COBALT_EVENT = COBALT + "/evnt";
   String ADD_OR_UPDATE_LEAD_INFO = "/ldinf";
   String HUBSPOT_DATA_FETCH_URL_HOOK = HUBSPOT + "/dfu";
+  String HOUSE_LEAD_INFO = "/hldinf";
+  String GET_TOUR_ASSET_FILE_PATH = "/trasstpath";
+  String POPULATED_LEAD_360 = "/poplead";
 }

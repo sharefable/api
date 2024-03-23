@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2024-03-20 11:13:22.
+// Generated using typescript-generator version 2.35.1025 on 2024-03-23 00:56:10.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -123,10 +123,26 @@ export interface ReqEntityAssetAssn {
     entityType: EntityType;
 }
 
+export interface ReqLead360 {
+    houseLeadId: number;
+    id?: number;
+    tourId: number;
+    demoVisited: number;
+    sessionsCreated: number;
+    timeSpentSec: number;
+    lastInteractedAt: Date;
+    completionPercentage: number;
+    ctaClickRate: number;
+}
+
 export interface ReqLeadActivityDataPost {
     tourId: number;
     aid: string;
     data: string;
+}
+
+export interface ReqListLead360 {
+    reqLead360: ReqLead360[];
 }
 
 export interface ReqMediaProcessing {
@@ -230,8 +246,25 @@ export interface RespConversion {
     buttonsWithTotalClicks: ButtonClicks[];
 }
 
+export interface RespCtaClicked extends ResponseBase {
+    uts: number;
+    aid: string;
+    sid: string;
+    email: string;
+    tourId: number;
+    ctaFrom: string;
+    btnId: string;
+}
+
 export interface RespHealth extends ResponseBase {
     status: string;
+}
+
+export interface RespHouseLeadInfo extends ResponseBase {
+    id: number;
+    orgId: number;
+    leadEmailId: string;
+    info360: Lead360[];
 }
 
 export interface RespLeadActivityUrl {
@@ -389,9 +422,25 @@ export interface ResponseBase {
     updatedAt: Date;
 }
 
+export interface Lead360 extends EntityBase {
+    tourId: number;
+    demoVisited: number;
+    sessionsCreated: number;
+    timeSpentSec: number;
+    lastInteractedAt: Date;
+    completionPercentage: number;
+    ctaClickRate: number;
+}
+
 export interface SumViews {
     viewsAll: number;
     viewsUnique: number;
+}
+
+export interface EntityBase {
+    createdAt: Date;
+    updatedAt: Date;
+    id: number;
 }
 
 export const enum EntityType {

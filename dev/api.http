@@ -427,3 +427,37 @@ Content-Type: application/json
   "value": "abcd",
   "key": "HUBSPOT_CONTACT_ID"
 }
+
+### lead info mapping with 360 init
+GET {{api-host}}/v1/trasstpath?id=188
+Content-Type: application/json
+
+### lead info mapping with 360 init
+POST {{api-host}}/v1/poplead
+Content-Type: application/json
+
+{
+  "reqLead360": [
+    {
+      "houseLeadId": 1,
+      "tourId": 188,
+      "demoVisited": 1,
+      "sessionsCreated": 3,
+      "timeSpentSec": 4,
+      "lastInteractedAt": null,
+      "completionPercentage": 50,
+      "ctaClickRate": 1
+    },
+    {
+      "id": 1,
+      "houseLeadId": 1,
+      "tourId": 188,
+      "demoVisited": 1,
+      "sessionsCreated": 3,
+      "timeSpentSec": 4,
+      "lastInteractedAt": null,
+      "completionPercentage": 50,
+      "ctaClickRate": 1
+    }
+  ]
+}
