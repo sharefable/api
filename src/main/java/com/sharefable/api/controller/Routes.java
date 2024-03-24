@@ -5,6 +5,7 @@ public interface Routes {
 
   /* === Vendor prefix === */
   String COBALT = "/vr/ct";
+  String HUBSPOT = "/vr/hs";
 
   /* === Routes w/o authentication === */
   String HEALTH = "/health";
@@ -62,4 +63,5 @@ public interface Routes {
   String LIST_APPS_FOR_LINKED_ACCOUNT = __BEHIND_LOGIN__ + COBALT + "/lstapp";
   String COBALT_EVENT = COBALT + "/evnt";
   String ADD_OR_UPDATE_LEAD_INFO = "/ldinf";
+  String HUBSPOT_DATA_FETCH_URL_HOOK = HUBSPOT + "/dfu";
 }

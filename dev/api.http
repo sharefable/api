@@ -422,8 +422,8 @@ POST {{api-host}}/v1/ldinf
 Content-Type: application/json
 
 {
-  "tourId": 25,
-  "emailId": "akash2@acme.com",
-  "value": "hjkl",
-  "key": "SFDC_CONTACT_ID"
+  "tourId": 182,
+  "emailId": "akash@acme.com",
+  "value": "abcd",
+  "key": "HUBSPOT_CONTACT_ID"
 }
