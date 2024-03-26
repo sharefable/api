@@ -432,15 +432,21 @@ Content-Type: application/json
 GET {{api-host}}/v1/trasstpath?id=188
 Content-Type: application/json
 
-### lead info mapping with 360 init
+### get house lead info
+GET {{api-host}}/v1//hldinf?org_id=55&email=real@1com
+Content-Type: application/json
+
+### update lead 360
 POST {{api-host}}/v1/poplead
 Content-Type: application/json
 
 {
-  "reqLead360": [
+  "orgId": 55,
+  "leadEmailId": "fahumitha@real.com",
+  "info360": [
     {
       "houseLeadId": 1,
-      "tourId": 188,
+      "tourId": 187,
       "demoVisited": 1,
       "sessionsCreated": 3,
       "timeSpentSec": 4,
@@ -451,7 +457,7 @@ Content-Type: application/json
     {
       "id": 1,
       "houseLeadId": 1,
-      "tourId": 188,
+      "tourId": 187,
       "demoVisited": 1,
       "sessionsCreated": 3,
       "timeSpentSec": 4,

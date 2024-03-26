@@ -25,7 +25,6 @@ import java.util.Set;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Slf4j
 public class RespHouseLeadInfo extends ResponseBase {
-  private Long id;
   private Long orgId;
   private String leadEmailId;
   private Set<Lead360> info360;

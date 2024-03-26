@@ -7,7 +7,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.sql.Timestamp;
-import java.util.Optional;
 
 @Data
 @NoArgsConstructor
@@ -15,8 +14,6 @@ import java.util.Optional;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @GenerateTSDef
 public class ReqLead360 {
-  private Long houseLeadId;
-  private Optional<Long> id = Optional.empty();
   private Long tourId;
   private Integer demoVisited;
   private Integer sessionsCreated;
