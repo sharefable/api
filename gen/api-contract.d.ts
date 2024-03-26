@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2024-03-26 18:17:21.
+// Generated using typescript-generator version 2.35.1025 on 2024-03-26 18:22:33.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
