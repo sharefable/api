@@ -7,6 +7,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.javatuples.Pair;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 
@@ -27,8 +29,8 @@ public class PaymentConfig {
     ),
     PaymentTerms.Plan.STARTUP,
     Map.of(
-      PaymentTerms.Interval.MONTHLY, "startup-3-USD-Monthly",
-      PaymentTerms.Interval.YEARLY, "startup-3-USD-Yearly"
+      PaymentTerms.Interval.MONTHLY, "startup-1-USD-Monthly",
+      PaymentTerms.Interval.YEARLY, "startup-1-USD-Yearly"
     ),
     PaymentTerms.Plan.BUSINESS,
     Map.of(
@@ -50,5 +52,16 @@ public class PaymentConfig {
   public String getPlanId(PaymentTerms.Plan plan, PaymentTerms.Interval interval) {
     Map<PaymentTerms.Interval, String> plans = PAYMENT_TERMS_PLAN.get(plan);
     return plans == null ? null : plans.get(interval);
+  }
+
+  public Pair<PaymentTerms.Plan, PaymentTerms.Interval> getPlanItemsById(String planId) {
+    for (Map.Entry<PaymentTerms.Plan, Map<PaymentTerms.Interval, String>> item : PAYMENT_TERMS_PLAN.entrySet()) {
+      for (Map.Entry<PaymentTerms.Interval, String> item2 : item.getValue().entrySet()) {
+        if (StringUtils.equals(item2.getValue(), planId)) {
+          return Pair.with(item.getKey(), item2.getKey());
+        }
+      }
+    }
+    return null;
   }
 }
