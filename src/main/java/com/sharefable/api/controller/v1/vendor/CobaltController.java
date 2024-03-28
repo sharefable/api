@@ -20,23 +20,29 @@ import java.util.List;
 @Slf4j
 @RequiredArgsConstructor
 public class CobaltController {
-    private final CobaltService cobaltService;
+  private final CobaltService cobaltService;
 
-    @RequestMapping(value = Routes.TOKEN_FOR_LINKED_ACCOUNT, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ApiResp<RespAccountToken> getToken(@AuthUser User user) {
-        RespAccountToken resp = cobaltService.getTokenForLinkedAccount(user);
-        return ApiResp.<RespAccountToken>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
-    }
+  @RequestMapping(value = Routes.TOKEN_FOR_LINKED_ACCOUNT, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+  public ApiResp<RespAccountToken> getToken(@AuthUser User user) {
+    RespAccountToken resp = cobaltService.getTokenForLinkedAccount(user);
+    return ApiResp.<RespAccountToken>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
+  }
 
-    @RequestMapping(value = Routes.LIST_APPS_FOR_LINKED_ACCOUNT, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ApiResp<RespLinkedApps[]> getAllApplication(@AuthUser User user) {
-        List<RespLinkedApps> resp = cobaltService.getAllApplicationForLinkedAccount(user);
-        return ApiResp.<RespLinkedApps[]>builder().status(ApiResp.ResponseStatus.Success).data(resp.toArray(RespLinkedApps[]::new)).build();
-    }
+  @RequestMapping(value = Routes.LIST_APPS_FOR_LINKED_ACCOUNT, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+  public ApiResp<RespLinkedApps[]> getAllApplication(@AuthUser User user) {
+    List<RespLinkedApps> resp = cobaltService.getAllApplicationForLinkedAccount(user);
+    return ApiResp.<RespLinkedApps[]>builder().status(ApiResp.ResponseStatus.Success).data(resp.toArray(RespLinkedApps[]::new)).build();
+  }
 
-    @RequestMapping(value = Routes.COBALT_EVENT, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ApiResp<String> sendEventsToCobalt(@RequestParam(name = "rid") String rid, @RequestBody ReqCobaltEvent event) {
-        cobaltService.sendEventToCobalt(event, rid);
-        return ApiResp.<String>builder().status(ApiResp.ResponseStatus.Success).data("ok").build();
-    }
+  @RequestMapping(value = Routes.COBALT_EVENT, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+  public ApiResp<String> sendEventsToCobalt(@RequestParam(name = "rid") String rid, @RequestBody ReqCobaltEvent event) {
+    cobaltService.sendUserEvents(event, rid);
+    return ApiResp.<String>builder().status(ApiResp.ResponseStatus.Success).data("ok").build();
+  }
+
+  @RequestMapping(value = Routes.COBALT_EVENT_TO_SET_PROPERTIES, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+  public ApiResp<String> sendEventsToSetApplicationProperties(@RequestBody ReqCobaltEvent event, @AuthUser User user) {
+    cobaltService.sendEventToSetApplicationProperties(event, user);
+    return ApiResp.<String>builder().status(ApiResp.ResponseStatus.Success).data("ok").build();
+  }
 }
