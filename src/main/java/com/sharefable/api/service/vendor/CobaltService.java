@@ -64,20 +64,33 @@ public class CobaltService {
     }
   }
 
-  public void sendEventToCobalt(ReqCobaltEvent event, String tourRid) {
+  public void sendUserEvents(ReqCobaltEvent event, String tourRid) {
     Optional<Tour> maybeTour = tourRepo.findByRid(tourRid);
     if (maybeTour.isEmpty()) return;
 
     try {
-      HttpHeaders headers = getCommonHeaders();
-      headers.set(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);
-      headers.set(CobaltConfig.LINKED_ACCOUNT_ID, maybeTour.get().getBelongsToOrg().toString());
-      HttpEntity<ReqCobaltEvent> entity = new HttpEntity<>(event, headers);
-      this.restClient.exchange(cobaltConfig.getAppEventUrl(), HttpMethod.POST, entity, String.class);
+      senEventsToCobalt(event, maybeTour.get().getBelongsToOrg().toString());
     } catch (Exception e) {
-      log.error("#sendEventToCobalt", e);
+      log.error("#sendUserEvents", e);
       throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while sending event");
     }
+  }
+
+  public void sendEventToSetApplicationProperties(ReqCobaltEvent event, User user) {
+    try {
+      senEventsToCobalt(event, user.getBelongsToOrg().toString());
+    } catch (Exception e) {
+      log.error("#sendEventToCobaltToSetApplicationProperties", e);
+      throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while sending event");
+    }
+  }
+
+  public void senEventsToCobalt(ReqCobaltEvent event, String accountId) {
+    HttpHeaders headers = getCommonHeaders();
+    headers.set(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);
+    headers.set(CobaltConfig.LINKED_ACCOUNT_ID, accountId);
+    HttpEntity<ReqCobaltEvent> entity = new HttpEntity<>(event, headers);
+    this.restClient.exchange(cobaltConfig.getAppEventUrl(), HttpMethod.POST, entity, String.class);
   }
 
   private HttpHeaders getCommonHeaders() {

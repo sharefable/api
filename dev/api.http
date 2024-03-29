@@ -427,3 +427,43 @@ Content-Type: application/json
   "value": "abcd",
   "key": "HUBSPOT_CONTACT_ID"
 }
+
+### lead info mapping with 360 init
+GET {{api-host}}/v1/trasstpath?id=188
+Content-Type: application/json
+
+### get house lead info
+GET {{api-host}}/v1//hldinf?org_id=55&email=real@1com
+Content-Type: application/json
+
+### update lead 360
+POST {{api-host}}/v1/poplead
+Content-Type: application/json
+
+{
+  "orgId": 55,
+  "leadEmailId": "fahumitha@real.com",
+  "info360": [
+    {
+      "houseLeadId": 1,
+      "tourId": 187,
+      "demoVisited": 1,
+      "sessionsCreated": 3,
+      "timeSpentSec": 4,
+      "lastInteractedAt": null,
+      "completionPercentage": 50,
+      "ctaClickRate": 1
+    },
+    {
+      "id": 1,
+      "houseLeadId": 1,
+      "tourId": 187,
+      "demoVisited": 1,
+      "sessionsCreated": 3,
+      "timeSpentSec": 4,
+      "lastInteractedAt": null,
+      "completionPercentage": 50,
+      "ctaClickRate": 1
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 package com.sharefable.api.entity;
 
+import com.sharefable.api.transport.resp.RespHouseLeadInfo;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
@@ -14,6 +15,7 @@ import java.util.Set;
 @AllArgsConstructor
 @ToString
 @SuperBuilder(toBuilder = true)
+@TransportObjRef(cls = RespHouseLeadInfo.class)
 public class HouseLeadInfo extends EntityBase {
   private Long orgId;
 

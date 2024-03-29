@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2024-03-20 11:13:22.
+// Generated using typescript-generator version 2.35.1025 on 2024-03-26 18:22:33.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -123,6 +123,22 @@ export interface ReqEntityAssetAssn {
     entityType: EntityType;
 }
 
+export interface ReqHouseLeadInfoWithInfo360 {
+    orgId: number;
+    leadEmailId: string;
+    info360: ReqLead360[];
+}
+
+export interface ReqLead360 {
+    tourId: number;
+    demoVisited: number;
+    sessionsCreated: number;
+    timeSpentSec: number;
+    lastInteractedAt: Date;
+    completionPercentage: number;
+    ctaClickRate: number;
+}
+
 export interface ReqLeadActivityDataPost {
     tourId: number;
     aid: string;
@@ -232,6 +248,12 @@ export interface RespConversion {
 
 export interface RespHealth extends ResponseBase {
     status: string;
+}
+
+export interface RespHouseLeadInfo extends ResponseBase {
+    orgId: number;
+    leadEmailId: string;
+    info360: Lead360[];
 }
 
 export interface RespLeadActivityUrl {
@@ -389,9 +411,25 @@ export interface ResponseBase {
     updatedAt: Date;
 }
 
+export interface Lead360 extends EntityBase {
+    tourId: number;
+    demoVisited: number;
+    sessionsCreated: number;
+    timeSpentSec: number;
+    lastInteractedAt: Date;
+    completionPercentage: number;
+    ctaClickRate: number;
+}
+
 export interface SumViews {
     viewsAll: number;
     viewsUnique: number;
+}
+
+export interface EntityBase {
+    createdAt: Date;
+    updatedAt: Date;
+    id: number;
 }
 
 export const enum EntityType {
