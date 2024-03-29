@@ -7,6 +7,7 @@ import com.sharefable.api.repo.TourRepo;
 import com.sharefable.api.transport.req.ReqCobaltEvent;
 import com.sharefable.api.transport.resp.RespAccountToken;
 import com.sharefable.api.transport.resp.RespLinkedApps;
+import com.sharefable.api.transport.vendor.LinkedApps;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
@@ -19,6 +20,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -56,36 +58,48 @@ public class CobaltService {
       HttpHeaders headers = getCommonHeaders();
       headers.set(CobaltConfig.LINKED_ACCOUNT_ID, user.getBelongsToOrg().toString());
       HttpEntity<Void> entity = new HttpEntity<>(headers);
-      ResponseEntity<RespLinkedApps[]> resp = this.restClient.exchange(cobaltConfig.getListAppUrl(), HttpMethod.GET, entity, RespLinkedApps[].class);
-      return Arrays.asList(Objects.requireNonNull(resp.getBody()));
+      ResponseEntity<LinkedApps[]> resp = this.restClient.exchange(cobaltConfig.getListAppUrl(), HttpMethod.GET, entity, LinkedApps[].class);
+
+      List<LinkedApps> linkedApps = Arrays.asList(Objects.requireNonNull(resp.getBody()));
+
+      return linkedApps.stream()
+        .map(apps -> RespLinkedApps.builder()
+          .name(apps.getName())
+          .icon(apps.getIcon())
+          .description(apps.getDescription())
+          .type(apps.getType())
+          .slug(apps.getSlug())
+          .connected(apps.getConnected())
+          .build())
+        .collect(Collectors.toList());
     } catch (Exception e) {
       log.error("#getAllApplicationForLinkedAccount", e);
       throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while getting list of application for the linked account");
     }
   }
 
-  public void sendUserEvents(ReqCobaltEvent event, String tourRid) {
+  public void sendEventPublic(ReqCobaltEvent event, String tourRid) {
     Optional<Tour> maybeTour = tourRepo.findByRid(tourRid);
     if (maybeTour.isEmpty()) return;
 
     try {
-      senEventsToCobalt(event, maybeTour.get().getBelongsToOrg().toString());
+      sendEvent(event, maybeTour.get().getBelongsToOrg().toString());
     } catch (Exception e) {
-      log.error("#sendUserEvents", e);
+      log.error("#sendEventPublic", e);
       throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while sending event");
     }
   }
 
-  public void sendEventToSetApplicationProperties(ReqCobaltEvent event, User user) {
+  public void sendEventAuthed(ReqCobaltEvent event, User user) {
     try {
-      senEventsToCobalt(event, user.getBelongsToOrg().toString());
+      sendEvent(event, user.getBelongsToOrg().toString());
     } catch (Exception e) {
-      log.error("#sendEventToCobaltToSetApplicationProperties", e);
+      log.error("#sendEventAuthed", e);
       throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while sending event");
     }
   }
 
-  public void senEventsToCobalt(ReqCobaltEvent event, String accountId) {
+  public void sendEvent(ReqCobaltEvent event, String accountId) {
     HttpHeaders headers = getCommonHeaders();
     headers.set(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);
     headers.set(CobaltConfig.LINKED_ACCOUNT_ID, accountId);

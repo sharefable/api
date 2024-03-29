@@ -34,15 +34,15 @@ public class CobaltController {
     return ApiResp.<RespLinkedApps[]>builder().status(ApiResp.ResponseStatus.Success).data(resp.toArray(RespLinkedApps[]::new)).build();
   }
 
-  @RequestMapping(value = Routes.COBALT_EVENT, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<String> sendEventsToCobalt(@RequestParam(name = "rid") String rid, @RequestBody ReqCobaltEvent event) {
-    cobaltService.sendUserEvents(event, rid);
+  @RequestMapping(value = Routes.COBALT_EVENT_PUB, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+  public ApiResp<String> sendEventPublic(@RequestParam(name = "rid") String rid, @RequestBody ReqCobaltEvent event) {
+    cobaltService.sendEventPublic(event, rid);
     return ApiResp.<String>builder().status(ApiResp.ResponseStatus.Success).data("ok").build();
   }
 
-  @RequestMapping(value = Routes.COBALT_EVENT_TO_SET_PROPERTIES, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<String> sendEventsToSetApplicationProperties(@RequestBody ReqCobaltEvent event, @AuthUser User user) {
-    cobaltService.sendEventToSetApplicationProperties(event, user);
+  @RequestMapping(value = Routes.COBALT_EVENT_AUTHED, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+  public ApiResp<String> sendEventAuthed(@RequestBody ReqCobaltEvent event, @AuthUser User user) {
+    cobaltService.sendEventAuthed(event, user);
     return ApiResp.<String>builder().status(ApiResp.ResponseStatus.Success).data("ok").build();
   }
 }

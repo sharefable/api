@@ -433,7 +433,7 @@ GET {{api-host}}/v1/trasstpath?id=188
 Content-Type: application/json
 
 ### get house lead info
-GET {{api-host}}/v1//hldinf?org_id=55&email=real@1com
+GET {{api-host}}/v1/hldinf?org_id=55&email=real@1com
 Content-Type: application/json
 
 ### update lead 360
@@ -445,7 +445,6 @@ Content-Type: application/json
   "leadEmailId": "fahumitha@real.com",
   "info360": [
     {
-      "houseLeadId": 1,
       "tourId": 187,
       "demoVisited": 1,
       "sessionsCreated": 3,
@@ -455,8 +454,6 @@ Content-Type: application/json
       "ctaClickRate": 1
     },
     {
-      "id": 1,
-      "houseLeadId": 1,
       "tourId": 187,
       "demoVisited": 1,
       "sessionsCreated": 3,
@@ -467,3 +464,8 @@ Content-Type: application/json
     }
   ]
 }
+
+### list all linked apps
+GET {{api-host}}/v1/f/vr/ct/lstapp
+Authorization: {{auth-header}}
+Content-Type: application/json

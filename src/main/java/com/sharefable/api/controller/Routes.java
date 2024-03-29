@@ -61,8 +61,8 @@ public interface Routes {
   String GET_LEAD_ACTIVITY_DATA_FILE = __BEHIND_LOGIN__ + "/getleadactvitydatafile";
   String TOKEN_FOR_LINKED_ACCOUNT = __BEHIND_LOGIN__ + COBALT + "/tknlnkdacc";
   String LIST_APPS_FOR_LINKED_ACCOUNT = __BEHIND_LOGIN__ + COBALT + "/lstapp";
-  String COBALT_EVENT = COBALT + "/evnt";
-  String COBALT_EVENT_TO_SET_PROPERTIES = __BEHIND_LOGIN__ + COBALT + "/evnttosetprops";
+  String COBALT_EVENT_PUB = COBALT + "/evnt";
+  String COBALT_EVENT_AUTHED = __BEHIND_LOGIN__ + COBALT + "/evnt";
   String ADD_OR_UPDATE_LEAD_INFO = "/ldinf";
   String HUBSPOT_DATA_FETCH_URL_HOOK = HUBSPOT + "/dfu";
   String HOUSE_LEAD_INFO = "/hldinf";
