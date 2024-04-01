@@ -21,7 +21,8 @@ import org.springframework.core.env.Environment;
 @Data
 @Slf4j
 public class S3Config {
-  private static final String DATA_FILE_NAME = "index.json";
+  private static final String TOUR_DATA_FILE_NAME = "index.json";
+  private static final String SCREEN_DATA_FILE_NAME = "index.json";
   private static final String EDIT_FILE_NAME = "edits.json";
   private static final String LOADER_FILE_NAME = "loader.json";
   private static final String IMAGE_FILE_NAME = "index.img";
@@ -48,9 +49,8 @@ public class S3Config {
 
   public static EntityFilesConfig getEntityFiles() {
     return new EntityFilesConfig(
-      // TODO fix this, for screen datafile needs to be cached
-      //      for tour data file need not be cached
-      new FileConfig(DATA_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache),
+      new FileConfig(TOUR_DATA_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache),
+      new FileConfig(SCREEN_DATA_FILE_NAME, DATA_FILE_CACHE_POLICY.Cache),
       new FileConfig(EDIT_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache),
       new FileConfig(LOADER_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache),
       new FileConfig(IMAGE_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache),
@@ -152,7 +152,8 @@ public class S3Config {
   }
 
   public record EntityFilesConfig(
-    FileConfig dataFile,
+    FileConfig tourDataFile,
+    FileConfig screenDataFile,
     FileConfig editFile,
     FileConfig loaderFile,
     FileConfig imgFile,

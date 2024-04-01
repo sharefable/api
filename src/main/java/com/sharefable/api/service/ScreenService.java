@@ -82,7 +82,7 @@ public class ScreenService extends ServiceBase {
         screen.setType(ScreenType.Img);
         String docTree = updateDocTree(req.body(), assetFilePathForImgFile.getS3UriToFile());
 
-        CompletableFuture<Optional<AssetFilePath>> uploadDocTree = CompletableFuture.supplyAsync(() -> Optional.ofNullable(uploadDataFileToS3(docTree, prefixHash, S3Config.getEntityFiles().dataFile(), S3Config.AssetType.Screen)));
+        CompletableFuture<Optional<AssetFilePath>> uploadDocTree = CompletableFuture.supplyAsync(() -> Optional.ofNullable(uploadDataFileToS3(docTree, prefixHash, S3Config.getEntityFiles().screenDataFile(), S3Config.AssetType.Screen)));
         CompletableFuture<Screen> saveScreen = CompletableFuture.supplyAsync(() -> screenRepo.save(screen));
         CompletableFuture<Void> combinedFuture = CompletableFuture.allOf(uploadDocTree, saveScreen);
         combinedFuture.join();
@@ -100,7 +100,7 @@ public class ScreenService extends ServiceBase {
     }
 
     Callable<Optional<AssetFilePath>> screenFileUploader =
-      () -> Optional.ofNullable(uploadDataFileToS3(req.body(), prefixHash, S3Config.getEntityFiles().dataFile(), S3Config.AssetType.Screen));
+      () -> Optional.ofNullable(uploadDataFileToS3(req.body(), prefixHash, S3Config.getEntityFiles().screenDataFile(), S3Config.AssetType.Screen));
 
     Callable<Optional<AssetFilePath>> thumbnailUploader =
       () -> uploadBase64ImageToS3(req.thumbnail().orElse(""), S3Config.AssetType.Common);
@@ -160,7 +160,7 @@ public class ScreenService extends ServiceBase {
     AssetFilePath fromScreenFilePath = s3Config.getQualifiedPathFor(
       S3Config.AssetType.Screen,
       sourceScreen.getAssetPrefixHash(),
-      S3Config.getEntityFiles().dataFile().filename());
+      S3Config.getEntityFiles().screenDataFile().filename());
     AssetFilePath fromThumbnailPath = s3Config.getQualifiedPathFor(
       S3Config.AssetType.Common, sourceScreen.getThumbnail());
     AssetFilePath fromScreenEditFilePath = s3Config.getQualifiedPathFor(
@@ -173,7 +173,7 @@ public class ScreenService extends ServiceBase {
       S3Config.getEntityFiles().imgFile().filename());
 
     AssetFilePath toScreenFilePath = s3Config.getQualifiedPathFor(
-      S3Config.AssetType.Screen, prefixHash, S3Config.getEntityFiles().dataFile().filename());
+      S3Config.AssetType.Screen, prefixHash, S3Config.getEntityFiles().screenDataFile().filename());
     AssetFilePath toThumbnailPath = s3Config.getQualifiedPathFor(
       S3Config.AssetType.Common, UUID.randomUUID().toString());
     AssetFilePath toImgScreenFilePath = s3Config.getQualifiedPathFor(

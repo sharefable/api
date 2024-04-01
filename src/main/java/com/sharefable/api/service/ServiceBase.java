@@ -81,7 +81,7 @@ public abstract class ServiceBase implements DefaultThumbnail {
       case TOUR_INDEX -> new TemplateFile(
         String.format(PATH_TO_SCHEMA_FILE_FOR_TOUR_INDEX, schemaVersion),
         S3Config.AssetType.Tour,
-        S3Config.getEntityFiles().dataFile()
+        S3Config.getEntityFiles().tourDataFile()
       );
 
       case TOUR_LOADER -> new TemplateFile(

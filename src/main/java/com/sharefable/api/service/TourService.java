@@ -114,7 +114,7 @@ public class TourService extends ServiceBase {
     uploadDataFileToS3(
       body.editData(),
       tour.getAssetPrefixHash(),
-      fileTobeEdited == EditTour.INDEX ? S3Config.getEntityFiles().dataFile() : S3Config.getEntityFiles().loaderFile(),
+      fileTobeEdited == EditTour.INDEX ? S3Config.getEntityFiles().tourDataFile() : S3Config.getEntityFiles().loaderFile(),
       S3Config.AssetType.Tour);
 
     tour.setUpdatedAt(Utils.getCurrentUtcTimestamp());
@@ -167,7 +167,7 @@ public class TourService extends ServiceBase {
     AssetFilePath fromTourDataFilePath = s3Config.getQualifiedPathFor(
       S3Config.AssetType.Tour,
       fromTour.getAssetPrefixHash(),
-      S3Config.getEntityFiles().dataFile().filename());
+      S3Config.getEntityFiles().tourDataFile().filename());
     AssetFilePath fromTourLoaderFilePath = s3Config.getQualifiedPathFor(
       S3Config.AssetType.Tour,
       fromTour.getAssetPrefixHash(),
@@ -295,7 +295,7 @@ public class TourService extends ServiceBase {
       AssetFilePath fromTourDataFilePath = s3Config.getQualifiedPathFor(
         S3Config.AssetType.Tour,
         tour.getAssetPrefixHash(),
-        S3Config.getEntityFiles().dataFile().filename());
+        S3Config.getEntityFiles().tourDataFile().filename());
       AssetFilePath fromTourLoaderFilePath = s3Config.getQualifiedPathFor(
         S3Config.AssetType.Tour,
         tour.getAssetPrefixHash(),
@@ -420,7 +420,7 @@ public class TourService extends ServiceBase {
     AssetFilePath tourAssetFilePath = s3Config.getQualifiedPathFor(
       S3Config.AssetType.Tour,
       maybeTour.get().getAssetPrefixHash(),
-      S3Config.getEntityFiles().dataFile().filename());
+      S3Config.getEntityFiles().tourDataFile().filename());
     return tourAssetFilePath.getS3UriToFile();
   }
 }
