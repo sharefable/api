@@ -284,9 +284,22 @@ public class TourService extends ServiceBase {
     return getAllToursForOrg(userEntity.getBelongsToOrg());
   }
 
+
   @Transactional
   public RespTour publishTour(ReqTourRid body, User userEntity, RespCommonConfig commonConfig) {
     Tour tour = getEntityByRIdWithAuthValidation(Tour.class, body.tourRid(), userEntity);
+    return copyDataForPublishTour(tour, commonConfig);
+  }
+
+  @Transactional
+  public RespTour publishTour(ReqTourRid body, RespCommonConfig commonConfig) {
+    Optional<Tour> maybeTour = tourRepo.findByRid(body.tourRid());
+    if (maybeTour.isEmpty()) throw new RuntimeException("tour not present");
+    return copyDataForPublishTour(maybeTour.get(), commonConfig);
+  }
+
+  @Transactional
+  public RespTour copyDataForPublishTour(Tour tour, RespCommonConfig commonConfig) {
     Set<Screen> screens = tour.getScreens();
 
     try {
