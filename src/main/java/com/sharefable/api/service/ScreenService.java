@@ -149,12 +149,12 @@ public class ScreenService extends ServiceBase {
   }
 
 
-  @Transactional(propagation = Propagation.MANDATORY)
+  @Transactional(propagation = Propagation.REQUIRES_NEW)
   public Screen cloneScreen(FnScreenBuilder screenBuilder, Screen sourceScreen, User user, Tour tour) {
     return cloneScreen(screenBuilder, sourceScreen, user, tour, user.getBelongsToOrg());
   }
 
-  @Transactional(propagation = Propagation.MANDATORY)
+  @Transactional(propagation = Propagation.REQUIRES_NEW)
   public Screen cloneScreen(FnScreenBuilder fnScreenBuilder, Screen sourceScreen, User user, Tour tour, Long belongsToOrg) {
     String prefixHash = Utils.createUuidWord();
     AssetFilePath fromScreenFilePath = s3Config.getQualifiedPathFor(

@@ -21,6 +21,7 @@ import com.sharefable.api.transport.resp.RespTourWithScreens;
 import io.sentry.Sentry;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.javatuples.Pair;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -175,10 +176,8 @@ public class TourService extends ServiceBase {
       fromTour.getAssetPrefixHash(),
       S3Config.getEntityFiles().loaderFile().filename());
 
-    String prefixHash = Utils.createUuidWord();
-    copyDataFileToS3(fromTourDataFilePath, prefixHash, DATA_FILE_TYPE.TOUR_INDEX);
-    copyDataFileToS3(fromTourLoaderFilePath, prefixHash, DATA_FILE_TYPE.TOUR_LOADER);
 
+    String prefixHash = Utils.createUuidWord();
     String rid = Utils.createReadableId(fromTour.getDisplayName()); // TODO rid would be different
     Tour.TourBuilder<?, ?> tourBuilder = Tour.builder()
       .assetPrefixHash(prefixHash)
@@ -196,26 +195,82 @@ public class TourService extends ServiceBase {
 
     Set<Screen> sourceScreens = fromTour.getScreens();
 
+    List<Callable<Pair<Screen, Screen>>> parallelCopyJob = new ArrayList<>();
+
     Map<Long, Long> oldAndNewParentScreenMap = new HashMap<>();
     if (shouldCloneParentScreens) {
       Set<Long> parentScreenIds = sourceScreens.stream().map(Screen::getParentScreenId).collect(Collectors.toSet());
       List<Screen> parentScreens = screenRepo.findAllByIdIn(parentScreenIds);
       for (Screen parentScreen : parentScreens) {
-        Screen clonedParentScreen = screenService.cloneScreen(newParentScreen -> newParentScreen.tours(Set.of()).parentScreenId(0L), parentScreen, user, savedTour, tour.getBelongsToOrg());
-        oldAndNewParentScreenMap.put(parentScreen.getId(), clonedParentScreen.getId());
+        parallelCopyJob.add(() -> {
+          return Pair.with(
+            parentScreen,
+            screenService.cloneScreen(newParentScreen -> newParentScreen.tours(Set.of()).parentScreenId(0L), parentScreen, user, savedTour, tour.getBelongsToOrg())
+          );
+//          oldAndNewParentScreenMap.put(parentScreen.getId(), clonedParentScreen.getId());
+//          return 1;
+        });
       }
+    }
+
+    if (!parallelCopyJob.isEmpty()) {
+      log.warn(">>> parallelCopyJob.full");
+      try {
+        List<Pair<Screen, Screen>> screens = Utils.runInParallel(parallelCopyJob.toArray(new Callable[0]));
+        for (Pair<Screen, Screen> screenSet : screens) {
+          oldAndNewParentScreenMap.put(screenSet.getValue0().getId(), screenSet.getValue0().getId());
+        }
+      } catch (Exception e) {
+        throw new RuntimeException(e);
+      }
+    } else {
+      log.warn(">>> parallelCopyJob.empty");
     }
 
     Set<Screen> clonedScreens = new HashSet<>(sourceScreens.size());
     Map<String, String> sourceAndClonedScreenIdMap = new HashMap<>(sourceScreens.size());
+    List<Callable<Pair<Screen, Screen>>> parallelCopyJob2 = new ArrayList<>();
     for (Screen sourceScreen : sourceScreens) {
-      Screen clonedScreen = screenService.cloneScreen(newSourceScreen ->
-        newSourceScreen.parentScreenId(
-          sourceScreen.getType() != ScreenType.SerDom ? 0L : shouldCloneParentScreens ? oldAndNewParentScreenMap.get(sourceScreen.getParentScreenId())
-            : sourceScreen.getParentScreenId()), sourceScreen, user, savedTour, tour.getBelongsToOrg());
-      clonedScreens.add(clonedScreen);
-      sourceAndClonedScreenIdMap.put(Long.toString(sourceScreen.getId()), Long.toString(clonedScreen.getId()));
+//      Screen clonedScreen = screenService.cloneScreen(newSourceScreen ->
+//        newSourceScreen.parentScreenId(
+//          sourceScreen.getType() != ScreenType.SerDom ? 0L : shouldCloneParentScreens ? oldAndNewParentScreenMap.get(sourceScreen.getParentScreenId())
+//            : sourceScreen.getParentScreenId()), sourceScreen, user, savedTour, tour.getBelongsToOrg());
+      parallelCopyJob2.add(() -> {
+        return Pair.with(
+          sourceScreen,
+          screenService.cloneScreen(newSourceScreen ->
+            newSourceScreen.parentScreenId(
+              sourceScreen.getType() != ScreenType.SerDom ? 0L : shouldCloneParentScreens ? oldAndNewParentScreenMap.get(sourceScreen.getParentScreenId())
+                : sourceScreen.getParentScreenId()), sourceScreen, user, savedTour, tour.getBelongsToOrg())
+        );
+      });
+//      clonedScreens.add(clonedScreen);
+//      sourceAndClonedScreenIdMap.put(Long.toString(sourceScreen.getId()), Long.toString(clonedScreen.getId()));
     }
+
+    if (!parallelCopyJob2.isEmpty()) {
+      log.warn(">>> parallelCopyJob2.full");
+      try {
+        List<Pair<Screen, Screen>> screensSet = Utils.runInParallel(parallelCopyJob2.toArray(new Callable[0]));
+        for (Pair<Screen, Screen> screenSet : screensSet) {
+          clonedScreens.add(screenSet.getValue1());
+          sourceAndClonedScreenIdMap.put(Long.toString(screenSet.getValue0().getId()), Long.toString(screenSet.getValue1().getId()));
+        }
+
+
+        List<Callable<AssetFilePath>> parallelCopyJob3 = new ArrayList<>();
+        parallelCopyJob3.add(() -> copyDataFileToS3(fromTourDataFilePath, prefixHash, DATA_FILE_TYPE.TOUR_INDEX));
+        parallelCopyJob3.add(() -> copyDataFileToS3(fromTourLoaderFilePath, prefixHash, DATA_FILE_TYPE.TOUR_LOADER));
+        Utils.runInParallel(parallelCopyJob3.toArray(new Callable[0]));
+
+      } catch (Exception e) {
+        throw new RuntimeException(e);
+      }
+    } else {
+      log.warn(">>> parallelCopyJob2.empty");
+    }
+
+
     Tour.TourBuilder<?, ?> updatedTourBuilder = savedTour.toBuilder().screens(clonedScreens);
     Tour updatedTour = updatedTourBuilder.build();
     RespTourWithScreens resp = RespTourWithScreens.from(updatedTour);
