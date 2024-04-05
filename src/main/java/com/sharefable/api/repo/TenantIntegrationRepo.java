@@ -1,0 +1,15 @@
+package com.sharefable.api.repo;
+
+import com.sharefable.api.entity.TenantIntegration;
+import org.springframework.data.repository.CrudRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface TenantIntegrationRepo extends CrudRepository<TenantIntegration, Long> {
+  List<TenantIntegration> getTenantIntegrationsByOrgIdAndIntegrationIdIn(
+    Long orgId,
+    List<Long> integrationIds
+  );
+}

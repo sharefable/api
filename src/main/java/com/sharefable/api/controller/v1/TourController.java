@@ -14,7 +14,6 @@ import com.sharefable.api.transport.resp.RespTour;
 import com.sharefable.api.transport.resp.RespTourWithScreens;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.transaction.annotation.Transactional;
@@ -102,7 +101,7 @@ public class TourController {
 
   @RequestMapping(value = Routes.PUBLISH_TOUR_INTERNAL, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
   public ApiResp<RespTour> publishTour(@RequestBody ReqTourRid body) {
-    if (!StringUtils.equalsIgnoreCase(appSettings.getIsMigrationOn(), "1")) {
+    if (!appSettings.isMigrationFlatSet()) {
       log.error("Migration requested but flag not set.");
       throw new ResponseStatusException(HttpStatusCode.valueOf(404));
     }

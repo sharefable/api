@@ -21,6 +21,9 @@ public interface Routes {
   // only for migration
   String PUBLISH_TOUR_INTERNAL = "/m/tpub";
 
+  // internal data entry routes
+  String ADD_OR_UPDATE_PLATFORM_INTEGRATION = "/ide/platform_integration";
+
   /* === Routes with authentication === */
   String __BEHIND_LOGIN__ = "/f"; // f => behind spring security [F]ilters for authentication
   String IAM = __BEHIND_LOGIN__ + "/iam";
@@ -67,6 +70,11 @@ public interface Routes {
   String COBALT_EVENT_PUB = COBALT + "/evnt";
   String FORCE_CREATE_LINKED_ACCOUNT = COBALT + "/forcecreatelinkedaccount";
   String COBALT_EVENT_AUTHED = __BEHIND_LOGIN__ + COBALT + "/evnt";
+  String TENANT_INTEGRATIONS = __BEHIND_LOGIN__ + "/tenant_integrations";
+  String TENANT_INTEGRATION = __BEHIND_LOGIN__ + "/tenant_integration";
+
+  /* === Cross service w/o authentication === */
+
   String ADD_OR_UPDATE_LEAD_INFO = "/ldinf";
   String HUBSPOT_DATA_FETCH_URL_HOOK = HUBSPOT + "/dfu";
   String HOUSE_LEAD_INFO = "/hldinf";

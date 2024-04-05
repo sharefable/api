@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2024-04-02 07:32:01.
+// Generated using typescript-generator version 2.35.1025 on 2024-04-04 21:41:11.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -40,9 +40,44 @@ export interface MediaTypeEntityHolding extends EntityHoldingInfoBase {
 export interface PaymentTerms {
 }
 
+export interface ReqAddOrUpdateLeadInfo {
+    tourId: number;
+    emailId: string;
+    value: string;
+    key: LeadInfoKey;
+}
+
+export interface ReqCreateOrUpdateTenantIntegration {
+    integrationType: string;
+    tenantIntegrationId: number;
+    relayId: number;
+    event: string;
+    disabled: boolean;
+    tenantConfig: { [index: string]: any };
+}
+
 export interface ReqTourPropUpdate {
     tourRid: string;
     inProgress?: boolean;
+}
+
+export interface RespPlatformIntegration extends ResponseBase {
+    type: string;
+    name: string;
+    icon: string;
+    description: string;
+    slug: string;
+    disabled: boolean;
+    platformConfig: { [index: string]: any };
+    tenantIntegrations: RespTenantIntegration[];
+}
+
+export interface RespTenantIntegration extends ResponseBase {
+    id: number;
+    disabled: boolean;
+    event: string;
+    tenantConfig: { [index: string]: any };
+    relay: number;
 }
 
 export interface ScreenAssets {
@@ -352,7 +387,7 @@ export interface RespTourView {
 export interface RespTourWithScreens extends RespTour {
     screens: RespScreen[];
     idxm?: { [index: string]: string };
-    cc?: RespCommonConfig;
+    cc: RespCommonConfig;
 }
 
 export interface RespUploadUrl {
@@ -509,6 +544,11 @@ export const enum ResponseStatus {
 export const enum ErrorCode {
     IllegalArgs = 100,
     NotFound = 101,
+}
+
+export const enum LeadInfoKey {
+    HUBSPOT_CONTACT_ID = "HUBSPOT_CONTACT_ID",
+    SFDC_CONTACT_ID = "SFDC_CONTACT_ID",
 }
 
 export const enum NfEvents {
