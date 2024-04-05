@@ -538,3 +538,8 @@ Content-Type: application/json
     "reqBody": ""
   }
 }
+
+### fat tenant integration
+
+GET {{api-host}}/v1/fat/tenant_integration/1
+Content-Type: application/json

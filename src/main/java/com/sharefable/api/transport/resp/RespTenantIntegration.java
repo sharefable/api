@@ -1,9 +1,9 @@
-package com.sharefable.api.transport;
+package com.sharefable.api.transport.resp;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.sharefable.api.common.Utils;
 import com.sharefable.api.entity.TenantIntegration;
-import com.sharefable.api.transport.resp.ResponseBase;
+import com.sharefable.api.transport.GenerateTSDef;
 import io.sentry.Sentry;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;

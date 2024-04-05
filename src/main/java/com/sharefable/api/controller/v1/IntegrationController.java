@@ -6,18 +6,16 @@ import com.sharefable.api.config.AppSettings;
 import com.sharefable.api.controller.Routes;
 import com.sharefable.api.entity.User;
 import com.sharefable.api.service.IntegrationService;
-import com.sharefable.api.transport.ReqAddOrUpdatePlatformIntegrationConfig;
-import com.sharefable.api.transport.ReqCreateOrUpdateTenantIntegration;
-import com.sharefable.api.transport.RespPlatformIntegration;
-import com.sharefable.api.transport.RespTenantIntegration;
+import com.sharefable.api.transport.RespFatTenantIntegration;
+import com.sharefable.api.transport.req.ReqAddOrUpdatePlatformIntegrationConfig;
+import com.sharefable.api.transport.req.ReqCreateOrUpdateTenantIntegration;
+import com.sharefable.api.transport.resp.RespPlatformIntegration;
+import com.sharefable.api.transport.resp.RespTenantIntegration;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -55,5 +53,18 @@ public class IntegrationController {
       resp.setRelay(req.getRelayId());
     }
     return ApiResp.<RespTenantIntegration>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
+  }
+
+  @RequestMapping(value = Routes.DEL_TENANT_INTEGRATION, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+  public ApiResp<String> deleteTenantIntegration(@AuthUser User user, @PathVariable("id") Long tenantIntegrationId) {
+    integrationService.deleteTenantIntegration(user.getBelongsToOrg(), tenantIntegrationId);
+    return ApiResp.<String>builder().status(ApiResp.ResponseStatus.Success).data("ok").build();
+  }
+
+
+  @RequestMapping(value = Routes.GET_TENANT_INTEGRATION_BY_ID, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+  public ApiResp<RespFatTenantIntegration> getFatTenantIntegration(@PathVariable("id") Long tenantIntegrationId) {
+    RespFatTenantIntegration resp = integrationService.getFatTenantIntegrationData(tenantIntegrationId);
+    return ApiResp.<RespFatTenantIntegration>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
   }
 }

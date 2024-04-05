@@ -1,6 +1,6 @@
 package com.sharefable.api.entity;
 
-import com.sharefable.api.transport.RespTenantIntegration;
+import com.sharefable.api.transport.resp.RespTenantIntegration;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

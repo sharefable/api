@@ -1,4 +1,4 @@
-package com.sharefable.api.transport;
+package com.sharefable.api.transport.req;
 
 import java.util.Map;
 

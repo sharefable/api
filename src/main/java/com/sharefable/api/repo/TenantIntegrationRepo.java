@@ -12,4 +12,8 @@ public interface TenantIntegrationRepo extends CrudRepository<TenantIntegration,
     Long orgId,
     List<Long> integrationIds
   );
+
+  void deleteTenantIntegrationByOrgIdAndId(Long orgId, Long tenantIntegrationId);
+
+  List<TenantIntegration> getTenantIntegrationsByOrgIdAndEvent(Long orgId, String event);
 }
