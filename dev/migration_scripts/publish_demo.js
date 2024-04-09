@@ -1,9 +1,9 @@
 const mysql = require('mysql');
 
 const dbConfig = {
-  host: 'api-prod.cjymjts9onma.us-east-2.rds.amazonaws.com',
-  user: 'admin',
-  password: '#00soycd',
+  host: '<>',
+  user: '<>',
+  password: '<>',
   database: 'fable_tour_app',
 };
 
