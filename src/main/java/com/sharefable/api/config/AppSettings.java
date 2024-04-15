@@ -24,6 +24,7 @@ public class AppSettings {
 
   private SchemaVersion currentSchemaVersion;
   private String onboardingTourIds;
+  private String clientSetings;
   private boolean isMigrationFlatSet;
   private boolean isDataEntryFlagSet;
   @Setter
@@ -44,7 +45,7 @@ public class AppSettings {
 
     currentSchemaVersion = SchemaVersion.of(hm.get("CURRENT_SCHEMA_VERSION"));
     onboardingTourIds = hm.getOrDefault("ONBOARDING_TOUR_IDS", "");
-
+    clientSetings = hm.getOrDefault("CLIENT_SETTINGS", "");
     // Turn this on when migration scripts are run and needs to access api for migration
     String migrationFlagRaw = hm.getOrDefault("MIGRATION_FLAG", "0");
     isMigrationFlatSet = StringUtils.equals(migrationFlagRaw, "1");
@@ -52,9 +53,10 @@ public class AppSettings {
     String dataEntryFlagRaw = hm.getOrDefault("DATA_ENTRY_FLAG", "0");
     isDataEntryFlagSet = StringUtils.equals(dataEntryFlagRaw, "1");
 
-    log.info("Settings loaded currentSchemaVersion=[{}] onboardingTourIds=[{}] migrationFlag=[{}] dataEntryFlag=[{}]",
+    log.info("Settings loaded currentSchemaVersion=[{}] onboardingTourIds=[{}] clientSettings=[{}] migrationFlag=[{}] dataEntryFlag=[{}]",
       currentSchemaVersion,
       onboardingTourIds,
+      clientSetings,
       isMigrationFlatSet,
       isDataEntryFlagSet
     );

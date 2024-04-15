@@ -19,6 +19,7 @@ public interface Routes {
   String NF_HOOK = "/nfhook";
   String REFRESH_SETTINGS = "/refreshsettings";
   String CHARGEBEE_WEBHOOK = "/wh/cb";
+  String CLIENT_SETTINGS = "/csets";
 
   // only for migration
   String PUBLISH_TOUR_INTERNAL = "/m/tpub";

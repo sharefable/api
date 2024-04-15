@@ -552,3 +552,8 @@ Content-Type: application/json
 
 GET {{api-host}}/v1/fat/tenant_integration/1
 Content-Type: application/json
+
+
+### get Client settings
+GET {{api-host}}/v1/csets
+Content-Type: application/json

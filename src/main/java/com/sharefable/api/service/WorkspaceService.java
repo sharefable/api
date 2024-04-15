@@ -1,5 +1,6 @@
 package com.sharefable.api.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sharefable.api.common.AssetFilePath;
 import com.sharefable.api.common.Utils;
 import com.sharefable.api.config.AppSettings;
@@ -13,10 +14,7 @@ import com.sharefable.api.repo.UserRepo;
 import com.sharefable.api.transport.NfEvents;
 import com.sharefable.api.transport.req.ReqNewOrg;
 import com.sharefable.api.transport.req.ReqUpdateUser;
-import com.sharefable.api.transport.resp.RespCommonConfig;
-import com.sharefable.api.transport.resp.RespOrg;
-import com.sharefable.api.transport.resp.RespUploadUrl;
-import com.sharefable.api.transport.resp.RespUser;
+import com.sharefable.api.transport.resp.*;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.javatuples.Pair;
@@ -33,15 +31,17 @@ import java.util.stream.Collectors;
 @Service
 @Slf4j
 public class WorkspaceService extends ServiceBase {
+  private final static ObjectMapper mapper = new ObjectMapper();
   private final OrgRepo orgRepo;
   private final S3Config s3Config;
   private final UserRepo userRepo;
   private final UserService userService;
   private final S3Service s3Service;
   private final NfHookService nfHookService;
+  private final AppSettings appSettings;
 
   @Autowired
-  public WorkspaceService(OrgRepo orgRepo, UserRepo userRepo, S3Service s3Service, S3Config s3Config, AppSettings settings, ScreenRepo screenRepo, TourRepo tourRepo, UserService userService, NfHookService nfHookService) {
+  public WorkspaceService(OrgRepo orgRepo, UserRepo userRepo, S3Service s3Service, S3Config s3Config, AppSettings settings, ScreenRepo screenRepo, TourRepo tourRepo, UserService userService, NfHookService nfHookService, AppSettings appSettings) {
     super(settings, s3Service, s3Config, screenRepo, tourRepo);
     this.orgRepo = orgRepo;
     this.userRepo = userRepo;
@@ -49,6 +49,7 @@ public class WorkspaceService extends ServiceBase {
     this.s3Service = s3Service;
     this.userService = userService;
     this.nfHookService = nfHookService;
+    this.appSettings = appSettings;
   }
 
   @Transactional
@@ -204,5 +205,19 @@ public class WorkspaceService extends ServiceBase {
 
     User changedUser = userService.setUserActiveOrInactive(targetUser, activate);
     return RespUser.from(changedUser);
+  }
+
+  public RespClientSettings getClientSettings() {
+    String clientSettings = appSettings.getClientSetings();
+    try {
+      if (StringUtils.isBlank(clientSettings)) {
+        throw new RuntimeException("Value for key CLIENT_SETTINGS is empty");
+      }
+      return mapper.readValue(clientSettings, RespClientSettings.class);
+    } catch (Exception e) {
+      log.error("Something went wrong while trying to get client settings {}", e.getMessage());
+      e.printStackTrace();
+      return RespClientSettings.Empty();
+    }
   }
 }
