@@ -210,9 +210,6 @@ public class WorkspaceService extends ServiceBase {
   public RespClientSettings getClientSettings() {
     String clientSettings = appSettings.getClientSetings();
     try {
-      if (StringUtils.isBlank(clientSettings)) {
-        throw new RuntimeException("Value for key CLIENT_SETTINGS is empty");
-      }
       return mapper.readValue(clientSettings, RespClientSettings.class);
     } catch (Exception e) {
       log.error("Something went wrong while trying to get client settings {}", e.getMessage());

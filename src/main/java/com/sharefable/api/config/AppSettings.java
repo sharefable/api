@@ -53,12 +53,12 @@ public class AppSettings {
     String dataEntryFlagRaw = hm.getOrDefault("DATA_ENTRY_FLAG", "0");
     isDataEntryFlagSet = StringUtils.equals(dataEntryFlagRaw, "1");
 
-    log.info("Settings loaded currentSchemaVersion=[{}] onboardingTourIds=[{}] clientSettings=[{}] migrationFlag=[{}] dataEntryFlag=[{}]",
+    log.info("Settings loaded currentSchemaVersion=[{}] onboardingTourIds=[{}] migrationFlag=[{}] dataEntryFlag=[{}] clientSettings=[{}]",
       currentSchemaVersion,
       onboardingTourIds,
-      clientSetings,
       isMigrationFlatSet,
-      isDataEntryFlagSet
+      isDataEntryFlagSet,
+      clientSetings
     );
   }
 }
