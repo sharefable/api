@@ -21,6 +21,7 @@ import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Instant;
 import java.util.*;
 
 @RestController
@@ -73,7 +74,7 @@ public class HubspotController {
 
     LeadInfoVendorMapping leadInfoVendorMapping = maybeVendorLeadInfo.get();
     Set<Lead360> lead360s = leadInfoVendorMapping.getHouseLeadInfo().getInfo360();
-    List<Long> tourIds = lead360s.stream().map(Lead360::getTourId).toList();
+    List<Long> tourIds = lead360s.stream().map(Lead360::getTourId).filter(tourId -> tourId != 0).toList();
 
     List<Tour> allTours = tourRepo.findAllByIdIn(tourIds);
     Map<Long, Tour> tourMap = new HashMap<>();
@@ -82,30 +83,35 @@ public class HubspotController {
     }
 
     LeadResult[] leadResults = lead360s.stream().map(lead360 -> {
-      Tour tour = tourMap.get(lead360.getTourId());
-      if (tour == null) {
-        log.error("tour is present in lead360 but not found in tours. id={}", lead360.getTourId());
+      if (lead360.getTourId() != 0) {
+        Tour tour = tourMap.get(lead360.getTourId());
+        if (tour == null) {
+          log.error("tour is present in lead360 but not found in tours. id={}", lead360.getTourId());
+          return null;
+        }
+
+        List<AnalyticsUserAidMapping> aidMapping = analyticsUserAidMappingRepo.getAnalyticsUserAidMappingsByTourIdAndEmailOrderByUpdatedAtDesc(tour.getId(), leadInfoVendorMapping.getHouseLeadInfo().getLeadEmailId());
+        if (aidMapping.size() == 0) {
+          log.error("no aid mapping is found for tourId [{}] and emailId[{}] ", tour.getId(), leadInfoVendorMapping.getHouseLeadInfo().getLeadEmailId());
+          return null;
+        }
+        AnalyticsUserAidMapping mapping = aidMapping.get(0);
+
+        System.out.println("time" + lead360.getLastInteractedAt().getTime() + ">>>>>" + Instant.now().toEpochMilli());
+        return new LeadResult(
+          lead360.getId(),
+          tour.getDisplayName(),
+          String.format("https://app.sharefable.com/demo/%s", tour.getRid()),
+          lead360.getCompletionPercentage(),
+          lead360.getCtaClickRate() == 1 ? "Yes" : "No",
+          lead360.getLastInteractedAt() != null ? lead360.getLastInteractedAt().getTime() : Instant.now().toEpochMilli(),
+          lead360.getTimeSpentSec(),
+          String.format("https://app.sharefable.com/a/demo/%s/leads#%s", tour.getRid(), mapping.getAid())
+        );
+      } else {
+        System.out.println("Here");
         return null;
       }
-
-      List<AnalyticsUserAidMapping> aidMapping = analyticsUserAidMappingRepo.getAnalyticsUserAidMappingsByTourIdAndEmailOrderByUpdatedAtDesc(tour.getId(), leadInfoVendorMapping.getHouseLeadInfo().getLeadEmailId());
-      AnalyticsUserAidMapping mapping = aidMapping.get(0);
-
-      if (mapping == null) {
-        log.error("no aid mapping is found for tourId [{}] and emailId[{}] ", tour.getId(), leadInfoVendorMapping.getHouseLeadInfo().getLeadEmailId());
-        return null;
-      }
-
-      return new LeadResult(
-        lead360.getId(),
-        tour.getDisplayName(),
-        String.format("https://app.sharefable.com/demo/%s", tour.getRid()),
-        lead360.getCompletionPercentage(),
-        lead360.getCtaClickRate() == 1 ? "Yes" : "No",
-        lead360.getLastInteractedAt().getTime(),
-        lead360.getTimeSpentSec(),
-        String.format("https://app.sharefable.com/a/demo/%s/leads#%s", tour.getRid(), mapping.getAid())
-      );
     }).filter(Objects::nonNull).toArray(LeadResult[]::new);
 
     return new Lead360Data(leadResults);
