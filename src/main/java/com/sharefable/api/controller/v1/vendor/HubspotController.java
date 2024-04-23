@@ -97,7 +97,6 @@ public class HubspotController {
         }
         AnalyticsUserAidMapping mapping = aidMapping.get(0);
 
-        System.out.println("time" + lead360.getLastInteractedAt().getTime() + ">>>>>" + Instant.now().toEpochMilli());
         return new LeadResult(
           lead360.getId(),
           tour.getDisplayName(),
@@ -109,7 +108,6 @@ public class HubspotController {
           String.format("https://app.sharefable.com/a/demo/%s/leads#%s", tour.getRid(), mapping.getAid())
         );
       } else {
-        System.out.println("Here");
         return null;
       }
     }).filter(Objects::nonNull).toArray(LeadResult[]::new);
