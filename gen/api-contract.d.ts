@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2024-04-24 05:56:40.
+// Generated using typescript-generator version 2.35.1025 on 2024-04-25 14:11:46.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -250,6 +250,7 @@ export interface ReqTourPropUpdate {
     tourRid: string;
     site?: { [index: string]: any };
     inProgress?: boolean;
+    responsive?: boolean;
 }
 
 export interface ReqTourRid {
@@ -389,6 +390,7 @@ export interface RespTour extends ResponseBase {
     pubEditFileName: string;
     pubTourEntityFileName: string;
     site: { [index: string]: any };
+    responsive: boolean;
 }
 
 export interface RespTourAnnViews {
