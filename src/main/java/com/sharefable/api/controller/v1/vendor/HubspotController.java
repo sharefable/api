@@ -21,7 +21,6 @@ import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.time.Instant;
 import java.util.*;
 
 @RestController
@@ -103,7 +102,7 @@ public class HubspotController {
         String.format("https://app.sharefable.com/demo/%s", tour.getRid()),
         lead360.getCompletionPercentage(),
         lead360.getCtaClickRate() == 1 ? "Yes" : "No",
-        lead360.getLastInteractedAt() != null ? lead360.getLastInteractedAt().getTime() : Instant.now().toEpochMilli(),
+        lead360.getLastInteractedAt() != null ? lead360.getLastInteractedAt().getTime() : lead360.getUpdatedAt().getTime(),
         lead360.getTimeSpentSec(),
         String.format("https://app.sharefable.com/a/demo/%s/leads#%s", tour.getRid(), mapping.getAid())
       );
