@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2024-04-25 14:11:46.
+// Generated using typescript-generator version 2.35.1025 on 2024-04-26 12:39:17.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -51,6 +51,7 @@ export interface ReqNewLog {
     logType: LogType;
     forObjectType: ForObjectType;
     forObjectId: number;
+    forObjectKey?: string;
     logLine: any;
 }
 
@@ -604,10 +605,12 @@ export const enum ErrorCode {
 
 export const enum LogType {
     WEBHOOK_EXEC = "WEBHOOK_EXEC",
+    SUBSCRIPTION = "SUBSCRIPTION",
 }
 
 export const enum ForObjectType {
     TENANT_INTEGRATION = "TENANT_INTEGRATION",
+    LIFETIME_LICENSE_KEY = "LIFETIME_LICENSE_KEY",
 }
 
 export const enum LeadInfoKey {
