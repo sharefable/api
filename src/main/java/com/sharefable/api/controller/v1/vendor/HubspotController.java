@@ -83,33 +83,30 @@ public class HubspotController {
     }
 
     LeadResult[] leadResults = lead360s.stream().map(lead360 -> {
-      if (lead360.getTourId() != 0) {
-        Tour tour = tourMap.get(lead360.getTourId());
-        if (tour == null) {
-          log.error("tour is present in lead360 but not found in tours. id={}", lead360.getTourId());
-          return null;
-        }
-
-        List<AnalyticsUserAidMapping> aidMapping = analyticsUserAidMappingRepo.getAnalyticsUserAidMappingsByTourIdAndEmailOrderByUpdatedAtDesc(tour.getId(), leadInfoVendorMapping.getHouseLeadInfo().getLeadEmailId());
-        if (aidMapping.size() == 0) {
-          log.error("no aid mapping is found for tourId [{}] and emailId[{}] ", tour.getId(), leadInfoVendorMapping.getHouseLeadInfo().getLeadEmailId());
-          return null;
-        }
-        AnalyticsUserAidMapping mapping = aidMapping.get(0);
-
-        return new LeadResult(
-          lead360.getId(),
-          tour.getDisplayName(),
-          String.format("https://app.sharefable.com/demo/%s", tour.getRid()),
-          lead360.getCompletionPercentage(),
-          lead360.getCtaClickRate() == 1 ? "Yes" : "No",
-          lead360.getLastInteractedAt() != null ? lead360.getLastInteractedAt().getTime() : Instant.now().toEpochMilli(),
-          lead360.getTimeSpentSec(),
-          String.format("https://app.sharefable.com/a/demo/%s/leads#%s", tour.getRid(), mapping.getAid())
-        );
-      } else {
+      if (lead360.getTourId() == 0) return null;
+      Tour tour = tourMap.get(lead360.getTourId());
+      if (tour == null) {
+        log.error("tour is present in lead360 but not found in tours. id={}", lead360.getTourId());
         return null;
       }
+
+      List<AnalyticsUserAidMapping> aidMapping = analyticsUserAidMappingRepo.getAnalyticsUserAidMappingsByTourIdAndEmailOrderByUpdatedAtDesc(tour.getId(), leadInfoVendorMapping.getHouseLeadInfo().getLeadEmailId());
+      if (aidMapping.isEmpty()) {
+        log.error("no aid mapping is found for tourId [{}] and emailId[{}] ", tour.getId(), leadInfoVendorMapping.getHouseLeadInfo().getLeadEmailId());
+        return null;
+      }
+      AnalyticsUserAidMapping mapping = aidMapping.get(0);
+
+      return new LeadResult(
+        lead360.getId(),
+        tour.getDisplayName(),
+        String.format("https://app.sharefable.com/demo/%s", tour.getRid()),
+        lead360.getCompletionPercentage(),
+        lead360.getCtaClickRate() == 1 ? "Yes" : "No",
+        lead360.getLastInteractedAt() != null ? lead360.getLastInteractedAt().getTime() : Instant.now().toEpochMilli(),
+        lead360.getTimeSpentSec(),
+        String.format("https://app.sharefable.com/a/demo/%s/leads#%s", tour.getRid(), mapping.getAid())
+      );
     }).filter(Objects::nonNull).toArray(LeadResult[]::new);
 
     return new Lead360Data(leadResults);
