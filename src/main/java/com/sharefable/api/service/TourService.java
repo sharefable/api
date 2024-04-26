@@ -187,6 +187,7 @@ public class TourService extends ServiceBase {
       .rid(rid)
       .inProgress(true)
       .publishedVersion(0)
+      .responsive(fromTour.getResponsive())
       .displayName(fromTour.getDisplayName())
       .description(fromTour.getDescription())
       .onboarding(fromTour.getOnboarding())
