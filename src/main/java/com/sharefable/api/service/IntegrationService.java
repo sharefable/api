@@ -148,7 +148,7 @@ public class IntegrationService {
       return;
     }
 
-    List<TenantIntegration> tis = tenantIntegrationRepo.getTenantIntegrationsByOrgIdAndEventAndAndTourIdIn(
+    List<TenantIntegration> tis = tenantIntegrationRepo.getTenantIntegrationsByOrgIdAndEventAndTourIdIn(
       maybeTour.get().getBelongsToOrg(),
       event,
       List.of(0L, tourId));

@@ -116,7 +116,7 @@ public class WorkspaceController {
   }
 
   @RequestMapping(value = Routes.API_KEY_WEBHOOK_PROBE, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<String> createNewApiKey(@RequestHeader("X-API-KEY") String apiKey) {
+  public ApiResp<String> probeApiKey(@RequestHeader("X-API-KEY") String apiKey) {
     return ApiResp.<String>builder().status(ApiResp.ResponseStatus.Success).data("ok").build();
   }
 

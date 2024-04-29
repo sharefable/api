@@ -18,7 +18,6 @@ import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -32,7 +31,7 @@ public class ZapierController {
   private final IntegrationService integrationService;
 
   @RequestMapping(value = Routes.ZAPIER_WEBHOOK_REG, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<String> sub(@RequestHeader(name = "X-API-KEY") String apiKeyStr, @RequestBody ReqZapierWebhookReg req) throws IOException {
+  public ApiResp<String> sub(@RequestHeader(name = "X-API-KEY") String apiKeyStr, @RequestBody ReqZapierWebhookReg req) {
     log.info("Zapier registration sub req {}", req);
     ApiKey apiKey = validateAndGetApiKey(apiKeyStr);
     Long orgId = apiKey.getOrg().getId();
@@ -58,7 +57,7 @@ public class ZapierController {
   }
 
   @RequestMapping(value = Routes.ZAPIER_WEBHOOK_UN_REG, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<String> sub(@RequestHeader(name = "X-API-KEY") String apiKeyStr, @RequestBody Map<String, String> unsubData) throws IOException {
+  public ApiResp<String> sub(@RequestHeader(name = "X-API-KEY") String apiKeyStr, @RequestBody Map<String, String> unsubData) {
     log.info("Zapier registration unsub req {}", unsubData);
     ApiKey apiKey = validateAndGetApiKey(apiKeyStr);
     String idsStr = unsubData.get("unsubIds");
