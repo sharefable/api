@@ -520,3 +520,8 @@ Content-Type: application/json
 POST {{api-host}}/v1/f/new/apikey
 Content-Type: application/json
 Authorization: {{auth-header}}
+
+### org analytics
+GET {{api-host}}/v1/f/getorgleads?d=30
+Content-Type: application/json
+Authorization: {{auth-header}}

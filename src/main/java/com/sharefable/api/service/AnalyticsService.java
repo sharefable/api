@@ -19,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.sql.Timestamp;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -75,7 +76,7 @@ public class AnalyticsService extends ServiceBase {
       log.warn("No analytics entry is present for this tour id {} at the time", tour.getId());
       return RespTourView.Empty();
     }
-    String dateBeforeCertainDays = Utils.calculateParticularUtcDateFromCurrentUtc(days);
+    String dateBeforeCertainDays = Utils.calculateDate30daysFromCurrentUtc(days);
     Long totalVisitors = analyticsMetricsRepo.findTotalVisitorsForTourId(tour.getId(), dateBeforeCertainDays);
     Long uniqueViews = analyticsMetricsRepo.findUniqueVisitorsForTourId(tour.getId(), dateBeforeCertainDays);
     List<TotalVisitorsByYmd> totalVisitorsByYmd = analyticsMetricsRepo.findTotalVisitorsByYmd(tour.getId(), dateBeforeCertainDays);
@@ -95,7 +96,7 @@ public class AnalyticsService extends ServiceBase {
       log.warn("No analytics entry is present for this tour id {} at the time", tour.getId());
       return RespTourAnnViews.Empty();
     }
-    String dateBeforeCertainDays = Utils.calculateParticularUtcDateFromCurrentUtc(days);
+    String dateBeforeCertainDays = Utils.calculateDate30daysFromCurrentUtc(days);
     List<TourAnnWithViews> tourAnnWithViews = analyticsAnnClickRepo.findTotalViewsForAnn(tour.getId(), dateBeforeCertainDays);
     if (tourAnnWithViews.isEmpty()) {
       return RespTourAnnViews.Empty();
@@ -115,7 +116,7 @@ public class AnalyticsService extends ServiceBase {
       log.warn("No analytics entry is present for this tour id {} at the time", tour.getId());
       return RespTourAnnWithPercentile.Empty();
     }
-    String dateBeforeCertainDays = Utils.calculateParticularUtcDateFromCurrentUtc(days);
+    String dateBeforeCertainDays = Utils.calculateDate30daysFromCurrentUtc(days);
     List<TourAnnViewsWithPercentile> annInfo = analyticsAnnClickRepo.findTotalViewWithPercentile(tour.getId(), dateBeforeCertainDays);
     if (annInfo.isEmpty()) {
       return RespTourAnnWithPercentile.Empty();
@@ -133,7 +134,7 @@ public class AnalyticsService extends ServiceBase {
       log.warn("No analytics entry is present for this tour id {} at the time", tour.getId());
       return RespConversion.Empty();
     }
-    String dateBeforeCertainDays = Utils.calculateParticularUtcDateFromCurrentUtc(days);
+    String dateBeforeCertainDays = Utils.calculateDate30daysFromCurrentUtc(days);
     List<ButtonClicks> buttonInfo = analyticsConversionRepo.findClicksForAllButtonIdInATour(tour.getId(), dateBeforeCertainDays);
     if (buttonInfo.isEmpty()) {
       return RespConversion.Empty();
@@ -151,7 +152,7 @@ public class AnalyticsService extends ServiceBase {
     if (analyticsUserAidMapping.isEmpty()) {
       return RespTourLeads.Empty();
     }
-    String dateBeforeCertainDays = Utils.calculateParticularUtcDateFromCurrentUtc(days);
+    String dateBeforeCertainDays = Utils.calculateDate30daysFromCurrentUtc(days);
     List<TourLeads> allTourLeads = analyticsUserAidMappingRepo.findLeadsByYmd(tour.getId(), dateBeforeCertainDays);
     Long uniqueEmails = analyticsUserAidMappingRepo.findUniqueEmails(tour.getId(), dateBeforeCertainDays);
     if (allTourLeads.isEmpty()) {
@@ -265,5 +266,31 @@ public class AnalyticsService extends ServiceBase {
       }
     }
     leadInfoVendorMappingRepo.save(leadInfoVendorMapping);
+  }
+
+  @Transactional
+  public RespOrgAnalytics getOrgLeads(User user, Integer days) {
+    try {
+      Long belongsToOrg = user.getBelongsToOrg();
+      List<Long> orgTours = tourRepo.findTourIdByBelongsToOrg(belongsToOrg);
+
+      String dateBeforeCertainDays = Utils.calculateDate30daysFromCurrentUtc(days);
+      Long orgLeadsCount = analyticsUserAidMappingRepo.findLeadsInTourIdsGreaterThanYmd(orgTours, dateBeforeCertainDays);
+      List<LeadCountMappingWithDate> orgLeadsWithYmd = analyticsUserAidMappingRepo.findLeadsInTourIdsGreaterThanYmdMappedWithYmd(orgTours, dateBeforeCertainDays);
+
+      Timestamp updatedAt = Utils.dateInUpdatedAtFormat(dateBeforeCertainDays);
+      Long ctaCount = analyticsCtaClickedRepo.findCtaClickedCountByTourIds(orgTours, updatedAt);
+      List<CtaMappedWithUrl> ctaClicked = analyticsCtaClickedRepo.findCtaClickedCountByTourIdsMappingWithUrl(orgTours, updatedAt);
+
+      return RespOrgAnalytics.builder()
+        .leadsByYmd(orgLeadsWithYmd)
+        .ctaCountMappedWithUrl(ctaClicked)
+        .leadCount(orgLeadsCount)
+        .ctaCount(ctaCount)
+        .build();
+    } catch (Exception e) {
+      log.error("Something wrong while trying to get org analytics", e);
+      throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something wrong while trying to get org analytics");
+    }
   }
 }

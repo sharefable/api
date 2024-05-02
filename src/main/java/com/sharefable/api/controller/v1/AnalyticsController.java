@@ -86,4 +86,10 @@ public class AnalyticsController {
     analyticsService.updateLeadInfo(body);
     return ApiResp.<String>builder().status(ApiResp.ResponseStatus.Success).data("ok").build();
   }
+
+  @RequestMapping(value = Routes.GET_ALL_ORG_LEADS, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+  public ApiResp<RespOrgAnalytics> getLeads(@RequestParam(name = "d") Integer days, @AuthUser User user) {
+    RespOrgAnalytics orgLeads = analyticsService.getOrgLeads(user, days);
+    return ApiResp.<RespOrgAnalytics>builder().status(ApiResp.ResponseStatus.Success).data(orgLeads).build();
+  }
 }

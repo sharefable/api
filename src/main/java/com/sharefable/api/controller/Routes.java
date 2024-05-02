@@ -68,6 +68,7 @@ public interface Routes {
   String STEPS_DURATION = __BEHIND_LOGIN__ + "/stpsdur";
   String CONVERSION = __BEHIND_LOGIN__ + "/convrsn";
   String GET_ALL_TOUR_LEADS = __BEHIND_LOGIN__ + "/gettrleads";
+  String GET_ALL_ORG_LEADS = __BEHIND_LOGIN__ + "/getorgleads";
   String GET_LEAD_ACTIVITY_DATA_FILE = __BEHIND_LOGIN__ + "/getleadactvitydatafile";
   String TOKEN_FOR_LINKED_ACCOUNT = __BEHIND_LOGIN__ + COBALT + "/tknlnkdacc";
   String LIST_APPS_FOR_LINKED_ACCOUNT = __BEHIND_LOGIN__ + COBALT + "/lstapp";
