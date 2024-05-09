@@ -243,6 +243,7 @@ public class WorkspaceService extends ServiceBase {
 
   @Transactional
   public RespOrg updateOrgInfo(ReqUpdateOrg updateOrg, User user) {
+    if (user.getBelongsToOrg() == null) return RespOrg.Empty();
     Optional<Org> maybeOrg = orgRepo.findById(user.getBelongsToOrg());
     if (maybeOrg.isEmpty()) return RespOrg.Empty();
     Org org = maybeOrg.get();
