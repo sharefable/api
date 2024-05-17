@@ -537,5 +537,5 @@ Authorization: {{auth-header}}
 }
 
 ### Feature per plan
-GET {{api-host}}/v1/dfltfeatprop
+GET {{api-host}}/v1/featureplanmtx
 Content-Type: application/json
