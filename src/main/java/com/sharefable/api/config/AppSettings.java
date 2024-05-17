@@ -29,7 +29,7 @@ public class AppSettings {
   private String onboardingTourIds;
   private boolean isMigrationFlatSet;
   private boolean isDataEntryFlagSet;
-  private Map<String, Object> featurePlanMatrix = new HashMap<>();
+  private Map<String, Object> featurePlanMatrix;
   @Setter
   private String publicEndpoint;
 
@@ -51,10 +51,10 @@ public class AppSettings {
     try {
       TypeReference<Map<String, Object>> typeRef = new TypeReference<>() {
       };
-      featurePlanMatrix = mapper.readValue(hm.get("FEATURE_PLAN_MATRIX"), typeRef);
+      featurePlanMatrix = mapper.readValue(hm.getOrDefault("FEATURE_PLAN_MATRIX", null), typeRef);
     } catch (Exception e) {
+//      featurePlanMatrix = null;
       log.error("Something went wrong with getting #featurePerPlan {}", e.getMessage());
-      throw new RuntimeException(e.getMessage());
     }
 
     // Turn this on when migration scripts are run and needs to access api for migration
