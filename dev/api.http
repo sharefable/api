@@ -535,3 +535,7 @@ Authorization: {{auth-header}}
     "othersText": ""
   }
 }
+
+### Feature per plan
+GET {{api-host}}/v1/dfltfeatprop
+Content-Type: application/json

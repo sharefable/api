@@ -26,6 +26,7 @@ public class AppSettings {
   private String onboardingTourIds;
   private boolean isMigrationFlatSet;
   private boolean isDataEntryFlagSet;
+  private String featurePerPlan;
   @Setter
   private String publicEndpoint;
 
@@ -44,6 +45,7 @@ public class AppSettings {
 
     currentSchemaVersion = SchemaVersion.of(hm.get("CURRENT_SCHEMA_VERSION"));
     onboardingTourIds = hm.getOrDefault("ONBOARDING_TOUR_IDS", "");
+    featurePerPlan = hm.getOrDefault("FEATURE_PER_PLAN", "");
 
     // Turn this on when migration scripts are run and needs to access api for migration
     String migrationFlagRaw = hm.getOrDefault("MIGRATION_FLAG", "0");
@@ -52,11 +54,12 @@ public class AppSettings {
     String dataEntryFlagRaw = hm.getOrDefault("DATA_ENTRY_FLAG", "0");
     isDataEntryFlagSet = StringUtils.equals(dataEntryFlagRaw, "1");
 
-    log.info("Settings loaded currentSchemaVersion=[{}] onboardingTourIds=[{}] migrationFlag=[{}] dataEntryFlag=[{}]",
+    log.info("Settings loaded currentSchemaVersion=[{}] onboardingTourIds=[{}] migrationFlag=[{}] dataEntryFlag=[{}] featurePerPlan=[{}]",
       currentSchemaVersion,
       onboardingTourIds,
       isMigrationFlatSet,
-      isDataEntryFlagSet
+      isDataEntryFlagSet,
+      featurePerPlan
     );
   }
 }

@@ -1,5 +1,7 @@
 package com.sharefable.api.controller.v1;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sharefable.api.auth.AuthUser;
 import com.sharefable.api.common.ApiResp;
 import com.sharefable.api.config.AppSettings;
@@ -19,7 +21,9 @@ import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @SuppressWarnings("removal")
@@ -30,6 +34,7 @@ import java.util.Optional;
 public class WorkspaceController {
   private final WorkspaceService wsService;
   private final AppSettings settings;
+  private final ObjectMapper mapper = new ObjectMapper();
 
   @RequestMapping(value = Routes.NEW_ORG, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
   public ApiResp<RespOrg> createNewOrg(@RequestBody ReqNewOrg body, @AuthUser User user) {
@@ -137,5 +142,20 @@ public class WorkspaceController {
   public ApiResp<RespOrg> updateOrgProps(@RequestBody ReqUpdateOrg updateOrg, @AuthUser User user) {
     RespOrg respOrg = wsService.updateOrgInfo(updateOrg, user);
     return ApiResp.<RespOrg>builder().status(ApiResp.ResponseStatus.Success).data(respOrg).build();
+  }
+
+  @RequestMapping(value = Routes.DEFAULT_FEATURE_GATING_PROP, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+  public ApiResp<Map<String, Object>> getDefaultFeatureGating() {
+    String featurePlan = settings.getFeaturePerPlan();
+    Map<String, Object> resp = new HashMap<>();
+    TypeReference<Map<String, Object>> typeRef = new TypeReference<>() {
+    };
+    try {
+      resp = mapper.readValue(featurePlan, typeRef);
+    } catch (Exception e) {
+      log.error("Something went wrong while trying to get feature gating default settings {}", e.getMessage());
+      e.printStackTrace();
+    }
+    return ApiResp.<Map<String, Object>>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
   }
 }
