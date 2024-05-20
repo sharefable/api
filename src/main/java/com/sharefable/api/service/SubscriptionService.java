@@ -119,8 +119,10 @@ public class SubscriptionService {
       // if license is active then create appsumo subscription activation
       if (!isDeactivated) {
         Subscription subs = builder.build();
-        sendUserDetailsWithPlans(user, subs);
         repo.save(subs);
+
+        sendUserDetailsWithPlans(user, subs);
+
         return RespSubscription.from(subs);
       }
     }
@@ -158,9 +160,9 @@ public class SubscriptionService {
         .cbCustomerId(customer.id())
         .build();
 
-      sendUserDetailsWithPlans(user, subs);
-
       repo.save(subs);
+
+      sendUserDetailsWithPlans(user, subs);
 
       return RespSubscription.from(subs);
     } catch (Exception e) {
