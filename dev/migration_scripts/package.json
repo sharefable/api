@@ -8,7 +8,8 @@
     "build": "tsc",
     "migrate-publish-demo": "yarn build && node dist/publish.js",
     "migrate-multi-org": "node user_org_join.js",
-    "migrate-assign-createdby": "node assign_created_by_for_org.js"
+    "migrate-assign-createdby": "node assign_created_by_for_org.js",
+    "migrate-transfer-demo": "node transfer_demo.js"
   },
   "devDependencies": {
     "@types/mysql": "^2.15.22",
