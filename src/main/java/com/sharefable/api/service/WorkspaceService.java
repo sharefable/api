@@ -310,4 +310,8 @@ public class WorkspaceService extends ServiceBase {
 
     return users.stream().map(RespUser::from).collect(Collectors.toList());
   }
+
+  public List<VanityDomain> getAllVanityDomains() {
+    return List.of();
+  }
 }
