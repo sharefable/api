@@ -1,6 +1,7 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2024-05-22 17:42:03.
+
+// Generated using typescript-generator version 2.35.1025 on 2024-05-24 14:35:04.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -72,7 +73,7 @@ export interface ReqNewLog {
 }
 
 export interface RespFatTenantIntegration {
-    org: Org;
+    org: RespOrg;
     platformIntegration: PlatformIntegration;
     tenantIntegration: TenantIntegration;
 }
@@ -121,6 +122,11 @@ export interface TourManifest {
     name: string;
     url: string;
     screenAssets: ScreenAssets[];
+}
+
+export interface TourSettings {
+    vpdWidth: number;
+    vpdHeight: number;
 }
 
 export interface VideoTranscodingJobInfo extends JobProcessingInfo {
@@ -235,6 +241,7 @@ export interface ReqNewScreen {
 export interface ReqNewTour {
     name: string;
     description?: string;
+    settings?: TourSettings;
 }
 
 export interface ReqNfHook {
@@ -284,6 +291,12 @@ export interface ReqTourPropUpdate {
 
 export interface ReqTourRid {
     tourRid: string;
+}
+
+export interface ReqTransferTour {
+    email: string;
+    orgId: number;
+    rids: string[];
 }
 
 export interface ReqUpdateOrg {
@@ -442,6 +455,7 @@ export interface RespTour extends ResponseBase {
     site: { [index: string]: any };
     responsive: boolean;
     responsive2: Responsiveness;
+    settings: TourSettings;
 }
 
 export interface RespTourAnnViews {

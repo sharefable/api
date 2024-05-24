@@ -6,6 +6,7 @@ import com.sharefable.api.config.S3Config;
 import com.sharefable.api.entity.Tour;
 import com.sharefable.api.transport.GenerateTSDef;
 import com.sharefable.api.transport.Responsiveness;
+import com.sharefable.api.transport.TourSettings;
 import io.sentry.Sentry;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
@@ -39,6 +40,7 @@ public class RespTour extends ResponseBase {
   private Map<String, Object> site;
   private Boolean responsive;
   private Responsiveness responsive2;
+  private TourSettings settings;
 
   public static RespTour from(Tour tour) {
     try {
