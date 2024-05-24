@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2024-05-24 12:53:46.
+// Generated using typescript-generator version 2.35.1025 on 2024-05-24 20:17:55.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -511,6 +511,7 @@ export interface RespVanityDomain {
     createdAt: Date;
     status: VanityDomainDeploymentStatus;
     records: VanityDomainRecords[];
+    rejectionReason?: string;
 }
 
 export interface AuthInputMap {
@@ -591,6 +592,7 @@ export interface Lead360 extends EntityBase {
 
 export interface VanityDomainRecords {
     recordType: DomainRecordType;
+    recordDes: string;
     recordKey: string;
     recordValue: string;
 }
@@ -750,6 +752,7 @@ export const enum VanityDomainDeploymentStatus {
     Requested = "Requested",
     InProgress = "InProgress",
     Issued = "Issued",
+    Rejected = "Rejected",
 }
 
 export const enum DomainRecordType {
