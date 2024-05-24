@@ -1,11 +1,11 @@
 package com.sharefable.api.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.sharefable.api.common.AssetFilePath;
-import com.sharefable.api.common.Utils;
+import com.sharefable.api.common.*;
 import com.sharefable.api.config.AppSettings;
 import com.sharefable.api.config.S3Config;
 import com.sharefable.api.entity.ApiKey;
+import com.sharefable.api.entity.EntityConfigKV;
 import com.sharefable.api.entity.Org;
 import com.sharefable.api.entity.User;
 import com.sharefable.api.repo.*;
@@ -38,10 +38,11 @@ public class WorkspaceService extends ServiceBase {
   private final S3Service s3Service;
   private final NfHookService nfHookService;
   private final ApiKeyRepo apiKeyRepo;
+  private final EntityConfigKVRepo entityConfigKVRepo;
   private final ObjectMapper mapper = new ObjectMapper();
 
   @Autowired
-  public WorkspaceService(OrgRepo orgRepo, UserRepo userRepo, S3Service s3Service, S3Config s3Config, AppSettings settings, ScreenRepo screenRepo, TourRepo tourRepo, UserService userService, NfHookService nfHookService, ApiKeyRepo apiKeyRepo) {
+  public WorkspaceService(OrgRepo orgRepo, UserRepo userRepo, S3Service s3Service, S3Config s3Config, AppSettings settings, ScreenRepo screenRepo, TourRepo tourRepo, UserService userService, NfHookService nfHookService, ApiKeyRepo apiKeyRepo, EntityConfigKVRepo entityConfigKVRepo) {
     super(settings, s3Service, s3Config, screenRepo, tourRepo);
     this.orgRepo = orgRepo;
     this.userRepo = userRepo;
@@ -50,6 +51,7 @@ public class WorkspaceService extends ServiceBase {
     this.userService = userService;
     this.nfHookService = nfHookService;
     this.apiKeyRepo = apiKeyRepo;
+    this.entityConfigKVRepo = entityConfigKVRepo;
   }
 
   @Transactional
@@ -311,7 +313,42 @@ public class WorkspaceService extends ServiceBase {
     return users.stream().map(RespUser::from).collect(Collectors.toList());
   }
 
-  public List<VanityDomain> getAllVanityDomains() {
-    return List.of();
+  public List<RespVanityDomain> getAllVanityDomains(Long orgId) {
+    List<EntityConfigKV> config = entityConfigKVRepo.findEntityConfigKVSByEntityTypeAndEntityIdAndConfigType(
+      ConfigEntityType.Org,
+      orgId,
+      EntityConfigConfigType.VANITY_DOMAIN
+    );
+    return config.stream().map(entry -> (VanityDomain) entry.getConfigVal())
+      .map(RespVanityDomain::from).toList();
+  }
+
+  public RespVanityDomain addNewVanityDomain(String domainName, Long orgId) {
+    VanityDomain vanityDomain = VanityDomain.builder()
+      .domainName(domainName)
+      .createdAt(Timestamp.from(Instant.now()))
+      .status(VanityDomainDeploymentStatus.Requested)
+      .build();
+
+    EntityConfigKV config = EntityConfigKV.builder()
+      .entityType(ConfigEntityType.Org)
+      .entityId(orgId)
+      .configType(EntityConfigConfigType.VANITY_DOMAIN)
+      .configKey(domainName)
+      .configVal(vanityDomain)
+      .build();
+
+    entityConfigKVRepo.save(config);
+    return RespVanityDomain.from(vanityDomain);
+  }
+
+  public List<RespVanityDomain> deleteVanityDomain(String domainName, Long orgId) {
+    entityConfigKVRepo.deleteEntityConfigKVSByEntityTypeAndEntityIdAndConfigTypeAndConfigKey(
+      ConfigEntityType.Org,
+      orgId,
+      EntityConfigConfigType.VANITY_DOMAIN,
+      domainName
+    );
+    return getAllVanityDomains(orgId);
   }
 }
