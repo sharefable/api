@@ -319,7 +319,7 @@ public class WorkspaceService extends ServiceBase {
       orgId,
       EntityConfigConfigType.VANITY_DOMAIN
     );
-    return config.stream().map(entry -> (VanityDomain) entry.getConfigVal())
+    return config.stream().map(entry -> mapper.convertValue(entry.getConfigVal(), VanityDomain.class))
       .map(RespVanityDomain::from).toList();
   }
 

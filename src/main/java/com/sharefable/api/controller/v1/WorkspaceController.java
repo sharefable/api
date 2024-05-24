@@ -171,7 +171,7 @@ public class WorkspaceController {
   }
 
   @RequestMapping(value = Routes.ADD_NEW_VANITY_DOMAIN, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<RespVanityDomain> createNewVanityDomains(@RequestBody ReqCreateOrDeleteNewVanityDomain req, @AuthUser User user) {
+  public ApiResp<RespVanityDomain> createNewVanityDomain(@RequestBody ReqCreateOrDeleteNewVanityDomain req, @AuthUser User user) {
     RespVanityDomain resp = wsService.addNewVanityDomain(req.getDomainName(), user.getBelongsToOrg());
     return ApiResp.<RespVanityDomain>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
   }
