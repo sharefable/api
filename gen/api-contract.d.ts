@@ -1,7 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-
-// Generated using typescript-generator version 2.35.1025 on 2024-05-24 14:35:04.
+// Generated using typescript-generator version 2.35.1025 on 2024-05-24 16:06:59.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -455,7 +454,7 @@ export interface RespTour extends ResponseBase {
     site: { [index: string]: any };
     responsive: boolean;
     responsive2: Responsiveness;
-    settings: TourSettings;
+    settings?: TourSettings;
 }
 
 export interface RespTourAnnViews {
@@ -546,15 +545,6 @@ export interface Serializable {
 export interface MapSerializable extends Serializable {
 }
 
-export interface Org extends EntityBaseWithReadableId {
-    displayName: string;
-    thumbnail: string;
-    domain: string;
-    createdBy: User;
-    info: OrgInfo;
-    users: User[];
-}
-
 export interface PlatformIntegration extends EntityBase {
     type: PlatformIntegrationType;
     name: string;
@@ -586,22 +576,6 @@ export interface Lead360 extends EntityBase {
     lastInteractedAt: Date;
     completionPercentage: number;
     ctaClickRate: number;
-}
-
-export interface User extends EntityBase {
-    authId: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-    avatar: string;
-    domainBlacklisted: boolean;
-    belongsToOrg: number;
-    active: boolean;
-    orgs: Org[];
-}
-
-export interface EntityBaseWithReadableId extends EntityBase {
-    rid: string;
 }
 
 export interface EntityBase {
