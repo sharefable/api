@@ -95,6 +95,7 @@ public class CobaltService {
 
     event.payload().put("demo_url", appConfig.getDns() + "/live/demo/" + maybeTour.get().getRid());
     event.payload().put("demo_name", maybeTour.get().getDisplayName());
+    event.payload().put("org", maybeTour.get().belongsToOrg.toString());
     try {
       sendEvent(event, maybeTour.get().getBelongsToOrg().toString());
     } catch (Exception e) {
