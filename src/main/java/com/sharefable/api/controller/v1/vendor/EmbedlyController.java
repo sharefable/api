@@ -27,7 +27,6 @@ public class EmbedlyController {
 
   @RequestMapping(value = Routes.EMBEDLY_EMBED, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
   public Map<String, String> getToken(@RequestParam("url") String url, @RequestParam("format") String format) {
-    System.out.println(">>> format " + format);
     if (!StringUtils.equalsIgnoreCase(format, "json"))
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "format must be json");
 
