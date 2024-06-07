@@ -41,6 +41,10 @@ public class UserService {
     User user = userRepo.findUserByEmail(userClaimFromAuth0.email())
       .orElseGet(() -> createNewUser(userClaimFromAuth0, jwt.getSubject()));
 
+    if (user.getBlocked()) {
+      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "");
+    }
+
     Long orgId = OrgContext.getCurrentOrgId();
     User updatedUser = settingUserBelongsTo(user, orgId);
 
@@ -83,6 +87,7 @@ public class UserService {
       .lastName(StringUtils.substring(user.familyName, 0, 49))
       .domainBlacklisted(!isWorkEmail)
       .active(true)
+      .blocked(false)
       .build();
     sendUserNf(user.email(), newUser.getFirstName(), newUser.getLastName());
     return userRepo.save(newUser);

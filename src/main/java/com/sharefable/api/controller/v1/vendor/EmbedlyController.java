@@ -17,6 +17,7 @@ import java.net.URL;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
+import java.util.Optional;
 
 @RestController
 @RequestMapping(Routes.API_V1)
@@ -26,7 +27,12 @@ public class EmbedlyController {
 
 
   @RequestMapping(value = Routes.EMBEDLY_EMBED, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-  public Map<String, String> getToken(@RequestParam("url") String url, @RequestParam("format") String format) {
+  public Map<String, Object> getToken(
+    @RequestParam("url") String url,
+    @RequestParam("format") String format,
+    @RequestParam("maxwidth") Optional<Integer> maxWidth,
+    @RequestParam("maxheight") Optional<Integer> maxHeight
+  ) {
     if (!StringUtils.equalsIgnoreCase(format, "json"))
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "format must be json");
 
@@ -40,17 +46,25 @@ public class EmbedlyController {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, url + " is not valid URL");
     }
 
+    int width = maxWidth.orElse(1066);
+    int height = maxHeight.orElse(600);
+
     String[] pathArr = StringUtils.split(pUrl.getPath(), "/");
     String demoId = pathArr[pathArr.length - 1];
     String html = String.format("""
          <iframe
          src="https://app.sharefable.com/embed/demo/%s"
-         style="border: 1px solid rgba(0, 0, 0, 0.1); min-height: 360px; min-width: 480px; width: 100%%; height:100%%"
+         height="%d"
+         width="%d"
+         style="border: 1px solid rgba(0, 0, 0, 0.1);"
        />
-      """, demoId);
+      """, demoId, height, width);
 
     return Map.of(
+      "version", "1.0",
       "type", "rich",
+      "height", height,
+      "width", width,
       "provider_name", "Fable",
       "provider_url", "https://sharefable.com/",
       "url", decodedUrl,

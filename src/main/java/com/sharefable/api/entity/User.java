@@ -34,6 +34,8 @@ public class User extends EntityBase {
   @Column(nullable = false)
   private Boolean active = true;
 
+  private Boolean blocked;
+
   @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
   @JoinTable(
     name = "user_org_join",
