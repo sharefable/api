@@ -193,8 +193,8 @@ async function migrateTour(tourRid, stagingDbConn, prodDbConn) {
 }
 
 async function putObject(screenIndex, dest, cachecontrol) {
-    await stagingS3.send(new awsS3.PutObjectCommand({
-        Bucket: 'fable-tour-app-gamma',
+    await prodS3.send(new awsS3.PutObjectCommand({
+        Bucket: 'origin-scdna',
         Key: dest,
         Body: screenIndex,
         ContentType: 'application/json',
@@ -207,8 +207,8 @@ async function modifyCssContentOfProxyAssets(proxyMap) {
     for (const [key, value] of proxyMap) {
         const proxy = proxyMap.get(key);
         if (proxy[0].full_origin_url.includes('.css')) {
-            console.log("Contains css file....", proxy[0].full_origin_url, ">>>>>>", proxy[0].proxy_uri);
-            let data = await getDataFromS3File(PROD_BUCKET, `${SOURCE_S3_PROXY_ASSET_PATH}/${proxy[0].proxy_uri}`, `staging/proxy_asset/${value[0].proxy_uri}`);
+            console.log("Contains css file....", proxy[0].full_origin_url, ">>>>>>", key);
+            let data = await getDataFromS3File(STAGING_BUCKET, `${SOURCE_S3_PROXY_ASSET_PATH}/${key}`, `staging/proxy_asset/${value[0].proxy_uri}`);
             const proxyUris = gatherProxyAssets(data);
 
             if (proxyUris === null || proxyUris.length <= 0) {
@@ -223,7 +223,7 @@ async function modifyCssContentOfProxyAssets(proxyMap) {
                     prodProxyAsset = proxyMap.get(uri);
                     console.log(prodProxyAsset[0]);
                     console.log("URI....................", uri);
-                    const regex = new RegExp(`https:\/\/fable-tour-app-gamma\.s3\.ap-south-1\.amazonaws\.com\/root\/proxy_asset\/${prodProxyAsset[0].proxy_uri}`, 'g');
+                    const regex = new RegExp(`https:\/\/fable-tour-app-gamma\.s3\.ap-south-1\.amazonaws\.com\/root\/proxy_asset\/${uri}`, 'g');
                     console.log("Replacing");
                     data = data.replace(regex, `https://scdna.sharefable.com/root/proxy_asset/${prodProxyAsset[0].proxy_uri}`);
                     console.log("Replaced");
@@ -324,7 +324,7 @@ async function getDataFromS3File(bucketName, path) {
 function gatherProxyAssets(data) {
     const proxyUris = [];
     const proxyAsset = data;
-    const regex = /https:\/\/fable-tour-app-gamma\.s3\.ap-south-1\.amazonaws\.com\/root\/proxy_asset\/[^\s"]*/g;
+    const regex = /https:\/\/fable-tour-app-gamma\.s3\.ap-south-1\.amazonaws\.com\/root\/proxy_asset\/[^\s",)]*/g;
     const matches = proxyAsset.match(regex);
     if (matches === null) return proxyUris;
 
@@ -349,7 +349,7 @@ async function insertProxyAssetToProd(proxyUris, stagingConn, prodConn) {
                                                                FROM asset_proxy
                                                                WHERE proxy_uri = '${proxyUri}'`);
         if (proxyAssetStaging.length <= 0) {
-            console.warn(`WARN proxy assset is found in staging for ${proxyUri}`)
+            console.warn(`WARN proxy assset is not found in staging for ${proxyUri}`)
             continue;
         }
 
@@ -372,7 +372,7 @@ async function insertProxyAssetToProd(proxyUris, stagingConn, prodConn) {
             proxyAssetProd = ifExists;
         }
         if (proxyAssetProd[0].full_origin_url.includes('.css')) {
-            const cssData = await getDataFromS3File("fable-tour-app-gamma", `${SOURCE_S3_PROXY_ASSET_PATH}/${proxyAssetProd[0].proxy_uri}`);
+            const cssData = await getDataFromS3File("fable-tour-app-gamma", `${SOURCE_S3_PROXY_ASSET_PATH}/${proxyUri}`);
             const cssProxyUris = gatherProxyAssets(cssData);
             const cssProxyMap = await insertProxyAssetToProd(cssProxyUris, stagingConn, prodConn);
             for (let [key, value] of cssProxyMap) {
@@ -397,7 +397,7 @@ async function copyAssetsToProd(proxyUriStaging, proxyUriProd) {
         await prodS3.send(copyCommand);
         console.log(`Successfully copied ${PROD_BUCKET}/${proxyUriProd}`);
     } catch (err) {
-        console.error(`Error copying ${PROD_BUCKET}/${proxyUriProd}:`, err);
+        console.error(`Error copying ${STAGING_BUCKET}/${proxyUriProd}:`, err);
     }
 }
 
