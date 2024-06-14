@@ -36,6 +36,7 @@ import java.util.stream.Collectors;
 @Service
 @Slf4j
 public class WorkspaceService extends ServiceBase {
+  private static final String CONFIG_KEY = "Custom_Fields";
   private final OrgRepo orgRepo;
   private final S3Config s3Config;
   private final UserRepo userRepo;
@@ -358,12 +359,7 @@ public class WorkspaceService extends ServiceBase {
   }
 
   private Pair<Optional<Pair<VanityDomain, EntityConfigKV>>, List<VanityDomain>> getDomainIfExists(Long orgId, String apexDomain, String fullDomain) {
-    List<EntityConfigKV> domainConfig = entityConfigKVRepo.findEntityConfigKVSByEntityTypeAndEntityIdAndConfigTypeAndConfigKey(
-      ConfigEntityType.Org,
-      orgId,
-      EntityConfigConfigType.VANITY_DOMAIN,
-      apexDomain
-    );
+    List<EntityConfigKV> domainConfig = getIfEntityConfigExists(orgId, EntityConfigConfigType.VANITY_DOMAIN, apexDomain);
 
     if (domainConfig == null || domainConfig.isEmpty()) return Pair.with(Optional.empty(), List.of());
 
@@ -379,6 +375,16 @@ public class WorkspaceService extends ServiceBase {
     }
 
     return Pair.with(thisDomain, subdomains);
+  }
+
+  @Transactional
+  protected List<EntityConfigKV> getIfEntityConfigExists(Long orgId, EntityConfigConfigType configType, String domain) {
+    return entityConfigKVRepo.findEntityConfigKVSByEntityTypeAndEntityIdAndConfigTypeAndConfigKey(
+      ConfigEntityType.Org,
+      orgId,
+      configType,
+      domain
+    );
   }
 
   @Transactional
@@ -523,5 +529,47 @@ public class WorkspaceService extends ServiceBase {
     conf.setConfigVal(vanityDomain);
     entityConfigKVRepo.save(conf);
     return RespVanityDomain.from(vanityDomain);
+  }
+
+  @Transactional
+  public RespCustomFields addCustomFields(ReqCustomFields req, Long orgId) {
+    List<EntityConfigKV> customFields = getIfEntityConfigExists(orgId, EntityConfigConfigType.CUSTOM_FIELDS, CONFIG_KEY);
+
+    EntityConfigKV entityConfigKV;
+    if (customFields.isEmpty()) {
+      EntityConfigKV config = EntityConfigKV.builder()
+        .entityType(ConfigEntityType.Org)
+        .entityId(orgId)
+        .configType(EntityConfigConfigType.CUSTOM_FIELDS)
+        .configKey(CONFIG_KEY)
+        .configVal(req.customFields())
+        .build();
+      entityConfigKV = entityConfigKVRepo.save(config);
+    } else {
+      entityConfigKV = customFields.get(0);
+    }
+    return RespCustomFields.builder()
+      .customFields(entityConfigKV.getConfigVal())
+      .build();
+  }
+
+  @Transactional
+  public RespCustomFields updateCustomFields(ReqCustomFields req, Long orgId) {
+    List<EntityConfigKV> customFields = getIfEntityConfigExists(orgId, EntityConfigConfigType.CUSTOM_FIELDS, CONFIG_KEY);
+    EntityConfigKV entityConfigKV = customFields.get(0);
+    entityConfigKV.setConfigVal(req.customFields());
+    entityConfigKVRepo.save(entityConfigKV);
+    return RespCustomFields.builder()
+      .customFields(entityConfigKV.getConfigVal())
+      .build();
+  }
+
+  @Transactional
+  public RespCustomFields getCustomFields(Long orgId) {
+    List<EntityConfigKV> customFields = getIfEntityConfigExists(orgId, EntityConfigConfigType.CUSTOM_FIELDS, CONFIG_KEY);
+    EntityConfigKV entityConfigKV = customFields.get(0);
+    return RespCustomFields.builder()
+      .customFields(entityConfigKV.getConfigVal())
+      .build();
   }
 }

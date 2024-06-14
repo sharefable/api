@@ -91,6 +91,9 @@ public interface Routes {
   String NEW_INVITE = __BEHIND_LOGIN__ + "/new/invite";
   String ALL_ORG_FOR_USER = __BEHIND_LOGIN__ + "/orgsfruser";
   String ASSIGN_ORG_TO_USER = __BEHIND_LOGIN__ + "/orgstouser";
+  String CUSTOM_FIELDS = __BEHIND_LOGIN__ + "/custmfield";
+  String UPDATE_FIELDS = __BEHIND_LOGIN__ + "/updtcustmfield";
+  String GET_FIELDS = __BEHIND_LOGIN__ + "/getcustmfield";
 
   /* === Cross service w/o authentication === */
 

@@ -187,4 +187,22 @@ public class WorkspaceController {
     List<RespVanityDomain> resp = wsService.deleteVanityDomain(req, user.getBelongsToOrg(), user);
     return ApiResp.<List<RespVanityDomain>>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
   }
+
+  @RequestMapping(value = Routes.CUSTOM_FIELDS, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+  public ApiResp<RespCustomFields> addCustomFields(@RequestBody ReqCustomFields req, @AuthUser User user) {
+    RespCustomFields resp = wsService.addCustomFields(req, user.getBelongsToOrg());
+    return ApiResp.<RespCustomFields>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
+  }
+
+  @RequestMapping(value = Routes.UPDATE_FIELDS, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+  public ApiResp<RespCustomFields> updateCustomField(@RequestBody ReqCustomFields req, @AuthUser User user) {
+    RespCustomFields resp = wsService.updateCustomFields(req, user.getBelongsToOrg());
+    return ApiResp.<RespCustomFields>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
+  }
+
+  @RequestMapping(value = Routes.GET_FIELDS, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+  public ApiResp<RespCustomFields> getCustomFields(@AuthUser User user) {
+    RespCustomFields resp = wsService.getCustomFields(user.getBelongsToOrg());
+    return ApiResp.<RespCustomFields>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
+  }
 }

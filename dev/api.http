@@ -687,3 +687,35 @@ Content-Type: application/json
     "reason": "Downgraded by customer"
   }
 }
+
+### create custom fields
+POST {{api-host}}/v1/f/custmfield
+Content-Type: application/json
+Authorization: {{auth-header}}
+
+{
+  "customFields": [
+    "name",
+    "space",
+    "done"
+  ]
+}
+
+### update custom fields
+POST {{api-host}}/v1/f/updtcustmfield
+Content-Type: application/json
+Authorization: {{auth-header}}
+
+{
+  "customFields": [
+    "name",
+    "space",
+    "done",
+    "bat"
+  ]
+}
+
+### get custom fields
+GET {{api-host}}/v1/f/getcustmfield
+Content-Type: application/json
+Authorization: {{auth-header}}
