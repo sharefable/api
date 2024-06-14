@@ -535,30 +535,18 @@ public class WorkspaceService extends ServiceBase {
   public RespCustomFields addCustomFields(ReqCustomFields req, Long orgId) {
     List<EntityConfigKV> customFields = getIfEntityConfigExists(orgId, EntityConfigConfigType.CUSTOM_FIELDS, CONFIG_KEY);
 
-    EntityConfigKV entityConfigKV;
+    EntityConfigKV entityConfigKV = new EntityConfigKV();
     if (customFields.isEmpty()) {
-      EntityConfigKV config = EntityConfigKV.builder()
-        .entityType(ConfigEntityType.Org)
-        .entityId(orgId)
-        .configType(EntityConfigConfigType.CUSTOM_FIELDS)
-        .configKey(CONFIG_KEY)
-        .configVal(req.customFields())
-        .build();
-      entityConfigKV = entityConfigKVRepo.save(config);
+      entityConfigKV.setEntityType(ConfigEntityType.Org);
+      entityConfigKV.setEntityId(orgId);
+      entityConfigKV.setConfigType(EntityConfigConfigType.CUSTOM_FIELDS);
+      entityConfigKV.setConfigKey(CONFIG_KEY);
+      entityConfigKV.setConfigVal(req.customFields());
     } else {
       entityConfigKV = customFields.get(0);
+      entityConfigKV.setConfigVal(req.customFields());
     }
-    return RespCustomFields.builder()
-      .customFields(entityConfigKV.getConfigVal())
-      .build();
-  }
-
-  @Transactional
-  public RespCustomFields updateCustomFields(ReqCustomFields req, Long orgId) {
-    List<EntityConfigKV> customFields = getIfEntityConfigExists(orgId, EntityConfigConfigType.CUSTOM_FIELDS, CONFIG_KEY);
-    EntityConfigKV entityConfigKV = customFields.get(0);
-    entityConfigKV.setConfigVal(req.customFields());
-    entityConfigKVRepo.save(entityConfigKV);
+    entityConfigKV = entityConfigKVRepo.save(entityConfigKV);
     return RespCustomFields.builder()
       .customFields(entityConfigKV.getConfigVal())
       .build();
