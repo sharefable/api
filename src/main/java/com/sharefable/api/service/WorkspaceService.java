@@ -36,7 +36,6 @@ import java.util.stream.Collectors;
 @Service
 @Slf4j
 public class WorkspaceService extends ServiceBase {
-  private static final String CONFIG_KEY = "Custom_Fields";
   private final OrgRepo orgRepo;
   private final S3Config s3Config;
   private final UserRepo userRepo;
@@ -359,7 +358,12 @@ public class WorkspaceService extends ServiceBase {
   }
 
   private Pair<Optional<Pair<VanityDomain, EntityConfigKV>>, List<VanityDomain>> getDomainIfExists(Long orgId, String apexDomain, String fullDomain) {
-    List<EntityConfigKV> domainConfig = getIfEntityConfigExists(orgId, EntityConfigConfigType.VANITY_DOMAIN, apexDomain);
+    List<EntityConfigKV> domainConfig = entityConfigKVRepo.findEntityConfigKVSByEntityTypeAndEntityIdAndConfigTypeAndConfigKey(
+      ConfigEntityType.Org,
+      orgId,
+      EntityConfigConfigType.VANITY_DOMAIN,
+      apexDomain
+    );
 
     if (domainConfig == null || domainConfig.isEmpty()) return Pair.with(Optional.empty(), List.of());
 
@@ -375,16 +379,6 @@ public class WorkspaceService extends ServiceBase {
     }
 
     return Pair.with(thisDomain, subdomains);
-  }
-
-  @Transactional
-  protected List<EntityConfigKV> getIfEntityConfigExists(Long orgId, EntityConfigConfigType configType, String domain) {
-    return entityConfigKVRepo.findEntityConfigKVSByEntityTypeAndEntityIdAndConfigTypeAndConfigKey(
-      ConfigEntityType.Org,
-      orgId,
-      configType,
-      domain
-    );
   }
 
   @Transactional
@@ -532,32 +526,55 @@ public class WorkspaceService extends ServiceBase {
   }
 
   @Transactional
-  public RespCustomFields addCustomFields(ReqCustomFields req, Long orgId) {
-    List<EntityConfigKV> customFields = getIfEntityConfigExists(orgId, EntityConfigConfigType.CUSTOM_FIELDS, CONFIG_KEY);
+  public List<RespCustomField> addCustomFields(ReqCreateOrDeleteCustomFields req, Long orgId) {
+    List<EntityConfigKV> existingCustomFields = entityConfigKVRepo.findEntityConfigKVSByEntityTypeAndEntityIdAndConfigTypeAndConfigKeyIn(
+      ConfigEntityType.Org,
+      orgId,
+      EntityConfigConfigType.CUSTOM_FORM_FIELDS,
+      req.customFields()
+    );
 
-    EntityConfigKV entityConfigKV = new EntityConfigKV();
-    if (customFields.isEmpty()) {
+    Set<String> fieldsTobeAdded = req.customFields();
+    for (EntityConfigKV field : existingCustomFields) {
+      fieldsTobeAdded.remove(field.getConfigKey());
+    }
+
+
+    List<EntityConfigKV> configs = fieldsTobeAdded.stream().map(field -> {
+      EntityConfigKV entityConfigKV = new EntityConfigKV();
       entityConfigKV.setEntityType(ConfigEntityType.Org);
       entityConfigKV.setEntityId(orgId);
-      entityConfigKV.setConfigType(EntityConfigConfigType.CUSTOM_FIELDS);
-      entityConfigKV.setConfigKey(CONFIG_KEY);
-      entityConfigKV.setConfigVal(req.customFields());
-    } else {
-      entityConfigKV = customFields.get(0);
-      entityConfigKV.setConfigVal(req.customFields());
-    }
-    entityConfigKV = entityConfigKVRepo.save(entityConfigKV);
-    return RespCustomFields.builder()
-      .customFields(entityConfigKV.getConfigVal())
-      .build();
+      entityConfigKV.setConfigType(EntityConfigConfigType.CUSTOM_FORM_FIELDS);
+      entityConfigKV.setConfigKey(field);
+      entityConfigKV.setConfigVal(null);
+      return entityConfigKV;
+    }).toList();
+
+    entityConfigKVRepo.saveAll(configs);
+    return getAllCustomFields(orgId);
   }
 
   @Transactional
-  public RespCustomFields getCustomFields(Long orgId) {
-    List<EntityConfigKV> customFields = getIfEntityConfigExists(orgId, EntityConfigConfigType.CUSTOM_FIELDS, CONFIG_KEY);
-    EntityConfigKV entityConfigKV = customFields.get(0);
-    return RespCustomFields.builder()
-      .customFields(entityConfigKV.getConfigVal())
-      .build();
+  public List<RespCustomField> getAllCustomFields(Long orgId) {
+    List<EntityConfigKV> customFields = entityConfigKVRepo.findEntityConfigKVSByEntityTypeAndEntityIdAndConfigType(
+      ConfigEntityType.Org,
+      orgId,
+      EntityConfigConfigType.CUSTOM_FORM_FIELDS
+    );
+
+    return customFields.stream().map(RespCustomField::from).toList();
+  }
+
+  @Transactional
+  public List<RespCustomField> deleteCustomFields(ReqCreateOrDeleteCustomFields req, Long orgId) {
+    List<EntityConfigKV> existingCustomFields = entityConfigKVRepo.findEntityConfigKVSByEntityTypeAndEntityIdAndConfigTypeAndConfigKeyIn(
+      ConfigEntityType.Org,
+      orgId,
+      EntityConfigConfigType.CUSTOM_FORM_FIELDS,
+      req.customFields()
+    );
+
+    entityConfigKVRepo.deleteAll(existingCustomFields);
+    return getAllCustomFields(orgId);
   }
 }

@@ -689,20 +689,33 @@ Content-Type: application/json
 }
 
 ### create custom fields
-POST {{api-host}}/v1/f/custmfield
+POST {{api-host}}/v1/f/addcfields
 Content-Type: application/json
 Authorization: {{auth-header}}
 
 {
   "customFields": [
-    "name",
-    "space",
-    "done"
+    "first_name",
+    "email",
+    "phone"
+  ]
+}
+
+### delete custom fields
+POST {{api-host}}/v1/f/delcfields
+Content-Type: application/json
+Authorization: {{auth-header}}
+
+{
+  "customFields": [
+    "first_name",
+    "family_name",
+    "phone"
   ]
 }
 
 
 ### get custom fields
-GET {{api-host}}/v1/f/getcustmfield
+GET {{api-host}}/v1/f/cfields
 Content-Type: application/json
 Authorization: {{auth-header}}
