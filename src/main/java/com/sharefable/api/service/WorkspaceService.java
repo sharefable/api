@@ -6,10 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sharefable.api.common.*;
 import com.sharefable.api.config.AppSettings;
 import com.sharefable.api.config.S3Config;
-import com.sharefable.api.entity.ApiKey;
-import com.sharefable.api.entity.EntityConfigKV;
-import com.sharefable.api.entity.Org;
-import com.sharefable.api.entity.User;
+import com.sharefable.api.entity.*;
 import com.sharefable.api.repo.*;
 import com.sharefable.api.service.vendor.SlackMsgService;
 import com.sharefable.api.transport.InviteCode;
@@ -46,6 +43,8 @@ public class WorkspaceService extends ServiceBase {
   private final SlackMsgService slackMsgService;
   private final EntityConfigKVRepo entityConfigKVRepo;
   private final AwsAmplifyCustomDomainService customDomainService;
+  private final EntityConfigService entityConfigService;
+  private final AppSettings settings;
   private final ObjectMapper mapper = new ObjectMapper();
 
   @Autowired
@@ -61,7 +60,7 @@ public class WorkspaceService extends ServiceBase {
                           ApiKeyRepo apiKeyRepo,
                           SlackMsgService slackMsgService,
                           EntityConfigKVRepo entityConfigKVRepo,
-                          AwsAmplifyCustomDomainService customDomainService) {
+                          AwsAmplifyCustomDomainService customDomainService, EntityConfigService entityConfigService) {
     super(settings, s3Service, s3Config, screenRepo, tourRepo);
     this.orgRepo = orgRepo;
     this.userRepo = userRepo;
@@ -70,9 +69,11 @@ public class WorkspaceService extends ServiceBase {
     this.userService = userService;
     this.nfHookService = nfHookService;
     this.apiKeyRepo = apiKeyRepo;
+    this.settings = settings;
     this.slackMsgService = slackMsgService;
     this.entityConfigKVRepo = entityConfigKVRepo;
     this.customDomainService = customDomainService;
+    this.entityConfigService = entityConfigService;
   }
 
   // is in the format test CNAME d3uxmturbrrjns.cloudfront.net
@@ -108,6 +109,18 @@ public class WorkspaceService extends ServiceBase {
     }
     Org org = orgBuilder.build();
     Org savedOrg = orgRepo.save(org);
+
+    uploadTemplateFileToS3(savedOrg.getId().toString(), DATA_FILE_TYPE.GLOBAL_OPTS);
+    String globalOpts = settings.getGlobalOpts();
+
+    EntityConfigKV config = EntityConfigKV.builder()
+      .entityType(ConfigEntityType.Org)
+      .entityId(savedOrg.getId())
+      .configType(EntityConfigConfigType.GLOBAL_OPTS)
+      .configKey("GLOBAL OPTS")
+      .configVal(globalOpts)
+      .build();
+    entityConfigKVRepo.save(config);
 
     nfHookService.sendNotification(NfEvents.NEW_ORG_CREATED, Map.of("id", savedOrg.getId().toString()));
 
@@ -188,6 +201,25 @@ public class WorkspaceService extends ServiceBase {
     return respUser;
   }
 
+  @Transactional
+  public RespTour updateGlobalOpts(ReqRecordEdit body, User user) {
+    Tour tour = getEntityByRIdWithAuthValidation(Tour.class, body.rid(), user);
+    RespTour respTour = RespTour.from(tour);
+
+    uploadDataFileToS3(
+      body.editData(),
+      user.getBelongsToOrg().toString(),
+      S3Config.getEntityFiles().globalOptsDataFile(),
+      S3Config.AssetType.UserGenerated);
+
+    EntityConfigKV entityConfigKV = entityConfigService.getEntityConfig(ConfigEntityType.Org, user.getBelongsToOrg(), EntityConfigConfigType.GLOBAL_OPTS);
+    entityConfigKV.setConfigVal(body.editData());
+    EntityConfigKV savedConfig = entityConfigKVRepo.save(entityConfigKV);
+    respTour.setGlobalOpts(savedConfig.getConfigVal());
+
+    return respTour;
+  }
+
   public void getCommonConfig(RespCommonConfig.RespCommonConfigBuilder builder) {
     S3Config.PathConfigForClient pathConfig = s3Config.getPathConfigForClient();
     S3Config.EntityFilesConfig entityFilesConfig = S3Config.getEntityFiles();
@@ -196,13 +228,15 @@ public class WorkspaceService extends ServiceBase {
       .screenAssetPath(pathConfig.screenAsset())
       .tourAssetPath(pathConfig.tourAsset())
       .pubTourAssetPath(pathConfig.tourPublishedAsset())
+      .globalOptsAssetPath(pathConfig.orgGlobalOpts())
       // Although we have now tourDataFile and screenDataFile treated differently when it comes to cache policy,
       // in client side we send dataFileName as index.json
       // In this case both tourDataFile and screenDataFile is same
       .dataFileName(entityFilesConfig.tourDataFile().filename())
       .loaderFileName(entityFilesConfig.loaderFile().filename())
       .editFileName(entityFilesConfig.editFile().filename())
-      .manifestFileName(entityFilesConfig.manifestFile().filename());
+      .manifestFileName(entityFilesConfig.manifestFile().filename())
+      .globalOptsFileName(entityFilesConfig.globalOptsDataFile().filename());
   }
 
   public RespUploadUrl getPreSignedUrlToUploadFile(User user, String contentType, Optional<String> extension) {
@@ -577,4 +611,5 @@ public class WorkspaceService extends ServiceBase {
     entityConfigKVRepo.deleteAll(existingCustomFields);
     return getAllCustomFields(orgId);
   }
+
 }

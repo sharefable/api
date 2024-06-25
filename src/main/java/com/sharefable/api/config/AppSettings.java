@@ -30,6 +30,7 @@ public class AppSettings {
   private final ObjectMapper mapper = new ObjectMapper();
   private SchemaVersion currentSchemaVersion;
   private String onboardingTourIds;
+  private String globalOpts;
   private boolean isMigrationFlatSet;
   private boolean isDataEntryFlagSet;
   private int maxSSLCertPerClusterLimit;
@@ -65,6 +66,7 @@ public class AppSettings {
 
     currentSchemaVersion = SchemaVersion.of(hm.get("CURRENT_SCHEMA_VERSION"));
     onboardingTourIds = hm.getOrDefault("ONBOARDING_TOUR_IDS", "");
+    globalOpts = hm.getOrDefault("GLOBAL_OPTS", null);
 
     try {
       TypeReference<Map<String, Object>> typeRef = new TypeReference<>() {

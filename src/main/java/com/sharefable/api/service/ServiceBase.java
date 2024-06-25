@@ -34,6 +34,7 @@ public abstract class ServiceBase implements DefaultThumbnail {
   private static final String PATH_TO_SCHEMA_FILE_FOR_TOUR_INDEX = "/data-schema/v=%s/tour/index.json";
   private static final String PATH_TO_SCHEMA_FILE_FOR_TOUR_LOADER = "/data-schema/v=%s/tour/loader.json";
   private static final String PATH_TO_SCHEMA_FILE_FOR_SCREEN_EDIT = "/data-schema/v=%s/screen/edits.json";
+  private static final String PATH_TO_SCHEMA_FILE_FOR_GLOBAL_OPTS = "/data-schema/v=%s/tour/global_opts.json";
 
   private final S3Service s3Service;
   private final S3Config s3Config;
@@ -95,6 +96,12 @@ public abstract class ServiceBase implements DefaultThumbnail {
         String.format(PATH_TO_SCHEMA_FILE_FOR_SCREEN_EDIT, schemaVersion),
         S3Config.AssetType.Screen,
         S3Config.getEntityFiles().editFile()
+      );
+
+      case GLOBAL_OPTS -> new TemplateFile(
+        String.format(PATH_TO_SCHEMA_FILE_FOR_GLOBAL_OPTS, schemaVersion),
+        S3Config.AssetType.UserGenerated,
+        S3Config.getEntityFiles().globalOptsDataFile()
       );
     };
   }
@@ -169,7 +176,8 @@ public abstract class ServiceBase implements DefaultThumbnail {
   public enum DATA_FILE_TYPE {
     TOUR_INDEX,
     TOUR_LOADER,
-    SCREEN_EDIT
+    SCREEN_EDIT,
+    GLOBAL_OPTS
   }
 
   public record TemplateFile(String fromPath, S3Config.AssetType type, S3Config.FileConfig toFile) {

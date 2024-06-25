@@ -205,4 +205,10 @@ public class WorkspaceController {
     List<RespCustomField> resp = wsService.getAllCustomFields(user.getBelongsToOrg());
     return ApiResp.<List<RespCustomField>>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
   }
+
+  @RequestMapping(value = Routes.RECORD_GLOBAL_OPTS_EDIT, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+  public ApiResp<RespTour> recordGlobalOptsEdit(@RequestBody ReqRecordEdit body, @AuthUser User user) {
+    RespTour resp = wsService.updateGlobalOpts(body, user);
+    return ApiResp.<RespTour>builder().data(resp).build();
+  }
 }

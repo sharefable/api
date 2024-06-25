@@ -17,9 +17,11 @@ public class RespCommonConfig extends ResponseBase {
   private String screenAssetPath;
   private String tourAssetPath;
   private String pubTourAssetPath;
+  private String globalOptsAssetPath;
   private String dataFileName;
   private String loaderFileName;
   private String editFileName;
   private String manifestFileName;
+  private String globalOptsFileName;
   private SchemaVersion latestSchemaVersion;
 }
