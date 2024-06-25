@@ -4,8 +4,8 @@ import com.sharefable.api.common.ConfigEntityType;
 import com.sharefable.api.common.EntityConfigConfigType;
 import com.sharefable.api.entity.EntityConfigKV;
 import com.sharefable.api.repo.EntityConfigKVRepo;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,14 +13,10 @@ import java.util.List;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class EntityConfigService {
 
   private final EntityConfigKVRepo entityConfigKVRepo;
-
-  @Autowired
-  public EntityConfigService(EntityConfigKVRepo entityConfigKVRepo) {
-    this.entityConfigKVRepo = entityConfigKVRepo;
-  }
 
   @Transactional(readOnly = true)
   public EntityConfigKV getEntityConfig(ConfigEntityType configEntityType, Long entityId, EntityConfigConfigType configType) {
