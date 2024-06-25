@@ -77,8 +77,7 @@ public class TourService extends ServiceBase {
   @Transactional
   public List<RespTour> getAllToursForOrg(Long orgId, TourDeleted deleted) {
     List<Tour> tours = tourRepo.findAllByBelongsToOrgAndDeletedEqualsOrderByUpdatedAtDesc(orgId, deleted);
-    EntityConfigKV entityConfigKV = getEntityConfigKVForGlobalOpts(orgId);
-    return tours.stream().map(tour -> RespTour.from(tour, entityConfigKV)).collect(Collectors.toList());
+    return tours.stream().map(RespTour::from).collect(Collectors.toList());
   }
 
   @Transactional
@@ -110,19 +109,26 @@ public class TourService extends ServiceBase {
 
   @Transactional(readOnly = true)
   public RespTour getTourByRid(String rid, boolean shouldGetScreens, boolean shouldGetDeletedTour) {
-    Optional<Tour> maybeTour = tourRepo.findByRidAndDeletedEquals(rid, shouldGetDeletedTour ? TourDeleted.DELETED : TourDeleted.ACTIVE);
-    if (maybeTour.isEmpty()) {
+
+    Optional<TourWithConfig> maybeTourWithConfig = tourRepo.findTourWithConfigByRidAndDeleted(rid, shouldGetDeletedTour ? TourDeleted.DELETED : TourDeleted.ACTIVE);
+    if (maybeTourWithConfig.isEmpty()) {
       log.error("Can't get tour by rid {}", rid);
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Not found");
     }
-    EntityConfigKV entityConfigKV = getEntityConfigKVForGlobalOpts(maybeTour.get().getBelongsToOrg());
+    TourWithConfig tourWithConfig = maybeTourWithConfig.get();
+    Tour tour = tourWithConfig.getTour();
+    if (tour == null) {
+      log.error("Can't get tour by rid {}", rid);
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Not found");
+    }
+    EntityConfigKV entityConfigKV = tourWithConfig.getEntityConfigKV();
+
     if (shouldGetScreens) {
-      Tour tour = maybeTour.get();
       Set<Screen> screens = tour.getScreens();
       tour.setScreens(screens);
       return RespTourWithScreens.from(tour, entityConfigKV);
     }
-    return RespTour.from(maybeTour.get(), entityConfigKV);
+    return RespTour.from(tour, entityConfigKV);
   }
 
   @Transactional
@@ -137,8 +143,7 @@ public class TourService extends ServiceBase {
 
     tour.setUpdatedAt(Utils.getCurrentUtcTimestamp());
     Tour updatedTour = tourRepo.save(tour);
-    EntityConfigKV entityConfigKV = getEntityConfigKVForGlobalOpts(updatedTour.getBelongsToOrg());
-    return RespTour.from(updatedTour, entityConfigKV);
+    return RespTour.from(updatedTour);
   }
 
   @Transactional
@@ -156,8 +161,8 @@ public class TourService extends ServiceBase {
         uploadTourManifestToS3(updatedTour);
         modifyPublishedTourEntityPath(oldRid, tour.getRid());
       }
-      EntityConfigKV entityConfigKV = getEntityConfigKVForGlobalOpts(updatedTour.getBelongsToOrg());
-      return RespTour.from(updatedTour, entityConfigKV);
+
+      return RespTour.from(updatedTour);
     } catch (Exception e) {
       log.error("Error while trying to publish tour", e);
       throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while trying to rename the tour");
@@ -475,8 +480,7 @@ public class TourService extends ServiceBase {
     body.responsive().ifPresent(tour::setResponsive);
     body.responsive2().ifPresent(tour::setResponsive2);
     Tour savedTour = tourRepo.save(tour);
-    EntityConfigKV entityConfigKV = getEntityConfigKVForGlobalOpts(savedTour.getBelongsToOrg());
-    return RespTour.from(savedTour, entityConfigKV);
+    return RespTour.from(savedTour);
   }
 
   @Transactional
@@ -494,10 +498,13 @@ public class TourService extends ServiceBase {
   }
 
   public RespTour getTourById(Long id) {
-    Optional<Tour> maybeTour = tourRepo.findById(id);
-    if (maybeTour.isEmpty()) return null;
-    EntityConfigKV entityConfigKV = getEntityConfigKVForGlobalOpts(maybeTour.get().getBelongsToOrg());
-    return maybeTour.map(tour -> RespTour.from(tour, entityConfigKV)).orElse(null);
+    Optional<TourWithConfig> tourWithConfigById = tourRepo.findTourWithConfigById(id);
+    if (tourWithConfigById.isEmpty()) return null;
+    TourWithConfig tourWithConfig = tourWithConfigById.get();
+    Tour tour = tourWithConfig.getTour();
+    if (tour == null) return null;
+    EntityConfigKV entityConfigKV = tourWithConfig.getEntityConfigKV();
+    return RespTour.from(tour, entityConfigKV);
   }
 
   @Transactional

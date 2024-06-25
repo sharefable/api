@@ -27,7 +27,6 @@ public class S3Config {
   private static final String EDIT_FILE_NAME = "edits.json";
   private static final String LOADER_FILE_NAME = "loader.json";
   private static final String IMAGE_FILE_NAME = "index.img";
-  private static final String GLOBAL_OPTS_FILE_NAME = "global_opts.json";
   private static final String LEAD_ACTIVITY_FILE_NAME = "ule.json";
   private static final String PUBLISHED_DATA_FILE_NAME = "%d_index.json";
   private static final String PUBLISHED_EDIT_FILE_NAME = "%d_edits.json";
@@ -61,8 +60,7 @@ public class S3Config {
       new FileConfig(PUBLISHED_LOADER_FILE_NAME, DATA_FILE_CACHE_POLICY.Cache, String::format), // always cache published loader file
       new FileConfig(PUBLISHED_TOUR_ENTITY_FILE_NAME, DATA_FILE_CACHE_POLICY.StaleOk), // cache with revalidate tour entity file
       new FileConfig(MANIFEST_FILE, DATA_FILE_CACHE_POLICY.NoCache),
-      new FileConfig(LEAD_ACTIVITY_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache),
-      new FileConfig(GLOBAL_OPTS_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache));
+      new FileConfig(LEAD_ACTIVITY_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache));
   }
 
   public static String getCachePolicyStr(DATA_FILE_CACHE_POLICY policy) {
@@ -96,8 +94,7 @@ public class S3Config {
       AssetFilePath.from(assetFilePath, getPrefixPath(AssetType.Screen, "")).getS3UriToFile(),
       AssetFilePath.from(assetFilePath, getPrefixPath(AssetType.Tour, "")).getS3UriToFile(),
       AssetFilePath.from(assetFilePath, getPrefixPath(AssetType.PublishedTour, "")).getS3UriToFile(),
-      AssetFilePath.from(assetFilePath, getPrefixPath(AssetType.Analytics, "")).getS3UriToFile(),
-      AssetFilePath.from(assetFilePath, getPrefixPath(AssetType.UserGenerated, "")).getS3UriToFile()
+      AssetFilePath.from(assetFilePath, getPrefixPath(AssetType.Analytics, "")).getS3UriToFile()
     );
   }
 
@@ -149,8 +146,7 @@ public class S3Config {
     String screenAsset,
     String tourAsset,
     String tourPublishedAsset,
-    String leadAnalytics,
-    String orgGlobalOpts) {
+    String leadAnalytics) {
   }
 
   public static class FileConfig {
@@ -194,7 +190,6 @@ public class S3Config {
     FileConfig publishedLoaderFile,
     FileConfig publishedTourEntityFile,
     FileConfig manifestFile,
-    FileConfig leadActivityDataFile,
-    FileConfig globalOptsDataFile) {
+    FileConfig leadActivityDataFile) {
   }
 }

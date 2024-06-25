@@ -11,6 +11,7 @@ import com.sharefable.api.repo.*;
 import com.sharefable.api.service.vendor.SlackMsgService;
 import com.sharefable.api.transport.InviteCode;
 import com.sharefable.api.transport.NfEvents;
+import com.sharefable.api.transport.SchemaVersion;
 import com.sharefable.api.transport.req.*;
 import com.sharefable.api.transport.resp.*;
 import io.sentry.Sentry;
@@ -110,15 +111,15 @@ public class WorkspaceService extends ServiceBase {
     Org org = orgBuilder.build();
     Org savedOrg = orgRepo.save(org);
 
-    uploadTemplateFileToS3(savedOrg.getId().toString(), DATA_FILE_TYPE.GLOBAL_OPTS);
-    String globalOpts = settings.getGlobalOpts();
+    SchemaVersion currentSchemaVersion = settings.getCurrentSchemaVersion();
+    String fileContent = getFileContent(String.format("/data-schema/v=%s/tour/global_opts.json", currentSchemaVersion.toValue()));
 
     EntityConfigKV config = EntityConfigKV.builder()
       .entityType(ConfigEntityType.Org)
       .entityId(savedOrg.getId())
       .configType(EntityConfigConfigType.GLOBAL_OPTS)
       .configKey("GLOBAL OPTS")
-      .configVal(globalOpts)
+      .configVal(fileContent)
       .build();
     entityConfigKVRepo.save(config);
 
@@ -206,12 +207,6 @@ public class WorkspaceService extends ServiceBase {
     Tour tour = getEntityByRIdWithAuthValidation(Tour.class, body.rid(), user);
     RespTour respTour = RespTour.from(tour);
 
-    uploadDataFileToS3(
-      body.editData(),
-      user.getBelongsToOrg().toString(),
-      S3Config.getEntityFiles().globalOptsDataFile(),
-      S3Config.AssetType.UserGenerated);
-
     EntityConfigKV entityConfigKV = entityConfigService.getEntityConfig(ConfigEntityType.Org, user.getBelongsToOrg(), EntityConfigConfigType.GLOBAL_OPTS);
     entityConfigKV.setConfigVal(body.editData());
     EntityConfigKV savedConfig = entityConfigKVRepo.save(entityConfigKV);
@@ -228,15 +223,13 @@ public class WorkspaceService extends ServiceBase {
       .screenAssetPath(pathConfig.screenAsset())
       .tourAssetPath(pathConfig.tourAsset())
       .pubTourAssetPath(pathConfig.tourPublishedAsset())
-      .globalOptsAssetPath(pathConfig.orgGlobalOpts())
       // Although we have now tourDataFile and screenDataFile treated differently when it comes to cache policy,
       // in client side we send dataFileName as index.json
       // In this case both tourDataFile and screenDataFile is same
       .dataFileName(entityFilesConfig.tourDataFile().filename())
       .loaderFileName(entityFilesConfig.loaderFile().filename())
       .editFileName(entityFilesConfig.editFile().filename())
-      .manifestFileName(entityFilesConfig.manifestFile().filename())
-      .globalOptsFileName(entityFilesConfig.globalOptsDataFile().filename());
+      .manifestFileName(entityFilesConfig.manifestFile().filename());
   }
 
   public RespUploadUrl getPreSignedUrlToUploadFile(User user, String contentType, Optional<String> extension) {

@@ -34,7 +34,6 @@ public abstract class ServiceBase implements DefaultThumbnail {
   private static final String PATH_TO_SCHEMA_FILE_FOR_TOUR_INDEX = "/data-schema/v=%s/tour/index.json";
   private static final String PATH_TO_SCHEMA_FILE_FOR_TOUR_LOADER = "/data-schema/v=%s/tour/loader.json";
   private static final String PATH_TO_SCHEMA_FILE_FOR_SCREEN_EDIT = "/data-schema/v=%s/screen/edits.json";
-  private static final String PATH_TO_SCHEMA_FILE_FOR_GLOBAL_OPTS = "/data-schema/v=%s/tour/global_opts.json";
 
   private final S3Service s3Service;
   private final S3Config s3Config;
@@ -97,12 +96,6 @@ public abstract class ServiceBase implements DefaultThumbnail {
         S3Config.AssetType.Screen,
         S3Config.getEntityFiles().editFile()
       );
-
-      case GLOBAL_OPTS -> new TemplateFile(
-        String.format(PATH_TO_SCHEMA_FILE_FOR_GLOBAL_OPTS, schemaVersion),
-        S3Config.AssetType.UserGenerated,
-        S3Config.getEntityFiles().globalOptsDataFile()
-      );
     };
   }
 
@@ -117,13 +110,21 @@ public abstract class ServiceBase implements DefaultThumbnail {
   @Transactional(propagation = Propagation.MANDATORY)
   public AssetFilePath uploadTemplateFileToS3(String prefixHash, DATA_FILE_TYPE type) {
     TemplateFile tFile = getTemplateFileLocFor(type);
-    try (InputStream resourceAsStream = getClass().getResourceAsStream(tFile.fromPath())) {
+    try {
+      String fileContent = getFileContent(tFile.fromPath());
+      return uploadDataFileToS3(fileContent, prefixHash, tFile.toFile(), tFile.type());
+    } catch (Exception e) {
+      throw new RuntimeException(e);
+    }
+  }
+
+  public String getFileContent(String path) {
+    try (InputStream resourceAsStream = getClass().getResourceAsStream(path)) {
       if (resourceAsStream == null) {
-        log.error("No default data file is present while creating tour. Can't find schema file with path = {}", tFile.fromPath);
+        log.error("No default data file is present while creating tour. Can't find schema file with path = {}", path);
         throw new RuntimeException("Can't find schema file");
       }
-      String fileContent = IOUtils.toString(resourceAsStream, StandardCharsets.UTF_8);
-      return uploadDataFileToS3(fileContent, prefixHash, tFile.toFile(), tFile.type());
+      return IOUtils.toString(resourceAsStream, StandardCharsets.UTF_8);
     } catch (IOException e) {
       throw new RuntimeException(e);
     }
@@ -177,7 +178,6 @@ public abstract class ServiceBase implements DefaultThumbnail {
     TOUR_INDEX,
     TOUR_LOADER,
     SCREEN_EDIT,
-    GLOBAL_OPTS
   }
 
   public record TemplateFile(String fromPath, S3Config.AssetType type, S3Config.FileConfig toFile) {
