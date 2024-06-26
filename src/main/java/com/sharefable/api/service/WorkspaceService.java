@@ -6,12 +6,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sharefable.api.common.*;
 import com.sharefable.api.config.AppSettings;
 import com.sharefable.api.config.S3Config;
-import com.sharefable.api.entity.*;
+import com.sharefable.api.entity.ApiKey;
+import com.sharefable.api.entity.EntityConfigKV;
+import com.sharefable.api.entity.Org;
+import com.sharefable.api.entity.User;
 import com.sharefable.api.repo.*;
 import com.sharefable.api.service.vendor.SlackMsgService;
 import com.sharefable.api.transport.InviteCode;
 import com.sharefable.api.transport.NfEvents;
-import com.sharefable.api.transport.SchemaVersion;
 import com.sharefable.api.transport.req.*;
 import com.sharefable.api.transport.resp.*;
 import io.sentry.Sentry;
@@ -111,15 +113,14 @@ public class WorkspaceService extends ServiceBase {
     Org org = orgBuilder.build();
     Org savedOrg = orgRepo.save(org);
 
-    SchemaVersion currentSchemaVersion = settings.getCurrentSchemaVersion();
-    String fileContent = getFileContent(String.format("/data-schema/v=%s/tour/global_opts.json", currentSchemaVersion.toValue()));
+    Object globalOpts = settings.getGlobalOpts();
 
     EntityConfigKV config = EntityConfigKV.builder()
       .entityType(ConfigEntityType.Org)
       .entityId(savedOrg.getId())
       .configType(EntityConfigConfigType.GLOBAL_OPTS)
       .configKey("GLOBAL OPTS")
-      .configVal(fileContent)
+      .configVal(globalOpts)
       .build();
     entityConfigKVRepo.save(config);
 
@@ -203,16 +204,18 @@ public class WorkspaceService extends ServiceBase {
   }
 
   @Transactional
-  public RespTour updateGlobalOpts(ReqRecordEdit body, User user) {
-    Tour tour = getEntityByRIdWithAuthValidation(Tour.class, body.rid(), user);
-    RespTour respTour = RespTour.from(tour);
-
+  public RespGlobalOpts updateGlobalOpts(ReqUpdateGlobalOpts body, User user) {
     EntityConfigKV entityConfigKV = entityConfigService.getEntityConfig(ConfigEntityType.Org, user.getBelongsToOrg(), EntityConfigConfigType.GLOBAL_OPTS);
     entityConfigKV.setConfigVal(body.editData());
-    EntityConfigKV savedConfig = entityConfigKVRepo.save(entityConfigKV);
-    respTour.setGlobalOpts(savedConfig.getConfigVal());
+    EntityConfigKV savedEntityConfigKv = entityConfigKVRepo.save(entityConfigKV);
 
-    return respTour;
+    return RespGlobalOpts.builder().globalOpts(savedEntityConfigKv.getConfigVal()).build();
+  }
+
+  @Transactional
+  public RespGlobalOpts getGlobalOpts(User user) {
+    EntityConfigKV entityConfigKV = entityConfigService.getEntityConfig(ConfigEntityType.Org, user.getBelongsToOrg(), EntityConfigConfigType.GLOBAL_OPTS);
+    return RespGlobalOpts.builder().globalOpts(entityConfigKV.getConfigVal()).build();
   }
 
   public void getCommonConfig(RespCommonConfig.RespCommonConfigBuilder builder) {

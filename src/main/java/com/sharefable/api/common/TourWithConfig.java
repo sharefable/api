@@ -1,4 +1,4 @@
-package com.sharefable.api.transport;
+package com.sharefable.api.common;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.sharefable.api.entity.EntityConfigKV;
@@ -7,14 +7,11 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
-import lombok.experimental.SuperBuilder;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @ToString
-@SuperBuilder(toBuilder = true)
-@GenerateTSDef
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class TourWithConfig {
   private Tour tour;

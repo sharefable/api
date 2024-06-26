@@ -1,8 +1,9 @@
 package com.sharefable.api.repo;
 
+import com.sharefable.api.common.EntityConfigConfigType;
+import com.sharefable.api.common.TourWithConfig;
 import com.sharefable.api.entity.Tour;
 import com.sharefable.api.transport.TourDeleted;
-import com.sharefable.api.transport.TourWithConfig;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
@@ -20,17 +21,17 @@ public interface TourRepo extends CrudRepository<Tour, Long> {
 
   Optional<Tour> findByRidAndDeletedEquals(String rid, TourDeleted deleted);
 
-  @Query("SELECT new com.sharefable.api.transport.TourWithConfig(t, e) " +
+  @Query("SELECT new com.sharefable.api.common.TourWithConfig(t, e) " +
     "FROM Tour t " +
     "JOIN EntityConfigKV e ON t.belongsToOrg = e.entityId " +
-    "WHERE t.rid = :rid AND t.deleted = :deleted")
-  Optional<TourWithConfig> findTourWithConfigByRidAndDeleted(String rid, TourDeleted deleted);
+    "WHERE t.rid = :rid AND t.deleted = :deleted AND e.configType = :type")
+  Optional<TourWithConfig> findTourWithConfigByRidAndDeleted(String rid, TourDeleted deleted, EntityConfigConfigType type);
 
-  @Query("SELECT new com.sharefable.api.transport.TourWithConfig(t, e) " +
+  @Query(value = "SELECT new com.sharefable.api.common.TourWithConfig(t, e) " +
     "FROM Tour t " +
     "JOIN EntityConfigKV e ON t.belongsToOrg = e.entityId " +
-    "WHERE t.id = :id")
-  Optional<TourWithConfig> findTourWithConfigById(Long id);
+    "WHERE t.id = :id AND e.configType = :type")
+  Optional<TourWithConfig> findTourWithConfigById(Long id, EntityConfigConfigType type);
 
   List<Tour> findAllByIdIn(List<Long> id);
 

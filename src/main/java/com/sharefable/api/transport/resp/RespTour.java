@@ -40,6 +40,7 @@ public class RespTour extends ResponseBase {
   private Boolean responsive;
   private Responsiveness responsive2;
   private TourDeleted deleted;
+  @OptionalPropInTS
   private Object globalOpts;
   @OptionalPropInTS
   private TourSettings settings;
@@ -65,7 +66,7 @@ public class RespTour extends ResponseBase {
 
   public static RespTour from(Tour tour, EntityConfigKV entityConfigKV) {
     RespTour resp = RespTour.from(tour);
-    resp.setGlobalOpts(entityConfigKV != null ? entityConfigKV.getConfigVal() : null);
+    resp.setGlobalOpts(entityConfigKV.getConfigVal());
     return resp;
   }
 

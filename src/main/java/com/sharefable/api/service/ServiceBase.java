@@ -110,26 +110,17 @@ public abstract class ServiceBase implements DefaultThumbnail {
   @Transactional(propagation = Propagation.MANDATORY)
   public AssetFilePath uploadTemplateFileToS3(String prefixHash, DATA_FILE_TYPE type) {
     TemplateFile tFile = getTemplateFileLocFor(type);
-    try {
-      String fileContent = getFileContent(tFile.fromPath());
-      return uploadDataFileToS3(fileContent, prefixHash, tFile.toFile(), tFile.type());
-    } catch (Exception e) {
-      throw new RuntimeException(e);
-    }
-  }
-
-  public String getFileContent(String path) {
-    try (InputStream resourceAsStream = getClass().getResourceAsStream(path)) {
+    try (InputStream resourceAsStream = getClass().getResourceAsStream(tFile.fromPath())) {
       if (resourceAsStream == null) {
-        log.error("No default data file is present while creating tour. Can't find schema file with path = {}", path);
+        log.error("No default data file is present while creating tour. Can't find schema file with path = {}", tFile.fromPath());
         throw new RuntimeException("Can't find schema file");
       }
-      return IOUtils.toString(resourceAsStream, StandardCharsets.UTF_8);
+      String fileContent = IOUtils.toString(resourceAsStream, StandardCharsets.UTF_8);
+      return uploadDataFileToS3(fileContent, prefixHash, tFile.toFile(), tFile.type());
     } catch (IOException e) {
       throw new RuntimeException(e);
     }
   }
-
 
   public AssetFilePath uploadDataFileToS3(String content, String prefixHash, S3Config.FileConfig config, S3Config.AssetType assetType) {
     AssetFilePath assetFilePath = s3Config.getQualifiedPathFor(assetType, prefixHash, config.filename());

@@ -73,7 +73,6 @@ public class TourService extends ServiceBase {
     this.mediaProcessingService = mediaProcessingService;
   }
 
-  // TODO:
   @Transactional
   public List<RespTour> getAllToursForOrg(Long orgId, TourDeleted deleted) {
     List<Tour> tours = tourRepo.findAllByBelongsToOrgAndDeletedEqualsOrderByUpdatedAtDesc(orgId, deleted);
@@ -109,26 +108,23 @@ public class TourService extends ServiceBase {
 
   @Transactional(readOnly = true)
   public RespTour getTourByRid(String rid, boolean shouldGetScreens, boolean shouldGetDeletedTour) {
+    Optional<TourWithConfig> maybeTourWithConfig = tourRepo.findTourWithConfigByRidAndDeleted(rid, shouldGetDeletedTour ? TourDeleted.DELETED : TourDeleted.ACTIVE, EntityConfigConfigType.GLOBAL_OPTS);
+    RespTour respTour = maybeTourWithConfig.map(tourWithConfig -> {
+      Tour tour = tourWithConfig.getTour();
+      EntityConfigKV entityConfigKV = tourWithConfig.getEntityConfigKV();
+      if (shouldGetScreens) {
+        Set<Screen> screens = tour.getScreens();
+        tour.setScreens(screens);
+        return RespTourWithScreens.from(tour, entityConfigKV);
+      }
+      return RespTour.from(tour, entityConfigKV);
+    }).orElse(null);
 
-    Optional<TourWithConfig> maybeTourWithConfig = tourRepo.findTourWithConfigByRidAndDeleted(rid, shouldGetDeletedTour ? TourDeleted.DELETED : TourDeleted.ACTIVE);
-    if (maybeTourWithConfig.isEmpty()) {
+    if (respTour == null) {
       log.error("Can't get tour by rid {}", rid);
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Not found");
     }
-    TourWithConfig tourWithConfig = maybeTourWithConfig.get();
-    Tour tour = tourWithConfig.getTour();
-    if (tour == null) {
-      log.error("Can't get tour by rid {}", rid);
-      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Not found");
-    }
-    EntityConfigKV entityConfigKV = tourWithConfig.getEntityConfigKV();
-
-    if (shouldGetScreens) {
-      Set<Screen> screens = tour.getScreens();
-      tour.setScreens(screens);
-      return RespTourWithScreens.from(tour, entityConfigKV);
-    }
-    return RespTour.from(tour, entityConfigKV);
+    return respTour;
   }
 
   @Transactional
@@ -497,14 +493,10 @@ public class TourService extends ServiceBase {
     return tourAssetFilePath.getS3UriToFile();
   }
 
+  @Transactional
   public RespTour getTourById(Long id) {
-    Optional<TourWithConfig> tourWithConfigById = tourRepo.findTourWithConfigById(id);
-    if (tourWithConfigById.isEmpty()) return null;
-    TourWithConfig tourWithConfig = tourWithConfigById.get();
-    Tour tour = tourWithConfig.getTour();
-    if (tour == null) return null;
-    EntityConfigKV entityConfigKV = tourWithConfig.getEntityConfigKV();
-    return RespTour.from(tour, entityConfigKV);
+    Optional<TourWithConfig> maybeTourWithConfig = tourRepo.findTourWithConfigById(id, EntityConfigConfigType.GLOBAL_OPTS);
+    return maybeTourWithConfig.map(tourWithConfig -> RespTour.from(tourWithConfig.getTour(), tourWithConfig.getEntityConfigKV())).orElse(null);
   }
 
   @Transactional
