@@ -729,3 +729,8 @@ Authorization: {{auth-header}}
 GET {{api-host}}/v1/f/cfields
 Content-Type: application/json
 Authorization: {{auth-header}}
+
+### get global opts
+GET {{api-host}}/v1/f/gopts
+Content-Type: application/json
+Authorization: {{auth-header}}
