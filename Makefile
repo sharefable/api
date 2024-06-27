@@ -12,7 +12,7 @@ setup:
 	docker-compose --profile ${APP_ENV} up -d
 
 db-schema-migrate:
-	docker-compose up schema;
+	docker-compose up schema schema_analytics;
 
 gen:
 	mvn process-classes
