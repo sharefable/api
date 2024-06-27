@@ -2,10 +2,10 @@ package com.sharefable.api.controller.v1;
 
 import com.chargebee.models.Event;
 import com.chargebee.models.Subscription;
+import com.sharefable.Routes;
 import com.sharefable.api.auth.AuthUser;
 import com.sharefable.api.common.ApiResp;
 import com.sharefable.api.config.PaymentConfig;
-import com.sharefable.api.controller.Routes;
 import com.sharefable.api.entity.User;
 import com.sharefable.api.service.SubscriptionService;
 import com.sharefable.api.transport.PaymentTerms;

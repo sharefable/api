@@ -186,7 +186,7 @@ Content-Type: application/json
 }
 
 ### get tour by rid
-GET {{api-host}}/v1/tour?rid=default-tour-xq4eulkm
+GET {{api-host}}/v1/tour?rid=untitled-zq5chiy51agttmh0
 Content-Type: application/json
 
 ### get tour by rid with screens

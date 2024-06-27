@@ -5,6 +5,7 @@ CREATE SCHEMA IF NOT EXISTS al;
 
 CREATE TABLE al.activity
 (
+    id             SERIAL PRIMARY KEY,
     created_at     TIMESTAMP    NOT NULL,
     updated_at     TIMESTAMP    NOT NULL,
     event_time     TIMESTAMP    NOT NULL,

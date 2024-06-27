@@ -1,4 +1,4 @@
-package com.sharefable.api.controller;
+package com.sharefable;
 
 public interface Routes {
   String API_V1 = "/v1";

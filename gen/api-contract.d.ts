@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2024-06-25 11:42:12.
+// Generated using typescript-generator version 2.35.1025 on 2024-06-27 08:52:25.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -315,6 +315,10 @@ export interface ReqTransferTour {
     rids: string[];
 }
 
+export interface ReqUpdateGlobalOpts {
+    editData: string;
+}
+
 export interface ReqUpdateOrg {
     orgInfo: OrgInfo;
 }
@@ -345,12 +349,10 @@ export interface RespCommonConfig extends ResponseBase {
     screenAssetPath: string;
     tourAssetPath: string;
     pubTourAssetPath: string;
-    globalOptsAssetPath: string;
     dataFileName: string;
     loaderFileName: string;
     editFileName: string;
     manifestFileName: string;
-    globalOptsFileName: string;
     latestSchemaVersion: SchemaVersion;
 }
 
@@ -361,6 +363,10 @@ export interface RespConversion {
 
 export interface RespCustomField {
     fieldName: string;
+}
+
+export interface RespGlobalOpts {
+    globalOpts: any;
 }
 
 export interface RespHealth extends ResponseBase {
@@ -478,7 +484,7 @@ export interface RespTour extends ResponseBase {
     responsive: boolean;
     responsive2: Responsiveness;
     deleted: TourDeleted;
-    globalOpts: any;
+    globalOpts?: any;
     settings?: TourSettings;
 }
 
