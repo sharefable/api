@@ -1,0 +1,15 @@
+{
+  "name": "analytics_usecases",
+  "version": "1.0.0",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "run": "yarn build && ENDPOINT=http://localhost:8080/v1/la node dist/index.js"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.14.9",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.5.2"
+  }
+}

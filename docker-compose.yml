@@ -15,7 +15,7 @@ services:
     container_name: fable-analytics-db-flyway
     command: -url=${ANALYTICS_DB_CONN_URL_DOCKER} -schemas=migration -user=${ANALYTICS_DB_USER} -password=${ANALYTICS_DB_PWD} -connectRetries=60 migrate
     volumes:
-      - ./analytics_schema:/flyway/sql
+      - ./schema_analytics:/flyway/sql
     profiles:
       - na
 

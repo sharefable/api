@@ -1,0 +1,98 @@
+### post data
+POST {{api-host}}/v1/la
+Content-Type: application/json
+
+{
+  "logs": [
+    {
+      "evtt": "2024-03-01T12:00:00Z",
+      "eni": 1,
+      "ent": 100,
+      "event": "demo_opened",
+      "aid": "abcdefgh",
+      "sid": "12345678",
+      "offset": 0,
+      "enc": "ac",
+      "tz": "UTC",
+      "payload": {}
+    },
+    {
+      "evtt": "2024-03-01T12:00:00Z",
+      "eni": 1,
+      "ent": 100,
+      "event": "completion",
+      "aid": "abcdefgh",
+      "sid": "12345678",
+      "offset": 0,
+      "enc": "acdt",
+      "tz": "UTC",
+      "payload": {}
+    }
+  ]
+}
+
+### post data
+POST {{api-host}}/v1/la
+Content-Type: application/json
+
+{
+  "logs": [
+    {
+      "eventTime": "2024-03-01T12:00:00Z",
+      "entityId": 1,
+      "entityType": 100,
+      "event": "demo_opened",
+      "aid": "abcdefgh",
+      "sid": "23456789",
+      "clockOffset": 0,
+      "tz": "UTC",
+      "payload": {}
+    }
+  ]
+}
+
+### post data
+POST {{api-host}}/v1/la
+Content-Type: application/json
+
+{
+  "logs": [
+    {
+      "eventTime": "2024-03-01T12:00:00Z",
+      "entityId": 2,
+      "entityType": 100,
+      "event": "demo_opened",
+      "aid": "abcdefgh",
+      "sid": "23456789",
+      "clockOffset": 0,
+      "tz": "UTC",
+      "payload": {}
+    }
+  ]
+}
+
+### post data
+POST {{api-host}}/v1/la
+Content-Type: application/json
+
+{
+  "logs": [
+    {
+      "eventTime": "2024-03-01T12:00:00Z",
+      "entityId": 2,
+      "entityType": 100,
+      "event": "user_assign",
+      "aid": "abcdefghi",
+      "sid": "23456789",
+      "clockOffset": 10,
+      "tz": "UTC",
+      "payload": {
+        "pk_val": "user@email.com",
+        "pk_key": "email",
+        "enc_owner_id": 2,
+        "first_name": "user",
+        "this_is_the_end": "hell_yo"
+      }
+    }
+  ]
+}
