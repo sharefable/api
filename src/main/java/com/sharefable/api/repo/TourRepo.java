@@ -1,8 +1,9 @@
 package com.sharefable.api.repo;
 
 import com.sharefable.api.common.EntityConfigConfigType;
+import com.sharefable.api.common.TopLevelEntityType;
 import com.sharefable.api.common.TourWithConfig;
-import com.sharefable.api.entity.Tour;
+import com.sharefable.api.entity.DemoEntity;
 import com.sharefable.api.transport.TourDeleted;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.CrudRepository;
@@ -12,28 +13,30 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface TourRepo extends CrudRepository<Tour, Long> {
-  List<Tour> findAllByBelongsToOrgAndDeletedEqualsOrderByUpdatedAtDesc(Long belongsToOrgId, TourDeleted deleted);
+public interface TourRepo extends CrudRepository<DemoEntity, Long> {
+  List<DemoEntity> findAllByBelongsToOrgAndDeletedAndEntityTypeEqualsOrderByUpdatedAtDesc(Long belongsToOrgId, TourDeleted deleted, TopLevelEntityType type);
 
-  List<Tour> findAllByBelongsToOrgOrderByUpdatedAtDesc(Long belongsToOrgId);
+  List<DemoEntity> findAllByBelongsToOrgOrderByUpdatedAtDesc(Long belongsToOrgId);
 
-  Optional<Tour> findByRid(String rid);
+  Optional<DemoEntity> findByRid(String rid);
 
-  Optional<Tour> findByRidAndDeletedEquals(String rid, TourDeleted deleted);
+  Optional<DemoEntity> findByRidAndEntityType(String rid, TopLevelEntityType type);
+
+  Optional<DemoEntity> findByRidAndDeletedEquals(String rid, TourDeleted deleted);
 
   @Query("SELECT new com.sharefable.api.common.TourWithConfig(t, e) " +
-    "FROM Tour t " +
+    "FROM DemoEntity t " +
     "LEFT OUTER JOIN EntityConfigKV e ON t.belongsToOrg = e.entityId AND e.configType = :type " +
-    "WHERE t.rid = :rid AND t.deleted = :deleted ORDER BY t.id LIMIT 1")
-  Optional<TourWithConfig> findTourWithConfigByRidAndDeleted(String rid, TourDeleted deleted, EntityConfigConfigType type);
+    "WHERE t.rid = :rid AND t.deleted = :deleted AND t.entityType = :entityType ORDER BY t.id LIMIT 1")
+  Optional<TourWithConfig> findTourWithConfigByRidAndDeletedAndEntityType(String rid, TourDeleted deleted, EntityConfigConfigType type, TopLevelEntityType entityType);
 
   @Query(value = "SELECT new com.sharefable.api.common.TourWithConfig(t, e) " +
-    "FROM Tour t " +
+    "FROM DemoEntity t " +
     "LEFT OUTER JOIN EntityConfigKV e ON t.belongsToOrg = e.entityId AND e.configType = :type " +
     "WHERE t.id = :id ORDER BY t.id LIMIT 1")
   Optional<TourWithConfig> findTourWithConfigById(Long id, EntityConfigConfigType type);
 
-  List<Tour> findAllByIdIn(List<Long> id);
+  List<DemoEntity> findAllByIdIn(List<Long> id);
 
-  List<Tour> findAllByRidInAndDeletedEquals(List<String> rids, TourDeleted deleted);
+  List<DemoEntity> findAllByRidInAndDeletedEquals(List<String> rids, TourDeleted deleted);
 }

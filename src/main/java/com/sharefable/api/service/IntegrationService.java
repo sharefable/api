@@ -143,7 +143,7 @@ public class IntegrationService {
       return;
     }
 
-    Optional<Tour> maybeTour = tourRepo.findById(tourId);
+    Optional<DemoEntity> maybeTour = tourRepo.findById(tourId);
     if (maybeTour.isEmpty()) {
       log.error("Can't find tour with id {}. Skipping event to integration", tourId);
       return;

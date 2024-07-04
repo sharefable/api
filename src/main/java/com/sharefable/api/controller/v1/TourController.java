@@ -2,11 +2,12 @@ package com.sharefable.api.controller.v1;
 
 import com.sharefable.api.auth.AuthUser;
 import com.sharefable.api.common.ApiResp;
+import com.sharefable.api.common.TopLevelEntityType;
 import com.sharefable.api.config.AppSettings;
 import com.sharefable.api.controller.Routes;
 import com.sharefable.api.entity.ApiKey;
 import com.sharefable.api.entity.User;
-import com.sharefable.api.service.TourService;
+import com.sharefable.api.service.EntityService;
 import com.sharefable.api.service.WorkspaceService;
 import com.sharefable.api.transport.EditTour;
 import com.sharefable.api.transport.OnboardingTourForPrev;
@@ -31,7 +32,7 @@ import java.util.Optional;
 @Slf4j
 @RequiredArgsConstructor
 public class TourController {
-  private final TourService tourService;
+  private final EntityService tourService;
   private final WorkspaceController wsController;
   private final WorkspaceService wsService;
   private final AppSettings appSettings;
@@ -40,7 +41,7 @@ public class TourController {
   //@PreAuthorize("hasAuthority(@Perm.READ_TOUR)")
   public ApiResp<RespTour[]> getAllTours(@AuthUser User user) {
     Long orgId = user.getBelongsToOrg();
-    List<RespTour> allTours = tourService.getAllToursForOrg(orgId, TourDeleted.ACTIVE);
+    List<RespTour> allTours = tourService.getAllEntityForOrg(orgId, TourDeleted.ACTIVE, TopLevelEntityType.TOUR);
     return ApiResp.<RespTour[]>builder().status(ApiResp.ResponseStatus.Success).data(allTours.toArray(RespTour[]::new)).build();
   }
 
@@ -48,13 +49,13 @@ public class TourController {
   //@PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
   public ApiResp<RespTour> newTour(@RequestBody ReqNewTour body, @AuthUser User user) {
     ReqNewTour req = body.normalizeDisplayName();
-    RespTour tour = tourService.createNewTour(req, user);
+    RespTour tour = tourService.createNewEntity(req, user, TopLevelEntityType.TOUR);
     return ApiResp.<RespTour>builder().status(ApiResp.ResponseStatus.Success).data(tour).build();
   }
 
   @RequestMapping(value = Routes.GET_TOUR, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
   public ApiResp<RespTour> getTourByRId(@RequestParam("rid") String rId, @RequestParam("s") Optional<Boolean> shouldGetScreens, @RequestParam("_i") Optional<Boolean> shouldGetDeleted) {
-    RespTour tour = tourService.getTourByRid(rId, shouldGetScreens.orElse(Boolean.FALSE), shouldGetDeleted.orElse(Boolean.FALSE));
+    RespTour tour = tourService.getEntityByRid(rId, shouldGetScreens.orElse(Boolean.FALSE), shouldGetDeleted.orElse(Boolean.FALSE), TopLevelEntityType.TOUR);
     return ApiResp.<RespTour>builder().data(tour).build();
   }
 
@@ -82,7 +83,7 @@ public class TourController {
   //@PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
   public ApiResp<RespTour> renameTour(@RequestBody ReqRenameGeneric body, @AuthUser User user) {
     ReqRenameGeneric nBody = body.normalizeDisplayName();
-    RespTour resp = tourService.renameTour(nBody, user);
+    RespTour resp = tourService.renameEntity(nBody, user, TopLevelEntityType.TOUR);
     return ApiResp.<RespTour>builder().data(resp).build();
   }
 
@@ -97,20 +98,20 @@ public class TourController {
 
   @RequestMapping(value = Routes.DELETE_TOUR, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
   //@PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
-  public ApiResp<RespTour[]> deleteTour(@RequestBody ReqTourRid body, @AuthUser User user) {
-    List<RespTour> allTours = tourService.removeTour(body, user);
+  public ApiResp<RespTour[]> deleteTour(@RequestBody ReqEntityRid body, @AuthUser User user) {
+    List<RespTour> allTours = tourService.removeEntity(body, user, TopLevelEntityType.TOUR);
     return ApiResp.<RespTour[]>builder().status(ApiResp.ResponseStatus.Success).data(allTours.toArray(RespTour[]::new)).build();
   }
 
   @RequestMapping(value = Routes.PUBLISH_TOUR, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<RespTour> publishTour(@RequestBody ReqTourRid body, @AuthUser User user) {
+  public ApiResp<RespTour> publishTour(@RequestBody ReqEntityRid body, @AuthUser User user) {
     RespCommonConfig commonConfig = wsController.getCommonConfig().getData();
     RespTour resp = tourService.publishTour(body, user, commonConfig);
     return ApiResp.<RespTour>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
   }
 
   @RequestMapping(value = Routes.PUBLISH_TOUR_INTERNAL, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<RespTour> publishTour(@RequestBody ReqTourRid body) {
+  public ApiResp<RespTour> publishTour(@RequestBody ReqEntityRid body) {
     if (!appSettings.isMigrationFlatSet()) {
       log.error("Migration requested but flag not set.");
       throw new ResponseStatusException(HttpStatusCode.valueOf(404));
@@ -133,8 +134,8 @@ public class TourController {
   }
 
   @RequestMapping(value = Routes.UPDATE_TOUR_PROPERTY, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<RespTour> updateTourProperty(@RequestBody ReqTourPropUpdate body, @AuthUser User user) {
-    RespTour respTour = tourService.updateTourProperty(body, user);
+  public ApiResp<RespTour> updateTourProperty(@RequestBody ReqEntityPropUpdate body, @AuthUser User user) {
+    RespTour respTour = tourService.updateEntityProperty(body, user, TopLevelEntityType.TOUR);
     return ApiResp.<RespTour>builder().status(ApiResp.ResponseStatus.Success).data(respTour).build();
   }
 
@@ -152,7 +153,7 @@ public class TourController {
       log.error("Can't find api key {}", apiKey);
       throw new ResponseStatusException(HttpStatusCode.valueOf(404));
     }
-    List<RespTour> allTours = tourService.getAllToursForOrg(key.getOrg().getId(), TourDeleted.ACTIVE);
+    List<RespTour> allTours = tourService.getAllEntityForOrg(key.getOrg().getId(), TourDeleted.ACTIVE, TopLevelEntityType.TOUR);
     log.info("GET_ALL_TOURS_API_KEY  orgId {} len {}", key.getOrg().getId(), allTours.size());
     return ApiResp.<List<RespTour>>builder().status(ApiResp.ResponseStatus.Success).data(allTours).build();
   }

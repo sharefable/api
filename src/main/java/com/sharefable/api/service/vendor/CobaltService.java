@@ -2,8 +2,8 @@ package com.sharefable.api.service.vendor;
 
 import com.sharefable.api.config.AppConfig;
 import com.sharefable.api.config.vendor.CobaltConfig;
+import com.sharefable.api.entity.DemoEntity;
 import com.sharefable.api.entity.HouseLeadInfo;
-import com.sharefable.api.entity.Tour;
 import com.sharefable.api.entity.User;
 import com.sharefable.api.repo.HouseLeadInfoRepo;
 import com.sharefable.api.repo.TourRepo;
@@ -90,7 +90,7 @@ public class CobaltService {
   }
 
   public void sendEventPublic(ReqCobaltEvent event, String tourRid) {
-    Optional<Tour> maybeTour = tourRepo.findByRidAndDeletedEquals(tourRid, TourDeleted.ACTIVE);
+    Optional<DemoEntity> maybeTour = tourRepo.findByRidAndDeletedEquals(tourRid, TourDeleted.ACTIVE);
     if (maybeTour.isEmpty()) return;
 
     event.payload().put("demo_url", appConfig.getDns() + "/live/demo/" + maybeTour.get().getRid());

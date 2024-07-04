@@ -1,12 +1,16 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2024-06-28 14:55:07.
+// Generated using typescript-generator version 2.35.1025 on 2024-07-09 16:40:55.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
     data: T;
     errStr: string;
     errCode: ErrorCode;
+}
+
+export interface EntityInfo {
+    thumbnail: string;
 }
 
 export interface AudioTranscodingJobInfo extends JobProcessingInfo {
@@ -190,10 +194,6 @@ export interface ReqCreateOrUpdateTenantIntegration {
     tenantConfig: { [index: string]: any };
 }
 
-export interface ReqCustomFields {
-    customFields: any;
-}
-
 export interface ReqDeleteTenantIntegration {
     tenantIntegrationId: number;
 }
@@ -206,6 +206,20 @@ export interface ReqDuplicateTour {
 export interface ReqEntityAssetAssn {
     entityRid: string;
     entityType: EntityType;
+}
+
+export interface ReqEntityPropUpdate {
+    rid: string;
+    site?: { [index: string]: any };
+    inProgress?: boolean;
+    responsive?: boolean;
+    responsive2?: Responsiveness;
+    settings?: TourSettings;
+    thumbnail?: EntityInfo;
+}
+
+export interface ReqEntityRid {
+    rid: string;
 }
 
 export interface ReqHouseLeadInfoWithInfo360 {
@@ -303,23 +317,14 @@ export interface ReqThumbnailCreation {
     screenRid: string;
 }
 
-export interface ReqTourPropUpdate {
-    tourRid: string;
-    site?: { [index: string]: any };
-    inProgress?: boolean;
-    responsive?: boolean;
-    responsive2?: Responsiveness;
-    settings?: TourSettings;
-}
-
-export interface ReqTourRid {
-    tourRid: string;
-}
-
 export interface ReqTransferTour {
     email: string;
     orgId: number;
     rids: string[];
+}
+
+export interface ReqUpdateGlobalOpts {
+    editData: string;
 }
 
 export interface ReqUpdateOrg {
@@ -351,6 +356,8 @@ export interface RespCommonConfig extends ResponseBase {
     commonAssetPath: string;
     screenAssetPath: string;
     tourAssetPath: string;
+    demoHubAssetPath: string;
+    pubDemoHubAssetPath: string;
     pubTourAssetPath: string;
     dataFileName: string;
     loaderFileName: string;
@@ -366,6 +373,10 @@ export interface RespConversion {
 
 export interface RespCustomField {
     fieldName: string;
+}
+
+export interface RespGlobalOpts {
+    globalOpts: any;
 }
 
 export interface RespHealth extends ResponseBase {
@@ -483,7 +494,9 @@ export interface RespTour extends ResponseBase {
     responsive: boolean;
     responsive2: Responsiveness;
     deleted: TourDeleted;
-    globalOpts: any;
+    entityType: TopLevelEntityType;
+    info: EntityInfo;
+    globalOpts?: any;
     settings?: TourSettings;
 }
 
@@ -506,6 +519,10 @@ export interface RespTourView {
     totalViews: number;
     uniqueViews: number;
     totalVisitorsByYmd: TotalVisitorsByYmd[];
+}
+
+export interface RespTourWithCc extends RespTour {
+    cc: RespCommonConfig;
 }
 
 export interface RespTourWithScreens extends RespTour {
@@ -635,6 +652,11 @@ export const enum ConfigEntityType {
     Org = "Org",
 }
 
+export const enum TopLevelEntityType {
+    TOUR = "TOUR",
+    DEMO_HUB = "DEMO_HUB",
+}
+
 export const enum UnauthorizedReason {
     OrgSuggestedButInvalidAssociation = "OrgSuggestedButInvalidAssociation",
 }
@@ -740,6 +762,12 @@ export const enum PlatformIntegrationType {
     Zapier = "Zapier",
 }
 
+export const enum Responsiveness {
+    NoChoice = "NoChoice",
+    NoResponsive = "NoResponsive",
+    Responsive = "Responsive",
+}
+
 export const enum ExpiryTimeUnit {
     d = "d",
     h = "h",
@@ -768,12 +796,6 @@ export const enum Interval {
     MONTHLY = "MONTHLY",
     YEARLY = "YEARLY",
     LIFETIME = "LIFETIME",
-}
-
-export const enum Responsiveness {
-    NoChoice = "NoChoice",
-    NoResponsive = "NoResponsive",
-    Responsive = "Responsive",
 }
 
 export const enum Status {

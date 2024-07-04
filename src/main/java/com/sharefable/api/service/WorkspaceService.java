@@ -226,6 +226,9 @@ public class WorkspaceService extends ServiceBase {
       .screenAssetPath(pathConfig.screenAsset())
       .tourAssetPath(pathConfig.tourAsset())
       .pubTourAssetPath(pathConfig.tourPublishedAsset())
+      .demoHubAssetPath(pathConfig.demoHubAsset())
+      .pubDemoHubAssetPath(pathConfig.demoHubPublishedAsset())
+
       // Although we have now tourDataFile and screenDataFile treated differently when it comes to cache policy,
       // in client side we send dataFileName as index.json
       // In this case both tourDataFile and screenDataFile is same
