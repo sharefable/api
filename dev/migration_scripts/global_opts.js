@@ -38,20 +38,20 @@ async function connectToDatabase() {
     const globalOptsValue = globalOpts[0].v;
 
     let data = await new Promise((resolve, reject) => {
-        conn.query('select * from tour', (queryErr, results) => {
+        conn.query('select * from org', (queryErr, results) => {
             if (queryErr) reject(queryErr);
             resolve(results);
         });
     });
 
 
-    for (const tour of data) {
-        console.log('Migrating ', tour.belongs_to_org);
+    for (const org of data) {
+        console.log('Migrating ', org.id);
 
         const configExists = await new Promise((resolve, reject) => {
             conn.query(`select *
                         from entity_config_kv
-                        where entity_id = ${tour.belongs_to_org}
+                        where entity_id = ${org.id}
                           AND config_key = 'GLOBAL OPTS'`, (queryErr, results) => {
                 if (queryErr) reject(queryErr);
                 resolve(results);
@@ -59,13 +59,13 @@ async function connectToDatabase() {
         });
 
         if (configExists[0]) {
-            console.log(`Config already exists for org ${tour.belongs_to_org}`);
+            console.log(`Config already exists for org ${org.id}`);
         } else {
             await new Promise((resolve, reject) => {
                 conn.query(`INSERT INTO entity_config_kv (created_at, updated_at, entity_id, entity_type, config_type,
                                                           config_key,
                                                           config_val)
-                            VALUES (CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), ${tour.belongs_to_org},
+                            VALUES (CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP(), ${org.id},
                                     'Org', 2, 'GLOBAL OPTS', '${globalOptsValue}')`, (queryErr, results) => {
                     if (queryErr) reject(queryErr);
                     resolve(results);
