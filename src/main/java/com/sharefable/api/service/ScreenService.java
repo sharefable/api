@@ -13,8 +13,8 @@ import com.sharefable.api.config.S3Config;
 import com.sharefable.api.entity.DemoEntity;
 import com.sharefable.api.entity.Screen;
 import com.sharefable.api.entity.User;
+import com.sharefable.api.repo.DemoEntityRepo;
 import com.sharefable.api.repo.ScreenRepo;
-import com.sharefable.api.repo.TourRepo;
 import com.sharefable.api.transport.ScreenType;
 import com.sharefable.api.transport.TourDeleted;
 import com.sharefable.api.transport.req.*;
@@ -46,16 +46,16 @@ public class ScreenService extends ServiceBase {
   private final ScreenRepo screenRepo;
   private final S3Config s3Config;
   private final S3Service s3Service;
-  private final TourRepo tourRepo;
+  private final DemoEntityRepo demoEntityRepo;
   ObjectMapper objectMapper = new ObjectMapper();
 
   @Autowired
-  public ScreenService(ScreenRepo screenRepo, S3Service s3Service, S3Config s3Config, TourRepo tourRepo, AppSettings settings) {
-    super(settings, s3Service, s3Config, screenRepo, tourRepo);
+  public ScreenService(ScreenRepo screenRepo, S3Service s3Service, S3Config s3Config, DemoEntityRepo demoEntityRepo, AppSettings settings) {
+    super(settings, s3Service, s3Config, screenRepo, demoEntityRepo);
     this.s3Service = s3Service;
     this.s3Config = s3Config;
     this.screenRepo = screenRepo;
-    this.tourRepo = tourRepo;
+    this.demoEntityRepo = demoEntityRepo;
   }
 
   @Transactional
@@ -137,7 +137,7 @@ public class ScreenService extends ServiceBase {
     String tourRid = body.tourRid();
 
     Optional<Screen> maybeScreen = screenRepo.findById(parentId);
-    Optional<DemoEntity> maybeTour = tourRepo.findByRidAndDeletedEquals(tourRid, TourDeleted.ACTIVE);
+    Optional<DemoEntity> maybeTour = demoEntityRepo.findByRidAndDeletedEquals(tourRid, TourDeleted.ACTIVE);
 
     if (maybeScreen.isEmpty()) {
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, String.format("Screen with id %s not found", parentId));

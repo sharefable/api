@@ -38,7 +38,7 @@ public class AnalyticsService extends ServiceBase {
   private final AnalyticsCtaClickedRepo analyticsCtaClickedRepo;
   private final EntityService tourService;
   private final S3Config s3Config;
-  private final TourRepo tourRepo;
+  private final DemoEntityRepo demoEntityRepo;
   private final HouseLeadInfoRepo houseLeadInfoRepo;
   private final LeadInfoVendorMappingRepo leadInfoVendorMappingRepo;
 
@@ -50,20 +50,20 @@ public class AnalyticsService extends ServiceBase {
     EntityService tourService,
     AnalyticsUserAidMappingRepo analyticsUserAidMappingRepo,
     AnalyticsCtaClickedRepo analyticsCtaClickedRepo,
-    TourRepo tourRepo,
+    DemoEntityRepo demoEntityRepo,
     AppSettings settings,
     S3Service s3Service,
     ScreenRepo screenRepo,
     S3Config s3Config, HouseLeadInfoRepo houseLeadInfoRepo,
     LeadInfoVendorMappingRepo leadInfoVendorMappingRepo) {
-    super(settings, s3Service, s3Config, screenRepo, tourRepo);
+    super(settings, s3Service, s3Config, screenRepo, demoEntityRepo);
     this.analyticsMetricsRepo = analyticsMetricsRepo;
     this.analyticsAnnClickRepo = analyticsAnnClickRepo;
     this.analyticsConversionRepo = analyticsConversionRepo;
     this.analyticsUserAidMappingRepo = analyticsUserAidMappingRepo;
     this.analyticsCtaClickedRepo = analyticsCtaClickedRepo;
     this.tourService = tourService;
-    this.tourRepo = tourRepo;
+    this.demoEntityRepo = demoEntityRepo;
     this.s3Config = s3Config;
     this.houseLeadInfoRepo = houseLeadInfoRepo;
     this.leadInfoVendorMappingRepo = leadInfoVendorMappingRepo;
@@ -222,7 +222,7 @@ public class AnalyticsService extends ServiceBase {
   @Transactional
   public void updateLeadInfo(ReqAddOrUpdateLeadInfo body) {
     Long tourId = body.tourId();
-    Optional<DemoEntity> maybeTour = tourRepo.findById(tourId);
+    Optional<DemoEntity> maybeTour = demoEntityRepo.findById(tourId);
     if (maybeTour.isEmpty()) {
       log.warn("Tour with id {} not found", tourId);
       return;

@@ -7,8 +7,8 @@ import com.sharefable.api.entity.DemoEntity;
 import com.sharefable.api.entity.EntityBaseWithOwnership;
 import com.sharefable.api.entity.Screen;
 import com.sharefable.api.entity.User;
+import com.sharefable.api.repo.DemoEntityRepo;
 import com.sharefable.api.repo.ScreenRepo;
-import com.sharefable.api.repo.TourRepo;
 import com.sharefable.api.transport.TourDeleted;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
@@ -37,14 +37,14 @@ public abstract class ServiceBase implements DefaultThumbnail {
   private final S3Config s3Config;
   private final AppSettings settings;
   private final ScreenRepo screenRepo;
-  private final TourRepo tourRepo;
+  private final DemoEntityRepo demoEntityRepo;
 
-  protected ServiceBase(AppSettings settings, S3Service s3Service, S3Config s3Config, ScreenRepo screenRepo, TourRepo tourRepo) {
+  protected ServiceBase(AppSettings settings, S3Service s3Service, S3Config s3Config, ScreenRepo screenRepo, DemoEntityRepo demoEntityRepo) {
     this.s3Service = s3Service;
     this.s3Config = s3Config;
     this.settings = settings;
     this.screenRepo = screenRepo;
-    this.tourRepo = tourRepo;
+    this.demoEntityRepo = demoEntityRepo;
   }
 
   @Transactional(propagation = Propagation.MANDATORY)
@@ -142,7 +142,7 @@ public abstract class ServiceBase implements DefaultThumbnail {
       maybeEntity = screenRepo.findByRid(rid);
       entityType = "screen";
     } else if (cls.isAssignableFrom(DemoEntity.class)) {
-      maybeEntity = tourRepo.findByRidAndEntityType(rid, type);
+      maybeEntity = demoEntityRepo.findByRidAndEntityType(rid, type);
       entityType = "tour";
     } else {
       throw new IllegalArgumentException("{} not yet supported" + cls.getName());

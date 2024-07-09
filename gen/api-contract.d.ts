@@ -1,5 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
+
 // Generated using typescript-generator version 2.35.1025 on 2024-07-09 16:40:55.
 
 export interface ApiResp<T> {
@@ -215,7 +216,7 @@ export interface ReqEntityPropUpdate {
     responsive?: boolean;
     responsive2?: Responsiveness;
     settings?: TourSettings;
-    thumbnail?: EntityInfo;
+    info?: EntityInfo;
 }
 
 export interface ReqEntityRid {

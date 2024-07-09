@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface TourRepo extends CrudRepository<DemoEntity, Long> {
+public interface DemoEntityRepo extends CrudRepository<DemoEntity, Long> {
   List<DemoEntity> findAllByBelongsToOrgAndDeletedAndEntityTypeEqualsOrderByUpdatedAtDesc(Long belongsToOrgId, TourDeleted deleted, TopLevelEntityType type);
 
   List<DemoEntity> findAllByBelongsToOrgOrderByUpdatedAtDesc(Long belongsToOrgId);

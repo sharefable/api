@@ -9,8 +9,8 @@ import com.sharefable.api.entity.DemoEntity;
 import com.sharefable.api.entity.Lead360;
 import com.sharefable.api.entity.LeadInfoVendorMapping;
 import com.sharefable.api.repo.AnalyticsUserAidMappingRepo;
+import com.sharefable.api.repo.DemoEntityRepo;
 import com.sharefable.api.repo.LeadInfoVendorMappingRepo;
-import com.sharefable.api.repo.TourRepo;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,7 +32,7 @@ public class HubspotController {
   private final HubspotConfig hubspotConfig;
   private final LeadInfoVendorMappingRepo leadInfoVendorMappingRepo;
   private final AnalyticsUserAidMappingRepo analyticsUserAidMappingRepo;
-  private final TourRepo tourRepo;
+  private final DemoEntityRepo demoEntityRepo;
 
   private boolean isValidHubspotRequest(String signature, HttpServletRequest request) {
     String webhookUrl = appSettings.getPublicEndpoint() + request.getRequestURI() + "?" + request.getQueryString();
@@ -75,7 +75,7 @@ public class HubspotController {
     Set<Lead360> lead360s = leadInfoVendorMapping.getHouseLeadInfo().getInfo360();
     List<Long> tourIds = lead360s.stream().map(Lead360::getTourId).filter(tourId -> tourId != 0).toList();
 
-    List<DemoEntity> allDemoEntities = tourRepo.findAllByIdIn(tourIds);
+    List<DemoEntity> allDemoEntities = demoEntityRepo.findAllByIdIn(tourIds);
     Map<Long, DemoEntity> tourMap = new HashMap<>();
     for (DemoEntity demoEntity : allDemoEntities) {
       tourMap.put(demoEntity.getId(), demoEntity);

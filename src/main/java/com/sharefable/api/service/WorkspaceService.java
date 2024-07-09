@@ -57,14 +57,14 @@ public class WorkspaceService extends ServiceBase {
                           S3Config s3Config,
                           AppSettings settings,
                           ScreenRepo screenRepo,
-                          TourRepo tourRepo,
+                          DemoEntityRepo demoEntityRepo,
                           UserService userService,
                           NfHookService nfHookService,
                           ApiKeyRepo apiKeyRepo,
                           SlackMsgService slackMsgService,
                           EntityConfigKVRepo entityConfigKVRepo,
                           AwsAmplifyCustomDomainService customDomainService, EntityConfigService entityConfigService) {
-    super(settings, s3Service, s3Config, screenRepo, tourRepo);
+    super(settings, s3Service, s3Config, screenRepo, demoEntityRepo);
     this.orgRepo = orgRepo;
     this.userRepo = userRepo;
     this.s3Config = s3Config;
