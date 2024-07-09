@@ -24,7 +24,7 @@ import java.util.Map;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Slf4j
 @GenerateTSDef
-public class RespTour extends ResponseBase {
+public class RespDemoEntity extends ResponseBase {
   private Long id;
   private String rid;
   private String assetPrefixHash;
@@ -49,9 +49,9 @@ public class RespTour extends ResponseBase {
   @OptionalPropInTS
   private TourSettings settings;
 
-  public static RespTour from(DemoEntity demoEntity) {
+  public static RespDemoEntity from(DemoEntity demoEntity) {
     try {
-      RespTour resp = (RespTour) Utils.fromEntityToTransportObject(demoEntity);
+      RespDemoEntity resp = (RespDemoEntity) Utils.fromEntityToTransportObject(demoEntity);
 
       S3Config.EntityFilesConfig entityFilesConfig = S3Config.getEntityFiles();
       resp.setPubDataFileName(entityFilesConfig.publishedDataFile().filename(demoEntity.getPublishedVersion()));
@@ -68,13 +68,13 @@ public class RespTour extends ResponseBase {
     }
   }
 
-  public static RespTour from(DemoEntity demoEntity, EntityConfigKV entityConfigKV) {
-    RespTour resp = from(demoEntity);
+  public static RespDemoEntity from(DemoEntity demoEntity, EntityConfigKV entityConfigKV) {
+    RespDemoEntity resp = from(demoEntity);
     resp.setGlobalOpts(entityConfigKV == null ? null : entityConfigKV.getConfigVal());
     return resp;
   }
 
-  private static RespTour Empty() {
-    return new RespTour();
+  private static RespDemoEntity Empty() {
+    return new RespDemoEntity();
   }
 }

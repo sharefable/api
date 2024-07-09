@@ -14,8 +14,8 @@ import com.sharefable.api.transport.OnboardingTourForPrev;
 import com.sharefable.api.transport.TourDeleted;
 import com.sharefable.api.transport.req.*;
 import com.sharefable.api.transport.resp.RespCommonConfig;
-import com.sharefable.api.transport.resp.RespTour;
-import com.sharefable.api.transport.resp.RespTourWithScreens;
+import com.sharefable.api.transport.resp.RespDemoEntity;
+import com.sharefable.api.transport.resp.RespDemoEntityWithSubEntities;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatusCode;
@@ -39,92 +39,92 @@ public class TourController {
 
   @RequestMapping(value = Routes.GET_ALL_TOURS, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
   //@PreAuthorize("hasAuthority(@Perm.READ_TOUR)")
-  public ApiResp<RespTour[]> getAllTours(@AuthUser User user) {
+  public ApiResp<RespDemoEntity[]> getAllTours(@AuthUser User user) {
     Long orgId = user.getBelongsToOrg();
-    List<RespTour> allTours = tourService.getAllEntityForOrg(orgId, TourDeleted.ACTIVE, TopLevelEntityType.TOUR);
-    return ApiResp.<RespTour[]>builder().status(ApiResp.ResponseStatus.Success).data(allTours.toArray(RespTour[]::new)).build();
+    List<RespDemoEntity> allTours = tourService.getAllEntityForOrg(orgId, TourDeleted.ACTIVE, TopLevelEntityType.TOUR);
+    return ApiResp.<RespDemoEntity[]>builder().status(ApiResp.ResponseStatus.Success).data(allTours.toArray(RespDemoEntity[]::new)).build();
   }
 
   @RequestMapping(value = Routes.NEW_TOUR, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
   //@PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
-  public ApiResp<RespTour> newTour(@RequestBody ReqNewTour body, @AuthUser User user) {
+  public ApiResp<RespDemoEntity> newTour(@RequestBody ReqNewTour body, @AuthUser User user) {
     ReqNewTour req = body.normalizeDisplayName();
-    RespTour tour = tourService.createNewEntity(req, user, TopLevelEntityType.TOUR);
-    return ApiResp.<RespTour>builder().status(ApiResp.ResponseStatus.Success).data(tour).build();
+    RespDemoEntity tour = tourService.createNewEntity(req, user, TopLevelEntityType.TOUR);
+    return ApiResp.<RespDemoEntity>builder().status(ApiResp.ResponseStatus.Success).data(tour).build();
   }
 
   @RequestMapping(value = Routes.GET_TOUR, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<RespTour> getTourByRId(@RequestParam("rid") String rId, @RequestParam("s") Optional<Boolean> shouldGetScreens, @RequestParam("_i") Optional<Boolean> shouldGetDeleted) {
-    RespTour tour = tourService.getEntityByRid(rId, shouldGetScreens.orElse(Boolean.FALSE), shouldGetDeleted.orElse(Boolean.FALSE), TopLevelEntityType.TOUR);
-    return ApiResp.<RespTour>builder().data(tour).build();
+  public ApiResp<RespDemoEntity> getTourByRId(@RequestParam("rid") String rId, @RequestParam("s") Optional<Boolean> shouldGetScreens, @RequestParam("_i") Optional<Boolean> shouldGetDeleted) {
+    RespDemoEntity tour = tourService.getEntityByRid(rId, shouldGetScreens.orElse(Boolean.FALSE), shouldGetDeleted.orElse(Boolean.FALSE), TopLevelEntityType.TOUR);
+    return ApiResp.<RespDemoEntity>builder().data(tour).build();
   }
 
   @RequestMapping(value = Routes.GET_TOUR_BY_ID, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<RespTour> getTourById(@PathVariable("id") Long id) {
-    RespTour resp = tourService.getTourById(id);
-    return ApiResp.<RespTour>builder().data(resp).build();
+  public ApiResp<RespDemoEntity> getTourById(@PathVariable("id") Long id) {
+    RespDemoEntity resp = tourService.getTourById(id);
+    return ApiResp.<RespDemoEntity>builder().data(resp).build();
   }
 
   @RequestMapping(value = Routes.RECORD_TOUR_EDIT, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
   //@PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
-  public ApiResp<RespTour> recordEdit(@RequestBody ReqRecordEdit body, @AuthUser User user) {
-    RespTour resp = tourService.updateEditForTour(body, user, EditTour.INDEX);
-    return ApiResp.<RespTour>builder().data(resp).build();
+  public ApiResp<RespDemoEntity> recordEdit(@RequestBody ReqRecordEdit body, @AuthUser User user) {
+    RespDemoEntity resp = tourService.updateEditForTour(body, user, EditTour.INDEX);
+    return ApiResp.<RespDemoEntity>builder().data(resp).build();
   }
 
   @RequestMapping(value = Routes.RECORD_TOUR_LOADER_EDIT, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
   //@PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
-  public ApiResp<RespTour> recordLoaderEdit(@RequestBody ReqRecordEdit body, @AuthUser User user) {
-    RespTour resp = tourService.updateEditForTour(body, user, EditTour.LOADER);
-    return ApiResp.<RespTour>builder().data(resp).build();
+  public ApiResp<RespDemoEntity> recordLoaderEdit(@RequestBody ReqRecordEdit body, @AuthUser User user) {
+    RespDemoEntity resp = tourService.updateEditForTour(body, user, EditTour.LOADER);
+    return ApiResp.<RespDemoEntity>builder().data(resp).build();
   }
 
   @RequestMapping(value = Routes.RENAME_TOUR, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
   //@PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
-  public ApiResp<RespTour> renameTour(@RequestBody ReqRenameGeneric body, @AuthUser User user) {
+  public ApiResp<RespDemoEntity> renameTour(@RequestBody ReqRenameGeneric body, @AuthUser User user) {
     ReqRenameGeneric nBody = body.normalizeDisplayName();
-    RespTour resp = tourService.renameEntity(nBody, user, TopLevelEntityType.TOUR);
-    return ApiResp.<RespTour>builder().data(resp).build();
+    RespDemoEntity resp = tourService.renameEntity(nBody, user, TopLevelEntityType.TOUR);
+    return ApiResp.<RespDemoEntity>builder().data(resp).build();
   }
 
   @RequestMapping(value = Routes.DUPLICATE_TOUR, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
   //@PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
   @Transactional
-  public ApiResp<RespTourWithScreens> duplicateTour(@RequestBody ReqDuplicateTour body, @AuthUser User user) {
+  public ApiResp<RespDemoEntityWithSubEntities> duplicateTour(@RequestBody ReqDuplicateTour body, @AuthUser User user) {
     ReqDuplicateTour nBody = body.normalizeDisplayName();
-    RespTourWithScreens resp = tourService.duplicateTour(nBody, user);
-    return ApiResp.<RespTourWithScreens>builder().data(resp).build();
+    RespDemoEntityWithSubEntities resp = tourService.duplicateTour(nBody, user);
+    return ApiResp.<RespDemoEntityWithSubEntities>builder().data(resp).build();
   }
 
   @RequestMapping(value = Routes.DELETE_TOUR, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
   //@PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
-  public ApiResp<RespTour[]> deleteTour(@RequestBody ReqEntityRid body, @AuthUser User user) {
-    List<RespTour> allTours = tourService.removeEntity(body, user, TopLevelEntityType.TOUR);
-    return ApiResp.<RespTour[]>builder().status(ApiResp.ResponseStatus.Success).data(allTours.toArray(RespTour[]::new)).build();
+  public ApiResp<RespDemoEntity[]> deleteTour(@RequestBody ReqEntityRid body, @AuthUser User user) {
+    List<RespDemoEntity> allTours = tourService.removeEntity(body, user, TopLevelEntityType.TOUR);
+    return ApiResp.<RespDemoEntity[]>builder().status(ApiResp.ResponseStatus.Success).data(allTours.toArray(RespDemoEntity[]::new)).build();
   }
 
   @RequestMapping(value = Routes.PUBLISH_TOUR, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<RespTour> publishTour(@RequestBody ReqEntityRid body, @AuthUser User user) {
+  public ApiResp<RespDemoEntity> publishTour(@RequestBody ReqEntityRid body, @AuthUser User user) {
     RespCommonConfig commonConfig = wsController.getCommonConfig().getData();
-    RespTour resp = tourService.publishTour(body, user, commonConfig);
-    return ApiResp.<RespTour>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
+    RespDemoEntity resp = tourService.publishTour(body, user, commonConfig);
+    return ApiResp.<RespDemoEntity>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
   }
 
   @RequestMapping(value = Routes.PUBLISH_TOUR_INTERNAL, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<RespTour> publishTour(@RequestBody ReqEntityRid body) {
+  public ApiResp<RespDemoEntity> publishTour(@RequestBody ReqEntityRid body) {
     if (!appSettings.isMigrationFlatSet()) {
       log.error("Migration requested but flag not set.");
       throw new ResponseStatusException(HttpStatusCode.valueOf(404));
     }
     RespCommonConfig commonConfig = wsController.getCommonConfig().getData();
-    RespTour resp = tourService.publishTour(body, commonConfig);
-    return ApiResp.<RespTour>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
+    RespDemoEntity resp = tourService.publishTour(body, commonConfig);
+    return ApiResp.<RespDemoEntity>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
   }
 
   @RequestMapping(value = Routes.ONBOARDING_TOUR, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<RespTourWithScreens[]> getOnboardingTours(@AuthUser User user) {
-    List<RespTourWithScreens> allOnboardingTours = tourService.createOnboardingTourInUserAccount(user);
-    return ApiResp.<RespTourWithScreens[]>builder().status(ApiResp.ResponseStatus.Success).data(allOnboardingTours.toArray(RespTourWithScreens[]::new)).build();
+  public ApiResp<RespDemoEntityWithSubEntities[]> getOnboardingTours(@AuthUser User user) {
+    List<RespDemoEntityWithSubEntities> allOnboardingTours = tourService.createOnboardingTourInUserAccount(user);
+    return ApiResp.<RespDemoEntityWithSubEntities[]>builder().status(ApiResp.ResponseStatus.Success).data(allOnboardingTours.toArray(RespDemoEntityWithSubEntities[]::new)).build();
   }
 
   @RequestMapping(value = Routes.ONBOARDING_TOUR_PREVIEW_ONLY, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -134,9 +134,9 @@ public class TourController {
   }
 
   @RequestMapping(value = Routes.UPDATE_TOUR_PROPERTY, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<RespTour> updateTourProperty(@RequestBody ReqEntityPropUpdate body, @AuthUser User user) {
-    RespTour respTour = tourService.updateEntityProperty(body, user, TopLevelEntityType.TOUR);
-    return ApiResp.<RespTour>builder().status(ApiResp.ResponseStatus.Success).data(respTour).build();
+  public ApiResp<RespDemoEntity> updateTourProperty(@RequestBody ReqEntityPropUpdate body, @AuthUser User user) {
+    RespDemoEntity respDemoEntity = tourService.updateEntityProperty(body, user, TopLevelEntityType.TOUR);
+    return ApiResp.<RespDemoEntity>builder().status(ApiResp.ResponseStatus.Success).data(respDemoEntity).build();
   }
 
   @RequestMapping(value = Routes.GET_TOUR_ASSET_FILE_PATH, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -146,25 +146,25 @@ public class TourController {
   }
 
   @RequestMapping(value = Routes.GET_ALL_TOURS_BY_API_KEY, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<List<RespTour>> getAllTours(@RequestHeader(name = "X-API-KEY") String apiKey) {
+  public ApiResp<List<RespDemoEntity>> getAllTours(@RequestHeader(name = "X-API-KEY") String apiKey) {
     ApiKey key = wsService.getApiKey(apiKey);
     log.info("GET_ALL_TOURS_API_KEY api key {}", apiKey);
     if (key == null) {
       log.error("Can't find api key {}", apiKey);
       throw new ResponseStatusException(HttpStatusCode.valueOf(404));
     }
-    List<RespTour> allTours = tourService.getAllEntityForOrg(key.getOrg().getId(), TourDeleted.ACTIVE, TopLevelEntityType.TOUR);
+    List<RespDemoEntity> allTours = tourService.getAllEntityForOrg(key.getOrg().getId(), TourDeleted.ACTIVE, TopLevelEntityType.TOUR);
     log.info("GET_ALL_TOURS_API_KEY  orgId {} len {}", key.getOrg().getId(), allTours.size());
-    return ApiResp.<List<RespTour>>builder().status(ApiResp.ResponseStatus.Success).data(allTours).build();
+    return ApiResp.<List<RespDemoEntity>>builder().status(ApiResp.ResponseStatus.Success).data(allTours).build();
   }
 
   @RequestMapping(value = Routes.COPY_TOUR_TO_DIFFERENT_ORG, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<List<RespTourWithScreens>> copyToursToDifferentOrg(@RequestBody ReqTransferTour body) {
+  public ApiResp<List<RespDemoEntityWithSubEntities>> copyToursToDifferentOrg(@RequestBody ReqTransferTour body) {
     if (!appSettings.isMigrationFlatSet()) {
       log.error("Migration requested but flag not set.");
       throw new ResponseStatusException(HttpStatusCode.valueOf(404));
     }
-    List<RespTourWithScreens> respTourWithScreens = tourService.copyToursToDifferentOrg(body);
-    return ApiResp.<List<RespTourWithScreens>>builder().status(ApiResp.ResponseStatus.Success).data(respTourWithScreens).build();
+    List<RespDemoEntityWithSubEntities> respDemoEntityWithScreens = tourService.copyToursToDifferentOrg(body);
+    return ApiResp.<List<RespDemoEntityWithSubEntities>>builder().status(ApiResp.ResponseStatus.Success).data(respDemoEntityWithScreens).build();
   }
 }

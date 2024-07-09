@@ -73,13 +73,13 @@ public class EntityService extends ServiceBase {
   }
 
   @Transactional
-  public List<RespTour> getAllEntityForOrg(Long orgId, TourDeleted deleted, TopLevelEntityType type) {
+  public List<RespDemoEntity> getAllEntityForOrg(Long orgId, TourDeleted deleted, TopLevelEntityType type) {
     List<DemoEntity> demoEntities = demoEntityRepo.findAllByBelongsToOrgAndDeletedAndEntityTypeEqualsOrderByUpdatedAtDesc(orgId, deleted, type);
-    return demoEntities.stream().map(RespTour::from).collect(Collectors.toList());
+    return demoEntities.stream().map(RespDemoEntity::from).collect(Collectors.toList());
   }
 
   @Transactional
-  public RespTour createNewEntity(ReqNewTour req, User createdByUser, TopLevelEntityType type) {
+  public RespDemoEntity createNewEntity(ReqNewTour req, User createdByUser, TopLevelEntityType type) {
     String prefixHash = Utils.createUuidWord();
     if (type == TopLevelEntityType.TOUR) {
       uploadTemplateFileToS3(prefixHash, DATA_FILE_TYPE.TOUR_INDEX);
@@ -107,32 +107,32 @@ public class EntityService extends ServiceBase {
 
     DemoEntity storedDemoEntity = demoEntityRepo.save(demoEntity);
     EntityConfigKV entityConfigKV = getEntityConfigKVForGlobalOpts(demoEntity.getBelongsToOrg());
-    return RespTour.from(storedDemoEntity, entityConfigKV);
+    return RespDemoEntity.from(storedDemoEntity, entityConfigKV);
   }
 
   @Transactional(readOnly = true)
-  public RespTour getEntityByRid(String rid, boolean shouldGetScreens, boolean shouldGetDeletedTour, TopLevelEntityType type) {
+  public RespDemoEntity getEntityByRid(String rid, boolean shouldGetScreens, boolean shouldGetDeletedTour, TopLevelEntityType type) {
     Optional<TourWithConfig> maybeTourWithConfig = demoEntityRepo.findTourWithConfigByRidAndDeletedAndEntityType(rid, shouldGetDeletedTour ? TourDeleted.DELETED : TourDeleted.ACTIVE, EntityConfigConfigType.GLOBAL_OPTS, type);
-    RespTour respTour = maybeTourWithConfig.map(tourWithConfig -> {
+    RespDemoEntity respDemoEntity = maybeTourWithConfig.map(tourWithConfig -> {
       DemoEntity demoEntity = tourWithConfig.getDemoEntity();
       EntityConfigKV entityConfigKV = tourWithConfig.getEntityConfigKV();
       if (shouldGetScreens && type != TopLevelEntityType.DEMO_HUB) {
         Set<Screen> screens = demoEntity.getScreens();
         demoEntity.setScreens(screens);
-        return RespTourWithScreens.from(demoEntity, entityConfigKV);
+        return RespDemoEntityWithSubEntities.from(demoEntity, entityConfigKV);
       }
-      return RespTour.from(demoEntity, entityConfigKV);
+      return RespDemoEntity.from(demoEntity, entityConfigKV);
     }).orElse(null);
 
-    if (respTour == null) {
+    if (respDemoEntity == null) {
       log.error("Can't get tour by rid {}", rid);
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Not found");
     }
-    return respTour;
+    return respDemoEntity;
   }
 
   @Transactional
-  public RespTour updateEditForTour(ReqRecordEdit body, User userEntity, EditTour fileTobeEdited) {
+  public RespDemoEntity updateEditForTour(ReqRecordEdit body, User userEntity, EditTour fileTobeEdited) {
     DemoEntity demoEntity = getEntityByRIdWithAuthValidation(DemoEntity.class, body.rid(), userEntity, TopLevelEntityType.TOUR);
 
     uploadDataFileToS3(
@@ -143,11 +143,11 @@ public class EntityService extends ServiceBase {
 
     demoEntity.setUpdatedAt(Utils.getCurrentUtcTimestamp());
     DemoEntity updatedDemoEntity = demoEntityRepo.save(demoEntity);
-    return RespTour.from(updatedDemoEntity);
+    return RespDemoEntity.from(updatedDemoEntity);
   }
 
   @Transactional
-  public RespTour renameEntity(ReqRenameGeneric body, User userEntity, TopLevelEntityType type) {
+  public RespDemoEntity renameEntity(ReqRenameGeneric body, User userEntity, TopLevelEntityType type) {
     DemoEntity demoEntity = getEntityByRIdWithAuthValidation(DemoEntity.class, body.rid(), userEntity, type);
     String oldRid = demoEntity.getRid();
     String newName = body.newName();
@@ -164,7 +164,7 @@ public class EntityService extends ServiceBase {
         modifyPublishedTourEntityPath(oldRid, demoEntity.getRid(), type);
       }
 
-      return RespTour.from(updatedDemoEntity);
+      return RespDemoEntity.from(updatedDemoEntity);
     } catch (Exception e) {
       log.error("Error while trying to publish tour", e);
       throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while trying to rename the tour");
@@ -184,13 +184,13 @@ public class EntityService extends ServiceBase {
   }
 
   @Transactional
-  public RespTourWithScreens duplicateTour(ReqDuplicateTour body, User user) {
+  public RespDemoEntityWithSubEntities duplicateTour(ReqDuplicateTour body, User user) {
     DemoEntity fromDemoEntity = getEntityByRIdWithAuthValidation(DemoEntity.class, body.fromTourRid(), user, TopLevelEntityType.TOUR);
     return this.duplicateTour(fromDemoEntity, user, tour -> tour.onboarding(false).displayName(body.duplicateTourName()).description(""), false);
   }
 
   @Transactional(propagation = Propagation.MANDATORY)
-  public RespTourWithScreens duplicateTour(DemoEntity fromDemoEntity, User user, FnTourBuilder f, boolean shouldCloneParentScreens) {
+  public RespDemoEntityWithSubEntities duplicateTour(DemoEntity fromDemoEntity, User user, FnTourBuilder f, boolean shouldCloneParentScreens) {
     AssetFilePath fromTourDataFilePath = s3Config.getQualifiedPathFor(
       S3Config.AssetType.Tour,
       fromDemoEntity.getAssetPrefixHash(),
@@ -251,7 +251,7 @@ public class EntityService extends ServiceBase {
     DemoEntity.DemoEntityBuilder<?, ?> updatedTourBuilder = savedDemoEntity.toBuilder().screens(clonedScreens);
     DemoEntity updatedDemoEntity = updatedTourBuilder.build();
     EntityConfigKV entityConfigKV = getEntityConfigKVForGlobalOpts(demoEntity.getBelongsToOrg());
-    RespTourWithScreens resp = RespTourWithScreens.from(updatedDemoEntity, entityConfigKV);
+    RespDemoEntityWithSubEntities resp = RespDemoEntityWithSubEntities.from(updatedDemoEntity, entityConfigKV);
     resp.setIdxm(Optional.of(sourceAndClonedScreenIdMap));
 
 
@@ -312,7 +312,7 @@ public class EntityService extends ServiceBase {
   }
 
   @Transactional
-  public List<RespTour> removeEntity(ReqEntityRid body, User userEntity, TopLevelEntityType type) {
+  public List<RespDemoEntity> removeEntity(ReqEntityRid body, User userEntity, TopLevelEntityType type) {
     DemoEntity demoEntity = getEntityByRIdWithAuthValidation(DemoEntity.class, body.rid(), userEntity, type);
     demoEntity.setDeleted(TourDeleted.DELETED);
     demoEntityRepo.save(demoEntity);
@@ -321,26 +321,26 @@ public class EntityService extends ServiceBase {
 
 
   @Transactional
-  public RespTour publishTour(ReqEntityRid body, User userEntity, RespCommonConfig commonConfig) {
+  public RespDemoEntity publishTour(ReqEntityRid body, User userEntity, RespCommonConfig commonConfig) {
     DemoEntity demoEntity = getEntityByRIdWithAuthValidation(DemoEntity.class, body.rid(), userEntity, TopLevelEntityType.TOUR);
     return copyDataForPublishTour(demoEntity, commonConfig);
   }
 
   @Transactional
-  public RespTour publishTour(ReqEntityRid body, RespCommonConfig commonConfig) {
+  public RespDemoEntity publishTour(ReqEntityRid body, RespCommonConfig commonConfig) {
     Optional<DemoEntity> maybeTour = demoEntityRepo.findByRidAndDeletedEquals(body.rid(), TourDeleted.ACTIVE);
     if (maybeTour.isEmpty()) throw new RuntimeException("tour not present");
     return copyDataForPublishTour(maybeTour.get(), commonConfig);
   }
 
   @Transactional
-  public RespTour publishDemoHub(ReqEntityRid body, User userEntity, RespCommonConfig commonConfig) {
+  public RespDemoEntity publishDemoHub(ReqEntityRid body, User userEntity, RespCommonConfig commonConfig) {
     DemoEntity demoEntity = getEntityByRIdWithAuthValidation(DemoEntity.class, body.rid(), userEntity, TopLevelEntityType.DEMO_HUB);
     return copyDataForPublishDemoHub(demoEntity, commonConfig);
   }
 
   @Transactional
-  public RespTour copyDataForPublishDemoHub(DemoEntity demoEntity, RespCommonConfig commonConfig) {
+  public RespDemoEntity copyDataForPublishDemoHub(DemoEntity demoEntity, RespCommonConfig commonConfig) {
     try {
       AssetFilePath fromDemoHubDataFilePath = s3Config.getQualifiedPathFor(
         S3Config.AssetType.DemoHub,
@@ -366,7 +366,7 @@ public class EntityService extends ServiceBase {
       uploadDataFileToS3(tourResp, demoEntity.getRid(), S3Config.getEntityFiles().publishedTourEntityFile(), S3Config.AssetType.PublishedDemoHub);
 
       DemoEntity savedDemoEntity = demoEntityRepo.save(demoEntity);
-      return RespTour.from(savedDemoEntity, entityConfigKV);
+      return RespDemoEntity.from(savedDemoEntity, entityConfigKV);
     } catch (Exception e) {
       log.error("Error while trying to publish demo hub", e);
       throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while trying to publish demo hub");
@@ -390,7 +390,7 @@ public class EntityService extends ServiceBase {
   }
 
   @Transactional
-  public RespTour copyDataForPublishTour(DemoEntity demoEntity, RespCommonConfig commonConfig) {
+  public RespDemoEntity copyDataForPublishTour(DemoEntity demoEntity, RespCommonConfig commonConfig) {
     Set<Screen> screens = demoEntity.getScreens();
 
     try {
@@ -447,13 +447,13 @@ public class EntityService extends ServiceBase {
       demoEntity.setPublishedVersion(nextVersion);
 
       EntityConfigKV entityConfigKV = getEntityConfigKVForGlobalOpts(demoEntity.getBelongsToOrg());
-      RespTourWithScreens respTourWithScreens = RespTourWithScreens.from(demoEntity, commonConfig, entityConfigKV);
-      ApiResp<RespTourWithScreens> apiResp = ApiResp.<RespTourWithScreens>builder().data(respTourWithScreens).build();
+      RespDemoEntityWithSubEntities respDemoEntityWithSubEntities = RespDemoEntityWithSubEntities.from(demoEntity, commonConfig, entityConfigKV);
+      ApiResp<RespDemoEntityWithSubEntities> apiResp = ApiResp.<RespDemoEntityWithSubEntities>builder().data(respDemoEntityWithSubEntities).build();
       String tourResp = objectMapper.writeValueAsString(apiResp);
       uploadDataFileToS3(tourResp, demoEntity.getRid(), S3Config.getEntityFiles().publishedTourEntityFile(), S3Config.AssetType.PublishedTour);
 
       DemoEntity savedDemoEntity = demoEntityRepo.save(demoEntity);
-      return RespTour.from(savedDemoEntity, entityConfigKV);
+      return RespDemoEntity.from(savedDemoEntity, entityConfigKV);
     } catch (Exception e) {
       log.error("Error while trying to publish tour", e);
       throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while trying to publish tour");
@@ -512,8 +512,8 @@ public class EntityService extends ServiceBase {
   }
 
   @Transactional
-  public List<RespTourWithScreens> createOnboardingTourInUserAccount(User user) {
-    List<RespTourWithScreens> respOnboardingTours = new ArrayList<>();
+  public List<RespDemoEntityWithSubEntities> createOnboardingTourInUserAccount(User user) {
+    List<RespDemoEntityWithSubEntities> respOnboardingTours = new ArrayList<>();
     try {
       List<DemoEntity> onboardingDemoEntities = getOnboardingTours();
       if (onboardingDemoEntities != null) {
@@ -533,7 +533,7 @@ public class EntityService extends ServiceBase {
   }
 
   @Transactional
-  public RespTour updateEntityProperty(ReqEntityPropUpdate body, User userEntity, TopLevelEntityType type) {
+  public RespDemoEntity updateEntityProperty(ReqEntityPropUpdate body, User userEntity, TopLevelEntityType type) {
     DemoEntity demoEntity = getEntityByRIdWithAuthValidation(DemoEntity.class, body.rid(), userEntity, type);
     body.site().ifPresent(demoEntity::setSite);
     body.inProgress().ifPresent(demoEntity::setInProgress);
@@ -542,7 +542,7 @@ public class EntityService extends ServiceBase {
     body.settings().ifPresent(demoEntity::setSettings);
     body.info().ifPresent(demoEntity::setInfo);
     DemoEntity savedDemoEntity = demoEntityRepo.save(demoEntity);
-    return RespTour.from(savedDemoEntity);
+    return RespDemoEntity.from(savedDemoEntity);
   }
 
   @Transactional
@@ -560,13 +560,13 @@ public class EntityService extends ServiceBase {
   }
 
   @Transactional
-  public RespTour getTourById(Long id) {
+  public RespDemoEntity getTourById(Long id) {
     Optional<TourWithConfig> maybeTourWithConfig = demoEntityRepo.findTourWithConfigById(id, EntityConfigConfigType.GLOBAL_OPTS);
-    return maybeTourWithConfig.map(tourWithConfig -> RespTour.from(tourWithConfig.getDemoEntity(), tourWithConfig.getEntityConfigKV())).orElse(null);
+    return maybeTourWithConfig.map(tourWithConfig -> RespDemoEntity.from(tourWithConfig.getDemoEntity(), tourWithConfig.getEntityConfigKV())).orElse(null);
   }
 
   @Transactional
-  public List<RespTourWithScreens> copyToursToDifferentOrg(ReqTransferTour body) {
+  public List<RespDemoEntityWithSubEntities> copyToursToDifferentOrg(ReqTransferTour body) {
     try {
       Optional<User> maybeUser = userRepo.findUserByEmail(body.email());
       if (maybeUser.isEmpty()) {
@@ -576,7 +576,7 @@ public class EntityService extends ServiceBase {
 
       User user = userService.settingUserBelongsTo(maybeUser.get(), body.orgId());
 
-      List<RespTourWithScreens> copiedTours = new ArrayList<>();
+      List<RespDemoEntityWithSubEntities> copiedTours = new ArrayList<>();
       List<DemoEntity> allToursByRid = demoEntityRepo.findAllByRidInAndDeletedEquals(body.rids(), TourDeleted.ACTIVE);
       if (allToursByRid != null) {
         for (DemoEntity demoEntity : allToursByRid) {

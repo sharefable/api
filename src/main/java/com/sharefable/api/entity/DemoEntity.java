@@ -5,7 +5,7 @@ import com.sharefable.api.common.TopLevelEntityType;
 import com.sharefable.api.transport.Responsiveness;
 import com.sharefable.api.transport.TourDeleted;
 import com.sharefable.api.transport.TourSettings;
-import com.sharefable.api.transport.resp.RespTourWithScreens;
+import com.sharefable.api.transport.resp.RespDemoEntityWithSubEntities;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.*;
@@ -24,7 +24,7 @@ import java.util.Set;
 @AllArgsConstructor
 @ToString
 @SuperBuilder(toBuilder = true)
-@TransportObjRef(cls = RespTourWithScreens.class)
+@TransportObjRef(cls = RespDemoEntityWithSubEntities.class)
 public class DemoEntity extends EntityBaseWithOwnership {
   @Column(nullable = false)
   private String assetPrefixHash;

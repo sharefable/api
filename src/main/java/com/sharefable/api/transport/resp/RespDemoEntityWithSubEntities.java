@@ -19,13 +19,13 @@ import java.util.Optional;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Slf4j
 @GenerateTSDef
-public class RespTourWithScreens extends RespTour {
+public class RespDemoEntityWithSubEntities extends RespDemoEntity {
   private List<RespScreen> screens;
   private Optional<Map<String, String>> idxm;
   private RespCommonConfig cc;
 
-  public static RespTourWithScreens from(DemoEntity demoEntity, EntityConfigKV entityConfigKV) {
-    RespTourWithScreens resp = (RespTourWithScreens) RespTour.from(demoEntity, entityConfigKV);
+  public static RespDemoEntityWithSubEntities from(DemoEntity demoEntity, EntityConfigKV entityConfigKV) {
+    RespDemoEntityWithSubEntities resp = (RespDemoEntityWithSubEntities) RespDemoEntity.from(demoEntity, entityConfigKV);
     // `fromEntityToTransportObject` can't convert collection<type> to collection<resp_type>
     // hence this explicit conversion is necessary
     // Also although screen <-> tour is saved as many-many relationship in db / jpa, it's
@@ -38,13 +38,13 @@ public class RespTourWithScreens extends RespTour {
     return resp;
   }
 
-  public static RespTourWithScreens from(DemoEntity demoEntity, RespCommonConfig cc, EntityConfigKV entityConfigKV) {
-    RespTourWithScreens resp = from(demoEntity, entityConfigKV);
+  public static RespDemoEntityWithSubEntities from(DemoEntity demoEntity, RespCommonConfig cc, EntityConfigKV entityConfigKV) {
+    RespDemoEntityWithSubEntities resp = from(demoEntity, entityConfigKV);
     resp.setCc(cc);
     return resp;
   }
 
-  private static RespTourWithScreens Empty() {
-    return new RespTourWithScreens();
+  private static RespDemoEntityWithSubEntities Empty() {
+    return new RespDemoEntityWithSubEntities();
   }
 }

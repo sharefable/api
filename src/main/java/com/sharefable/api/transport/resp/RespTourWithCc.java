@@ -15,11 +15,11 @@ import lombok.extern.slf4j.Slf4j;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Slf4j
 @GenerateTSDef
-public class RespTourWithCc extends RespTour {
+public class RespTourWithCc extends RespDemoEntity {
   private RespCommonConfig cc;
 
   public static RespTourWithCc from(DemoEntity demoEntity, EntityConfigKV entityConfigKV, RespCommonConfig cc) {
-    RespTourWithCc resp = (RespTourWithCc) RespTour.from(demoEntity, entityConfigKV);
+    RespTourWithCc resp = (RespTourWithCc) RespDemoEntity.from(demoEntity, entityConfigKV);
 //    RespTourWithCc resp = new RespTourWithCc();
 //    resp.setCreatedAt(from.getCreatedAt());
 //    resp.setUpdatedAt(from.getUpdatedAt());
