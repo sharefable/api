@@ -1,6 +1,7 @@
 package com.sharefable.api.transport.resp;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.sharefable.api.common.TopLevelEntityType;
 import com.sharefable.api.entity.DemoEntity;
 import com.sharefable.api.entity.EntityConfigKV;
 import com.sharefable.api.transport.GenerateTSDef;
@@ -30,6 +31,7 @@ public class RespDemoEntityWithSubEntities extends RespDemoEntity {
     // hence this explicit conversion is necessary
     // Also although screen <-> tour is saved as many-many relationship in db / jpa, it's
     // logically stored as many-one relationship
+    if (demoEntity.getEntityType() == TopLevelEntityType.DEMO_HUB) return resp;
     if (demoEntity.getScreens() == null) {
       resp.setScreens(List.of());
     } else {

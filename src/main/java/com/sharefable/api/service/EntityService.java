@@ -14,7 +14,10 @@ import com.sharefable.api.repo.ScreenRepo;
 import com.sharefable.api.repo.UserRepo;
 import com.sharefable.api.transport.*;
 import com.sharefable.api.transport.req.*;
-import com.sharefable.api.transport.resp.*;
+import com.sharefable.api.transport.resp.RespCommonConfig;
+import com.sharefable.api.transport.resp.RespDemoEntity;
+import com.sharefable.api.transport.resp.RespDemoEntityWithSubEntities;
+import com.sharefable.api.transport.resp.RespUploadUrl;
 import io.sentry.Sentry;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -359,8 +362,8 @@ public class EntityService extends ServiceBase {
       demoEntity.setPublishedVersion(nextVersion);
 
       EntityConfigKV entityConfigKV = getEntityConfigKVForGlobalOpts(demoEntity.getBelongsToOrg());
-      RespTourWithCc respTour = RespTourWithCc.from(demoEntity, entityConfigKV, commonConfig);
-      ApiResp<RespTourWithCc> apiResp = ApiResp.<RespTourWithCc>builder().data(respTour).build();
+      RespDemoEntityWithSubEntities respTour = RespDemoEntityWithSubEntities.from(demoEntity, commonConfig, entityConfigKV);
+      ApiResp<RespDemoEntityWithSubEntities> apiResp = ApiResp.<RespDemoEntityWithSubEntities>builder().data(respTour).build();
       String tourResp = objectMapper.writeValueAsString(apiResp);
 
       uploadDataFileToS3(tourResp, demoEntity.getRid(), S3Config.getEntityFiles().publishedTourEntityFile(), S3Config.AssetType.PublishedDemoHub);
