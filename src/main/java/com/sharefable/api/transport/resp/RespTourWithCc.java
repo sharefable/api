@@ -19,25 +19,25 @@ public class RespTourWithCc extends RespTour {
   private RespCommonConfig cc;
 
   public static RespTourWithCc from(DemoEntity demoEntity, EntityConfigKV entityConfigKV, RespCommonConfig cc) {
-    RespTour from = RespTour.from(demoEntity, entityConfigKV);
-    RespTourWithCc resp = new RespTourWithCc();
-    resp.setCreatedAt(from.getCreatedAt());
-    resp.setUpdatedAt(from.getUpdatedAt());
-    resp.setCreatedBy(from.getCreatedBy());
-    resp.setDisplayName(from.getDisplayName());
-    resp.setDescription(from.getDescription());
-    resp.setRid(from.getRid());
-    resp.setInProgress(from.getInProgress());
-    resp.setResponsive(from.getResponsive());
-    resp.setDeleted(from.getDeleted());
-    resp.setResponsive2(from.getResponsive2());
-    resp.setLastPublishedDate(from.getLastPublishedDate());
-    resp.setAssetPrefixHash(from.getAssetPrefixHash());
-    resp.setOnboarding(from.getOnboarding());
-    resp.setSettings(from.getSettings());
-    resp.setEntityType(from.getEntityType());
-    resp.setPubDataFileName(from.getPubDataFileName());
-    resp.setPubTourEntityFileName(from.getPubTourEntityFileName());
+    RespTourWithCc resp = (RespTourWithCc) RespTour.from(demoEntity, entityConfigKV);
+//    RespTourWithCc resp = new RespTourWithCc();
+//    resp.setCreatedAt(from.getCreatedAt());
+//    resp.setUpdatedAt(from.getUpdatedAt());
+//    resp.setCreatedBy(from.getCreatedBy());
+//    resp.setDisplayName(from.getDisplayName());
+//    resp.setDescription(from.getDescription());
+//    resp.setRid(from.getRid());
+//    resp.setInProgress(from.getInProgress());
+//    resp.setResponsive(from.getResponsive());
+//    resp.setDeleted(from.getDeleted());
+//    resp.setResponsive2(from.getResponsive2());
+//    resp.setLastPublishedDate(from.getLastPublishedDate());
+//    resp.setAssetPrefixHash(from.getAssetPrefixHash());
+//    resp.setOnboarding(from.getOnboarding());
+//    resp.setSettings(from.getSettings());
+//    resp.setEntityType(from.getEntityType());
+//    resp.setPubDataFileName(from.getPubDataFileName());
+//    resp.setPubTourEntityFileName(from.getPubTourEntityFileName());
     resp.setCc(cc);
     return resp;
   }
