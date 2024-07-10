@@ -314,30 +314,38 @@ public class EntityService extends ServiceBase {
         */
   }
 
+  public List<RespDemoEntity> removeTour(ReqTourRid body, User userEntity, TopLevelEntityType type) {
+    return removeEntity(body.tourRid(), userEntity, type);
+  }
+
   @Transactional
-  public List<RespDemoEntity> removeEntity(ReqEntityRid body, User userEntity, TopLevelEntityType type) {
-    DemoEntity demoEntity = getEntityByRIdWithAuthValidation(DemoEntity.class, body.rid(), userEntity, type);
+  List<RespDemoEntity> removeEntity(String rid, User userEntity, TopLevelEntityType type) {
+    DemoEntity demoEntity = getEntityByRIdWithAuthValidation(DemoEntity.class, rid, userEntity, type);
     demoEntity.setDeleted(TourDeleted.DELETED);
     demoEntityRepo.save(demoEntity);
     return getAllEntityForOrg(userEntity.getBelongsToOrg(), TourDeleted.ACTIVE, type);
   }
 
+  public List<RespDemoEntity> removeDemoHub(ReqDemoHubRid body, User userEntity, TopLevelEntityType type) {
+    return removeEntity(body.rid(), userEntity, type);
+  }
+
 
   @Transactional
-  public RespDemoEntity publishTour(ReqEntityRid body, User userEntity, RespCommonConfig commonConfig) {
-    DemoEntity demoEntity = getEntityByRIdWithAuthValidation(DemoEntity.class, body.rid(), userEntity, TopLevelEntityType.TOUR);
+  public RespDemoEntity publishTour(ReqTourRid body, User userEntity, RespCommonConfig commonConfig) {
+    DemoEntity demoEntity = getEntityByRIdWithAuthValidation(DemoEntity.class, body.tourRid(), userEntity, TopLevelEntityType.TOUR);
     return copyDataForPublishTour(demoEntity, commonConfig);
   }
 
   @Transactional
-  public RespDemoEntity publishTour(ReqEntityRid body, RespCommonConfig commonConfig) {
-    Optional<DemoEntity> maybeTour = demoEntityRepo.findByRidAndDeletedEquals(body.rid(), TourDeleted.ACTIVE);
+  public RespDemoEntity publishTour(ReqTourRid body, RespCommonConfig commonConfig) {
+    Optional<DemoEntity> maybeTour = demoEntityRepo.findByRidAndDeletedEquals(body.tourRid(), TourDeleted.ACTIVE);
     if (maybeTour.isEmpty()) throw new RuntimeException("tour not present");
     return copyDataForPublishTour(maybeTour.get(), commonConfig);
   }
 
   @Transactional
-  public RespDemoEntity publishDemoHub(ReqEntityRid body, User userEntity, RespCommonConfig commonConfig) {
+  public RespDemoEntity publishDemoHub(ReqDemoHubRid body, User userEntity, RespCommonConfig commonConfig) {
     DemoEntity demoEntity = getEntityByRIdWithAuthValidation(DemoEntity.class, body.rid(), userEntity, TopLevelEntityType.DEMO_HUB);
     return copyDataForPublishDemoHub(demoEntity, commonConfig);
   }
@@ -536,16 +544,28 @@ public class EntityService extends ServiceBase {
   }
 
   @Transactional
-  public RespDemoEntity updateEntityProperty(ReqEntityPropUpdate body, User userEntity, TopLevelEntityType type) {
-    DemoEntity demoEntity = getEntityByRIdWithAuthValidation(DemoEntity.class, body.rid(), userEntity, type);
-    body.site().ifPresent(demoEntity::setSite);
-    body.inProgress().ifPresent(demoEntity::setInProgress);
-    body.responsive().ifPresent(demoEntity::setResponsive);
-    body.responsive2().ifPresent(demoEntity::setResponsive2);
-    body.settings().ifPresent(demoEntity::setSettings);
-    body.info().ifPresent(demoEntity::setInfo);
+  public RespDemoEntity updateDemoHubProperty(ReqDemoHubPropUpdate body, User userEntity, TopLevelEntityType type) {
+    DemoEntity demoEntity = getEntityByRIdWithAuthValidation(DemoEntity.class, body.getRid(), userEntity, type);
+    updateDemoEntityProperties(demoEntity, body);
     DemoEntity savedDemoEntity = demoEntityRepo.save(demoEntity);
     return RespDemoEntity.from(savedDemoEntity);
+  }
+
+  @Transactional
+  public RespDemoEntity updateTourProperty(ReqTourPropUpdate body, User userEntity, TopLevelEntityType type) {
+    DemoEntity demoEntity = getEntityByRIdWithAuthValidation(DemoEntity.class, body.getTourRid(), userEntity, type);
+    updateDemoEntityProperties(demoEntity, body);
+    DemoEntity savedDemoEntity = demoEntityRepo.save(demoEntity);
+    return RespDemoEntity.from(savedDemoEntity);
+  }
+
+  private void updateDemoEntityProperties(DemoEntity demoEntity, EntityUpdateBase body) {
+    body.getSite().ifPresent(demoEntity::setSite);
+    body.getInProgress().ifPresent(demoEntity::setInProgress);
+    body.getResponsive().ifPresent(demoEntity::setResponsive);
+    body.getResponsive2().ifPresent(demoEntity::setResponsive2);
+    body.getSettings().ifPresent(demoEntity::setSettings);
+    body.getInfo().ifPresent(demoEntity::setInfo);
   }
 
   @Transactional

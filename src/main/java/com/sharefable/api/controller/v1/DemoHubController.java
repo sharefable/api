@@ -7,8 +7,8 @@ import com.sharefable.api.controller.Routes;
 import com.sharefable.api.entity.User;
 import com.sharefable.api.service.EntityService;
 import com.sharefable.api.transport.TourDeleted;
-import com.sharefable.api.transport.req.ReqEntityPropUpdate;
-import com.sharefable.api.transport.req.ReqEntityRid;
+import com.sharefable.api.transport.req.ReqDemoHubPropUpdate;
+import com.sharefable.api.transport.req.ReqDemoHubRid;
 import com.sharefable.api.transport.req.ReqNewTour;
 import com.sharefable.api.transport.req.ReqRenameGeneric;
 import com.sharefable.api.transport.resp.RespCommonConfig;
@@ -44,8 +44,8 @@ public class DemoHubController {
   }
 
   @RequestMapping(value = Routes.UPDATE_DEMO_HUB_PROP, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<RespDemoEntity> updateDemoHubProperty(@RequestBody ReqEntityPropUpdate body, @AuthUser User user) {
-    RespDemoEntity tour = entityService.updateEntityProperty(body, user, TopLevelEntityType.DEMO_HUB);
+  public ApiResp<RespDemoEntity> updateDemoHubProperty(@RequestBody ReqDemoHubPropUpdate body, @AuthUser User user) {
+    RespDemoEntity tour = entityService.updateDemoHubProperty(body, user, TopLevelEntityType.DEMO_HUB);
     return ApiResp.<RespDemoEntity>builder().status(ApiResp.ResponseStatus.Success).data(tour).build();
   }
 
@@ -62,13 +62,13 @@ public class DemoHubController {
   }
 
   @RequestMapping(value = Routes.DELETE_DEMO_HUB, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<List<RespDemoEntity>> deleteDemoHub(@RequestBody ReqEntityRid body, @AuthUser User user) {
-    List<RespDemoEntity> respDemoEntities = entityService.removeEntity(body, user, TopLevelEntityType.DEMO_HUB);
+  public ApiResp<List<RespDemoEntity>> deleteDemoHub(@RequestBody ReqDemoHubRid body, @AuthUser User user) {
+    List<RespDemoEntity> respDemoEntities = entityService.removeDemoHub(body, user, TopLevelEntityType.DEMO_HUB);
     return ApiResp.<List<RespDemoEntity>>builder().status(ApiResp.ResponseStatus.Success).data(respDemoEntities).build();
   }
 
   @RequestMapping(value = Routes.PUBLISH_DEMO_HUB, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<RespDemoEntity> publishDemoHub(@RequestBody ReqEntityRid body, @AuthUser User user) {
+  public ApiResp<RespDemoEntity> publishDemoHub(@RequestBody ReqDemoHubRid body, @AuthUser User user) {
     RespCommonConfig commonConfig = wsController.getCommonConfig().getData();
     RespDemoEntity respDemoEntity = entityService.publishDemoHub(body, user, commonConfig);
     return ApiResp.<RespDemoEntity>builder().status(ApiResp.ResponseStatus.Success).data(respDemoEntity).build();

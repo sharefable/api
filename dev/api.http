@@ -182,7 +182,7 @@ Authorization: {{auth-header}}
 Content-Type: application/json
 
 {
-  "rid": "untitled-etxa2y6h1fw0tkh2"
+  "tourRid": "notion-18l1kvc98vqxvqxz"
 }
 
 ### get tour by rid
@@ -326,7 +326,7 @@ Authorization: {{auth-header}}
 Content-Type: application/json
 
 {
-  "rid": "publish-test-zt33uweystk4wzwa"
+  "tourRid": "notion-18l1kvc98vqxvqxz"
 }
 
 ### Create default tour
@@ -350,7 +350,7 @@ Authorization: {{auth-header}}
 Content-Type: application/json
 
 {
-  "rid": "update-tour-hqufywi26muug4o3",
+  "tourRid": "notion-18l1kvc98vqxvqxz",
   "inProgress": 0,
   "responsive": 1,
   "info": "1234.jpeg",
@@ -800,7 +800,7 @@ Content-Type: application/json
 Authorization: {{auth-header}}
 
 {
-  "rid": "new2-demo-hub-e7ajt4xwmganmbdq"
+  "rid": "new123-demo-hub-rename-blaqdiuzzkrn964w"
 }
 
 ### update a demo hub's index.json

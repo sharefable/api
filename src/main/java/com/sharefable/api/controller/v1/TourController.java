@@ -98,20 +98,20 @@ public class TourController {
 
   @RequestMapping(value = Routes.DELETE_TOUR, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
   //@PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
-  public ApiResp<RespDemoEntity[]> deleteTour(@RequestBody ReqEntityRid body, @AuthUser User user) {
-    List<RespDemoEntity> allTours = tourService.removeEntity(body, user, TopLevelEntityType.TOUR);
+  public ApiResp<RespDemoEntity[]> deleteTour(@RequestBody ReqTourRid body, @AuthUser User user) {
+    List<RespDemoEntity> allTours = tourService.removeTour(body, user, TopLevelEntityType.TOUR);
     return ApiResp.<RespDemoEntity[]>builder().status(ApiResp.ResponseStatus.Success).data(allTours.toArray(RespDemoEntity[]::new)).build();
   }
 
   @RequestMapping(value = Routes.PUBLISH_TOUR, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<RespDemoEntity> publishTour(@RequestBody ReqEntityRid body, @AuthUser User user) {
+  public ApiResp<RespDemoEntity> publishTour(@RequestBody ReqTourRid body, @AuthUser User user) {
     RespCommonConfig commonConfig = wsController.getCommonConfig().getData();
     RespDemoEntity resp = tourService.publishTour(body, user, commonConfig);
     return ApiResp.<RespDemoEntity>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
   }
 
   @RequestMapping(value = Routes.PUBLISH_TOUR_INTERNAL, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<RespDemoEntity> publishTour(@RequestBody ReqEntityRid body) {
+  public ApiResp<RespDemoEntity> publishTour(@RequestBody ReqTourRid body) {
     if (!appSettings.isMigrationFlatSet()) {
       log.error("Migration requested but flag not set.");
       throw new ResponseStatusException(HttpStatusCode.valueOf(404));
@@ -134,8 +134,8 @@ public class TourController {
   }
 
   @RequestMapping(value = Routes.UPDATE_TOUR_PROPERTY, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<RespDemoEntity> updateTourProperty(@RequestBody ReqEntityPropUpdate body, @AuthUser User user) {
-    RespDemoEntity respDemoEntity = tourService.updateEntityProperty(body, user, TopLevelEntityType.TOUR);
+  public ApiResp<RespDemoEntity> updateTourProperty(@RequestBody ReqTourPropUpdate body, @AuthUser User user) {
+    RespDemoEntity respDemoEntity = tourService.updateTourProperty(body, user, TopLevelEntityType.TOUR);
     return ApiResp.<RespDemoEntity>builder().status(ApiResp.ResponseStatus.Success).data(respDemoEntity).build();
   }
 
