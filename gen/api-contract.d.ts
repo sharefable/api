@@ -1,7 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-
-// Generated using typescript-generator version 2.35.1025 on 2024-07-09 16:40:55.
+// Generated using typescript-generator version 2.35.1025 on 2024-07-10 12:01:39.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -376,6 +375,36 @@ export interface RespCustomField {
     fieldName: string;
 }
 
+export interface RespDemoEntity extends ResponseBase {
+    id: number;
+    rid: string;
+    assetPrefixHash: string;
+    displayName: string;
+    description: string;
+    lastPublishedDate: Date;
+    onboarding: boolean;
+    inProgress: boolean;
+    createdBy: RespUser;
+    pubDataFileName: string;
+    pubLoaderFileName: string;
+    pubEditFileName: string;
+    pubTourEntityFileName: string;
+    site: { [index: string]: any };
+    responsive: boolean;
+    responsive2: Responsiveness;
+    deleted: TourDeleted;
+    entityType: TopLevelEntityType;
+    info: EntityInfo;
+    globalOpts?: any;
+    settings?: TourSettings;
+}
+
+export interface RespDemoEntityWithSubEntities extends RespDemoEntity {
+    screens: RespScreen[];
+    idxm?: { [index: string]: string };
+    cc: RespCommonConfig;
+}
+
 export interface RespGlobalOpts {
     globalOpts: any;
 }
@@ -477,30 +506,6 @@ export interface RespTenantIntegration extends ResponseBase {
     relay: number;
 }
 
-export interface RespTour extends ResponseBase {
-    id: number;
-    rid: string;
-    assetPrefixHash: string;
-    displayName: string;
-    description: string;
-    lastPublishedDate: Date;
-    onboarding: boolean;
-    inProgress: boolean;
-    createdBy: RespUser;
-    pubDataFileName: string;
-    pubLoaderFileName: string;
-    pubEditFileName: string;
-    pubTourEntityFileName: string;
-    site: { [index: string]: any };
-    responsive: boolean;
-    responsive2: Responsiveness;
-    deleted: TourDeleted;
-    entityType: TopLevelEntityType;
-    info: EntityInfo;
-    globalOpts?: any;
-    settings?: TourSettings;
-}
-
 export interface RespTourAnnViews {
     tourId: number;
     tourAnnWithViews: TourAnnWithViews[];
@@ -520,16 +525,6 @@ export interface RespTourView {
     totalViews: number;
     uniqueViews: number;
     totalVisitorsByYmd: TotalVisitorsByYmd[];
-}
-
-export interface RespTourWithCc extends RespTour {
-    cc: RespCommonConfig;
-}
-
-export interface RespTourWithScreens extends RespTour {
-    screens: RespScreen[];
-    idxm?: { [index: string]: string };
-    cc: RespCommonConfig;
 }
 
 export interface RespUploadUrl {
