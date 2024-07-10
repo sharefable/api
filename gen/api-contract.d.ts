@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2024-07-10 12:01:39.
+// Generated using typescript-generator version 2.35.1025 on 2024-07-10 15:13:18.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -148,6 +148,15 @@ export interface VideoTranscodingJobInfo extends JobProcessingInfo {
     meta: string;
 }
 
+export interface EntityUpdateBase {
+    site?: { [index: string]: any };
+    inProgress?: boolean;
+    responsive?: boolean;
+    responsive2?: Responsiveness;
+    settings?: TourSettings;
+    info?: EntityInfo;
+}
+
 export interface ReqActivateOrDeactivateUser {
     userId: number;
     shouldActivate: boolean;
@@ -198,6 +207,10 @@ export interface ReqDeleteTenantIntegration {
     tenantIntegrationId: number;
 }
 
+export interface ReqDemoHubPropUpdate extends EntityUpdateBase {
+    rid: string;
+}
+
 export interface ReqDuplicateTour {
     duplicateTourName: string;
     fromTourRid: string;
@@ -206,20 +219,6 @@ export interface ReqDuplicateTour {
 export interface ReqEntityAssetAssn {
     entityRid: string;
     entityType: EntityType;
-}
-
-export interface ReqEntityPropUpdate {
-    rid: string;
-    site?: { [index: string]: any };
-    inProgress?: boolean;
-    responsive?: boolean;
-    responsive2?: Responsiveness;
-    settings?: TourSettings;
-    info?: EntityInfo;
-}
-
-export interface ReqEntityRid {
-    rid: string;
 }
 
 export interface ReqHouseLeadInfoWithInfo360 {
@@ -315,6 +314,14 @@ export interface ReqSubscriptionInfo {
 
 export interface ReqThumbnailCreation {
     screenRid: string;
+}
+
+export interface ReqTourPropUpdate extends EntityUpdateBase {
+    tourRid: string;
+}
+
+export interface ReqTourRid {
+    tourRid: string;
 }
 
 export interface ReqTransferTour {
@@ -748,6 +755,12 @@ export const enum ForObjectType {
     LIFETIME_LICENSE_KEY = "LIFETIME_LICENSE_KEY",
 }
 
+export const enum Responsiveness {
+    NoChoice = "NoChoice",
+    NoResponsive = "NoResponsive",
+    Responsive = "Responsive",
+}
+
 export const enum LeadInfoKey {
     HUBSPOT_CONTACT_ID = "HUBSPOT_CONTACT_ID",
     SFDC_CONTACT_ID = "SFDC_CONTACT_ID",
@@ -756,12 +769,6 @@ export const enum LeadInfoKey {
 export const enum PlatformIntegrationType {
     FableWebhook = "FableWebhook",
     Zapier = "Zapier",
-}
-
-export const enum Responsiveness {
-    NoChoice = "NoChoice",
-    NoResponsive = "NoResponsive",
-    Responsive = "Responsive",
 }
 
 export const enum ExpiryTimeUnit {
