@@ -45,7 +45,7 @@ public class DemoHubController {
 
   @RequestMapping(value = Routes.UPDATE_DEMO_HUB_PROP, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
   public ApiResp<RespDemoEntity> updateDemoHubProperty(@RequestBody ReqDemoHubPropUpdate body, @AuthUser User user) {
-    RespDemoEntity tour = entityService.updateDemoHubProperty(body, user, TopLevelEntityType.DEMO_HUB);
+    RespDemoEntity tour = entityService.updateEntityProperties(body.getRid(), user, TopLevelEntityType.DEMO_HUB, body);
     return ApiResp.<RespDemoEntity>builder().status(ApiResp.ResponseStatus.Success).data(tour).build();
   }
 
@@ -63,14 +63,14 @@ public class DemoHubController {
 
   @RequestMapping(value = Routes.DELETE_DEMO_HUB, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
   public ApiResp<List<RespDemoEntity>> deleteDemoHub(@RequestBody ReqDemoHubRid body, @AuthUser User user) {
-    List<RespDemoEntity> respDemoEntities = entityService.removeDemoHub(body, user, TopLevelEntityType.DEMO_HUB);
+    List<RespDemoEntity> respDemoEntities = entityService.removeEntity(body.rid(), user, TopLevelEntityType.DEMO_HUB);
     return ApiResp.<List<RespDemoEntity>>builder().status(ApiResp.ResponseStatus.Success).data(respDemoEntities).build();
   }
 
   @RequestMapping(value = Routes.PUBLISH_DEMO_HUB, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
   public ApiResp<RespDemoEntity> publishDemoHub(@RequestBody ReqDemoHubRid body, @AuthUser User user) {
     RespCommonConfig commonConfig = wsController.getCommonConfig().getData();
-    RespDemoEntity respDemoEntity = entityService.publishDemoHub(body, user, commonConfig);
+    RespDemoEntity respDemoEntity = entityService.publishEntity(body.rid(), user, commonConfig, TopLevelEntityType.DEMO_HUB);
     return ApiResp.<RespDemoEntity>builder().status(ApiResp.ResponseStatus.Success).data(respDemoEntity).build();
   }
 
