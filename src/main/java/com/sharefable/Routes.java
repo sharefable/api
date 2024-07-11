@@ -1,4 +1,4 @@
-package com.sharefable.api.controller;
+package com.sharefable;
 
 public interface Routes {
   String API_V1 = "/v1";
@@ -12,6 +12,7 @@ public interface Routes {
 
   /* === Routes w/o authentication === */
   String HEALTH = "/health";
+  String DEBUG = "/debug";
   String GET_COMMON_CONFIG = "/cconfig";
   String GET_SCREEN = "/screen";
   String GET_TOUR = "/tour";
