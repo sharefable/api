@@ -1,6 +1,5 @@
 package com.sharefable.api.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sharefable.api.common.*;
 import com.sharefable.api.config.AppConfig;
@@ -368,7 +367,7 @@ public class EntityService extends ServiceBase {
     }
   }
 
-  protected RespDemoEntity updateEntityAndUploadTos3(DemoEntity demoEntity, Integer nextVersion, RespCommonConfig commonConfig) throws JsonProcessingException {
+  protected RespDemoEntity updateEntityAndUploadTos3(DemoEntity demoEntity, Integer nextVersion, RespCommonConfig commonConfig) {
     demoEntity.setLastPublishedDate(Utils.getCurrentUtcTimestamp());
     demoEntity.setPublishedVersion(nextVersion);
 
@@ -378,7 +377,8 @@ public class EntityService extends ServiceBase {
 
     try {
       String tourResp = objectMapper.writeValueAsString(apiResp);
-      uploadDataFileToS3(tourResp, demoEntity.getRid(), S3Config.getEntityFiles().publishedTourEntityFile(), S3Config.AssetType.PublishedDemoHub);
+      uploadDataFileToS3(tourResp, demoEntity.getRid(), S3Config.getEntityFiles().publishedTourEntityFile(),
+        demoEntity.getEntityType() == TopLevelEntityType.DEMO_HUB ? S3Config.AssetType.PublishedDemoHub : S3Config.AssetType.PublishedTour);
 
       DemoEntity savedDemoEntity = demoEntityRepo.save(demoEntity);
       return RespDemoEntity.from(savedDemoEntity, entityConfigKV);
