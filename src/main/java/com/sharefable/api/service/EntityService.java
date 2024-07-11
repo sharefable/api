@@ -376,12 +376,16 @@ public class EntityService extends ServiceBase {
 
   public RespUploadUrl getPreSignedUrlToUpdateDemoHub(String rid, User userEntity) {
     DemoEntity demoEntity = getEntityByRIdWithAuthValidation(DemoEntity.class, rid, userEntity, TopLevelEntityType.DEMO_HUB);
+
     AssetFilePath filePath = s3Config.getQualifiedPathFor(
       S3Config.AssetType.DemoHub,
       demoEntity.getAssetPrefixHash(),
       S3Config.getEntityFiles().demoHubDataFile().filename());
     URL url = s3Service.preSignedUrl(filePath, "application/json");
     log.warn("url {}", url);
+    
+    demoEntity.setUpdatedAt(Utils.getCurrentUtcTimestamp());
+    demoEntityRepo.save(demoEntity);
 
     return RespUploadUrl.builder()
       .url(url.toString())

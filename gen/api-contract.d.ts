@@ -1,6 +1,7 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2024-07-10 15:13:18.
+
+// Generated using typescript-generator version 2.35.1025 on 2024-07-10 18:13:04.
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -208,6 +209,10 @@ export interface ReqDeleteTenantIntegration {
 }
 
 export interface ReqDemoHubPropUpdate extends EntityUpdateBase {
+    rid: string;
+}
+
+export interface ReqDemoHubRid {
     rid: string;
 }
 
