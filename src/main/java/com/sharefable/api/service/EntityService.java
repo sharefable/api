@@ -375,11 +375,17 @@ public class EntityService extends ServiceBase {
     EntityConfigKV entityConfigKV = getEntityConfigKVForGlobalOpts(demoEntity.getBelongsToOrg());
     RespDemoEntityWithSubEntities respTour = RespDemoEntityWithSubEntities.from(demoEntity, commonConfig, entityConfigKV);
     ApiResp<RespDemoEntityWithSubEntities> apiResp = ApiResp.<RespDemoEntityWithSubEntities>builder().data(respTour).build();
-    String tourResp = objectMapper.writeValueAsString(apiResp);
 
-    uploadDataFileToS3(tourResp, demoEntity.getRid(), S3Config.getEntityFiles().publishedTourEntityFile(), S3Config.AssetType.PublishedDemoHub);
-    DemoEntity savedDemoEntity = demoEntityRepo.save(demoEntity);
-    return RespDemoEntity.from(savedDemoEntity, entityConfigKV);
+    try {
+      String tourResp = objectMapper.writeValueAsString(apiResp);
+      uploadDataFileToS3(tourResp, demoEntity.getRid(), S3Config.getEntityFiles().publishedTourEntityFile(), S3Config.AssetType.PublishedDemoHub);
+
+      DemoEntity savedDemoEntity = demoEntityRepo.save(demoEntity);
+      return RespDemoEntity.from(savedDemoEntity, entityConfigKV);
+    } catch (Exception e) {
+      log.error("Error while trying to publish entity", e);
+      throw new RuntimeException(e.getMessage());
+    }
   }
 
   public RespUploadUrl getPreSignedUrlToUpdateDemoHub(String rid, User userEntity) {
