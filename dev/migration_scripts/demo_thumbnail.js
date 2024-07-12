@@ -1,10 +1,11 @@
 const mysql = require('mysql');
 
 const dbConfig = {
-    host: '',
-    user: '',
-    password: '',
-    database: '',
+    host: 'localhost',
+    user: 'root',
+    password: 'root',
+    database: 'fable_tour_app',
+    port: 3308
 };
 
 async function connectToDatabase() {
@@ -55,24 +56,23 @@ async function connectToDatabase() {
                     tourWithScreens = data.screens;
                     tourWithScreens.sort((a, b) => a.id - b.id);
                     if (!tourWithScreens[0].hasOwnProperty('thumbnail')) {
-                        console.log(`Thumbnail property for screen id: ${tourWithScreens[0].id}`)
+                        console.log(`Thumbnail property for screen rid: ${tourWithScreens[0].rid}`)
                         return;
                     }
                     if (tourWithScreens[0].thumbnail === '') {
-                        console.log(`Thumbnail is not present for screen id: ${tourWithScreens[0].rid}`)
+                        console.log(`Thumbnail is not present for screen rid: ${tourWithScreens[0].rid}`)
                         return;
                     }
                     await conn.query(`UPDATE tour
                                       SET info='${JSON.stringify({thumbnail: tourWithScreens[0].thumbnail})}'
                                       where tour.rid = '${tour.rid}'`);
-                    console.log(`Completed: Thumbnail assigned for ${tour.id}`);
+                    console.log(`--------- Completed: Thumbnail assigned for ${tour.id} ------`);
                 } else {
-                    console.log(`API response of tour with screens ${resp.status}`);
+                    console.log(`----- API response of screens ${resp.status} -----`);
                 }
             } catch (e) {
                 console.log(e.stack);
             }
-            console.log('~~~~~~~~~All tours are processed~~~~~~~');
         })
     ]);
 })();
