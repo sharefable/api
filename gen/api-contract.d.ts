@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2024-07-15 20:20:06.
+// Generated using typescript-generator version 2.35.1025 on 2024-07-16 08:35:32.
 
 export interface InActivityLog {
     event: string;
@@ -421,6 +421,7 @@ export interface RespDemoEntity extends ResponseBase {
     pubTourEntityFileName: string;
     site: { [index: string]: any };
     responsive: boolean;
+    logClass: ClientLogClass;
     responsive2: Responsiveness;
     deleted: TourDeleted;
     entityType: TopLevelEntityType;
@@ -675,6 +676,13 @@ export interface EntityBase {
     id: number;
 }
 
+export const enum ProcessingStatus {
+    Touched = "Touched",
+    InProgress = "InProgress",
+    Successful = "Successful",
+    Failed = "Failed",
+}
+
 export const enum ConfigEntityType {
     Org = "Org",
 }
@@ -828,6 +836,12 @@ export const enum Interval {
     MONTHLY = "MONTHLY",
     YEARLY = "YEARLY",
     LIFETIME = "LIFETIME",
+}
+
+export const enum ClientLogClass {
+    na = "na",
+    Basic = "Basic",
+    Full = "Full",
 }
 
 export const enum Status {

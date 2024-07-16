@@ -4,7 +4,7 @@ import com.sharefable.api.transport.GenerateTSDef;
 
 @GenerateTSDef
 public enum ProcessingStatus {
-  Touched,
+  Waiting,
   InProgress,
   Successful,
   Failed
