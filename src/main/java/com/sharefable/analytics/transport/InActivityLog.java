@@ -1,6 +1,7 @@
 package com.sharefable.analytics.transport;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.sharefable.api.common.TopLevelEntityType;
 import com.sharefable.api.transport.GenerateTSDef;
 import com.sharefable.api.transport.OptionalPropInTS;
 import lombok.AllArgsConstructor;
@@ -22,7 +23,7 @@ public class InActivityLog {
   private Long entityId;
 
   @JsonProperty("ent")
-  private LogForEntityType entityType;
+  private TopLevelEntityType entityType;
 
   @JsonProperty("enc")
   private LogForEntityCategory entityCategory;
@@ -30,7 +31,7 @@ public class InActivityLog {
   private String event;
 
   @OptionalPropInTS
-  private String targetId;
+  private String target;
 
   private String aid;
 

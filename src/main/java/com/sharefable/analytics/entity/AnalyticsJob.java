@@ -1,0 +1,47 @@
+package com.sharefable.analytics.entity;
+
+import com.sharefable.analytics.common.AnalyticsJobType;
+import com.sharefable.analytics.common.ProcessingStatus;
+import io.hypersistence.utils.hibernate.type.json.JsonType;
+import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Type;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import java.sql.Timestamp;
+
+@Entity
+@Table(name = "job", schema = "al")
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@ToString
+@Builder
+public class AnalyticsJob {
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @Column(updatable = false, nullable = false)
+  private Long id;
+
+  @CreationTimestamp
+  private Timestamp createdAt;
+
+  @UpdateTimestamp
+  private Timestamp updatedAt;
+
+  private AnalyticsJobType jobType;
+
+  private String jobKey;
+
+  private ProcessingStatus jobStatus;
+
+  private Timestamp lowWatermark;
+
+  private Timestamp highWatermark;
+
+  @Type(JsonType.class)
+  @Column(columnDefinition = "json")
+  private Object jobData;
+}

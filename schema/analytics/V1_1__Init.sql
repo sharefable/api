@@ -14,6 +14,7 @@ CREATE TABLE al.activity
   event_time     TIMESTAMP    NOT NULL,
   ingestion_time TIMESTAMP    NOT NULL,
   enc_entity_id  BIGINT       NOT NULL,
+  target         VARCHAR(255),
   event          VARCHAR(255) NOT NULL,
   aid            VARCHAR(200),
   sid            VARCHAR(200),
@@ -39,7 +40,7 @@ CREATE TABLE al.activity_dt
   event          VARCHAR(255) NOT NULL,
   aid            VARCHAR(200),
   sid            VARCHAR(200),
-  target_id      VARCHAR(255),
+  target         VARCHAR(255),
   metric1        INT,
   tz             VARCHAR(100),
   payload        JSONB

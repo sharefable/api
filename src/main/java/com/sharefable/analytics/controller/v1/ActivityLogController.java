@@ -1,5 +1,6 @@
 package com.sharefable.analytics.controller.v1;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sharefable.Routes;
 import com.sharefable.analytics.common.DeviceAndGeoInfo;
@@ -11,8 +12,9 @@ import com.sharefable.analytics.repo.ActivityRepo;
 import com.sharefable.analytics.repo.AidRichInfoRepo;
 import com.sharefable.analytics.transport.InActivityLog;
 import com.sharefable.analytics.transport.LogForEntityCategory;
-import com.sharefable.analytics.transport.LogForEntityType;
 import com.sharefable.analytics.transport.ReqActivityLog;
+import com.sharefable.api.config.AppConfig;
+import com.sharefable.api.service.FirehoseService;
 import io.sentry.Sentry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,19 +34,13 @@ import java.util.Map;
 @RequiredArgsConstructor
 @Slf4j
 public class ActivityLogController {
-
+  private final static ObjectMapper objectMapper = new ObjectMapper();
   private final ActivityRepo activityRepo;
   private final ActivityDtRepo activityDtRepo;
   private final AidRichInfoRepo aidRichInfoRepo;
-
-  private final ObjectMapper objectMapper = new ObjectMapper();
-
-  private int getPrefixNoForEntityType(LogForEntityType type) {
-    return switch (type) {
-      case Tour -> 100;
-      case DemoHub -> 101;
-    };
-  }
+  // TODO when deleting the legacy pipeline move this to analytics package
+  private final FirehoseService firehoseService;
+  private final AppConfig appConfig;
 
   @Async
   public void updateDeviceAndGeoInformationFromHeader(String aid, Map<String, String> headers) {
@@ -76,17 +72,42 @@ public class ActivityLogController {
     }
   }
 
-  // TODO
-  // 1. Send the same data to s3 via firehose
-  // 2. Encoded entity id to be taken care of
+  @Async
+  public void transformAndSendEventToFirehose(InActivityLog activityLog) {
+    try {
+      // Converts the payload object to string to send it to firehose
+      TypeReference<Map<String, Object>> typeRef = new TypeReference<>() {
+      };
+      Map<String, Object> map = objectMapper.convertValue(activityLog, typeRef);
+      Object payload = map.get("payload");
+      map.put("payload", objectMapper.writeValueAsString(payload));
+
+      String streamPrefix = switch (appConfig.getActiveProfile().toLowerCase()) {
+        case "prod" -> "prod_";
+        case "staging" -> "staging_";
+        // INFO if you want to test firehose from local return "staging_" below
+        case "dev" -> "staging_";
+        default -> null;
+      };
+
+      if (streamPrefix == null) return;
+      firehoseService.sendEventsToFirehose(streamPrefix, "repl1_activity", objectMapper.writeValueAsString(map));
+    } catch (Exception e) {
+      log.error("Something wrong while transforming data for backup", e);
+      Sentry.captureException(e);
+    }
+  }
+
   // la -> log activity
-  @RequestMapping(value = "/la", method = RequestMethod.POST, produces = MediaType.TEXT_PLAIN_VALUE)
-  public String saveActivity(@RequestBody ReqActivityLog activities, @RequestHeader Map<String, String> headers) {
+  @RequestMapping(value = "/la", method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+  public Map<String, String> saveActivity(@RequestBody ReqActivityLog activities, @RequestHeader Map<String, String> headers) {
     ArrayList<Activity> activityLog = new ArrayList<>();
     ArrayList<ActivityDt> activityDtLog = new ArrayList<>();
 
     boolean richInfoAdded = false;
     for (InActivityLog log : activities.getLogs()) {
+      transformAndSendEventToFirehose(log);
+
       ActivityBase activity = getActivityBase(log);
 
       // demo_opened is the first event that is always fired. During this event we store device and
@@ -102,7 +123,6 @@ public class ActivityLogController {
       } else {
         assert activity instanceof ActivityDt;
         ActivityDt dt = (ActivityDt) activity;
-        dt.setTargetId(log.getTargetId());
         activityDtLog.add(dt);
       }
     }
@@ -110,7 +130,8 @@ public class ActivityLogController {
     activityRepo.saveAll(activityLog);
     activityDtRepo.saveAll(activityDtLog);
 
-    return "ok";
+
+    return Map.of("status", "ok");
   }
 
   @NotNull
@@ -120,12 +141,12 @@ public class ActivityLogController {
       case acdt -> new ActivityDt();
     };
 
-    Long encEntityId = Long.parseLong(getPrefixNoForEntityType(log.getEntityType()) + log.getEntityId().toString());
     activity.setEventTime(log.getEventTime());
-    activity.setEncEntityId(encEntityId);
+    activity.setEncEntityId(log.getEntityType());
     activity.setEvent(log.getEvent());
     activity.setAid(log.getAid());
     activity.setIngestionTime(Timestamp.from(Instant.now()));
+    activity.setTarget(log.getTarget());
     activity.setSid(log.getSid());
     activity.setMetric1(log.getOffset());
     activity.setTz(log.getTz());

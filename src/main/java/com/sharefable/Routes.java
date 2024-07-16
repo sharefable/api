@@ -127,4 +127,8 @@ public interface Routes {
   // INFO although this is named as cobalt event, this event is fable's internal event and is used in multiple areas
   String COBALT_EVENT_PUB = COBALT + "/evnt";
   String FORCE_CREATE_LINKED_ACCOUNT = COBALT + "/forcecreatelinkedaccount";
+  //Job related api
+  String CREATE_JOB = "/fat/a/job";
+  String UPDATE_JOB = "/fat/a/job/{id}";
+  String GET_LAST_SUCCESSFUL_JOB = "/fat/a/job/last_success/{type}";
 }

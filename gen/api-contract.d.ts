@@ -1,6 +1,24 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2024-07-11 14:33:43.
+// Generated using typescript-generator version 2.35.1025 on 2024-07-15 20:20:06.
+
+export interface InActivityLog {
+    event: string;
+    target?: string;
+    aid: string;
+    sid: string;
+    offset: number;
+    tz: string;
+    payload: any;
+    evtt: Date;
+    eni: number;
+    ent: TopLevelEntityType;
+    enc: LogForEntityCategory;
+}
+
+export interface ReqActivityLog {
+    logs: InActivityLog[];
+}
 
 export interface ApiResp<T> {
     status: ResponseStatus;
@@ -662,8 +680,8 @@ export const enum ConfigEntityType {
 }
 
 export const enum TopLevelEntityType {
-    TOUR = "TOUR",
-    DEMO_HUB = "DEMO_HUB",
+    TOUR = 0,
+    DEMO_HUB = 1,
 }
 
 export const enum UnauthorizedReason {
@@ -739,6 +757,11 @@ export const enum MediaType {
     AUDIO_HLS = "AUDIO_HLS",
     AUDIO_WEBM = "AUDIO_WEBM",
     GIF = "GIF",
+}
+
+export const enum LogForEntityCategory {
+    ac = "ac",
+    acdt = "acdt",
 }
 
 export const enum ResponseStatus {

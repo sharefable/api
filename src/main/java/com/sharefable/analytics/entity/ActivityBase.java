@@ -1,5 +1,6 @@
 package com.sharefable.analytics.entity;
 
+import com.sharefable.api.common.TopLevelEntityType;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -35,11 +36,13 @@ public abstract class ActivityBase {
 
   private Timestamp ingestionTime;
 
-  private Long encEntityId;
+  private TopLevelEntityType encEntityId;
 
   private String event;
 
   private String aid;
+
+  private String target;
 
   private String sid;
 

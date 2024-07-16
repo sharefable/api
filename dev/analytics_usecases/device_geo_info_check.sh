@@ -5,6 +5,7 @@ HOST="http://localhost:8080"
 event_with_device_geo_info__should_register() {
   curl -X POST \
   -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
   -H "cloudfront-is-mobile-viewer: false" \
   -H "cloudfront-is-tablet-viewer: false" \
   -H "cloudfront-is-smarttv-viewer: false" \
@@ -27,12 +28,12 @@ event_with_device_geo_info__should_register() {
       "sid": "sid1",
       "evtt": 1722277800,
       "tz": "IST",
-      "eni": 1,
-      "ent": 100,
+      "eni": 2,
+      "ent": 0,
       "enc": "ac",
       "offset": 0,
       "event": "demo_opened",
-      "payload": {}
+      "payload": { }
     }]
   }' $HOST/v1/la
 }
@@ -62,12 +63,17 @@ event_with_device_geo_info__should_not_register() {
       "sid": "sid2",
       "evtt": 1722277800,
       "tz": "IST",
-      "eni": 1,
-      "ent": 100,
+      "eni": 2,
+      "ent": 0,
       "enc": "ac",
+      "target": "t",
       "offset": 0,
       "event": "cta_clicked",
-      "payload": {}
+      "payload": {
+        "source": "module_cta",
+        "btnTxt": "Book a demo",
+        "url": "https://hello.sharefable.com"
+      }
     }]
   }' $HOST/v1/la
 }
