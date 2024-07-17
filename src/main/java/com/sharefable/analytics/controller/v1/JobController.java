@@ -7,6 +7,7 @@ import com.sharefable.analytics.entity.AnalyticsJob;
 import com.sharefable.analytics.repo.AnalyticsJobRepo;
 import com.sharefable.analytics.transport.ReqNewAnalyticsJob;
 import com.sharefable.analytics.transport.ReqUpdateAnalyticsJob;
+import com.sharefable.api.common.ApiResp;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
@@ -21,7 +22,7 @@ public class JobController {
 
 
   @RequestMapping(value = Routes.CREATE_JOB, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-  public AnalyticsJob newJob(@RequestBody ReqNewAnalyticsJob req) {
+  public ApiResp<AnalyticsJob> newJob(@RequestBody ReqNewAnalyticsJob req) {
     AnalyticsJob job = AnalyticsJob.builder()
       .jobType(req.getJobType())
       .jobKey(req.getJobKey())
@@ -31,25 +32,27 @@ public class JobController {
       .jobData(req.getJobData())
       .build();
 
-    return repo.save(job);
+    return ApiResp.<AnalyticsJob>builder().data(repo.save(job)).build();
   }
 
 
   @RequestMapping(value = Routes.UPDATE_JOB, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-  public AnalyticsJob updateJob(@RequestBody ReqUpdateAnalyticsJob req, @PathVariable("id") Long jobId) {
+  public ApiResp<AnalyticsJob> updateJob(@RequestBody ReqUpdateAnalyticsJob req, @PathVariable("id") Long jobId) {
     AnalyticsJob job = repo.findById(jobId).orElseThrow(() -> new RuntimeException("Job not found"));
 
     if (req.getJobStatus() != null) job.setJobStatus(req.getJobStatus());
     if (req.getLowWatermark() != null) job.setLowWatermark(req.getLowWatermark());
     if (req.getHighWatermark() != null) job.setHighWatermark(req.getHighWatermark());
     if (req.getJobData() != null) job.setJobData(req.getJobData());
+    if (req.getFailureReason() != null) job.setFailureReason(req.getFailureReason());
 
-    return repo.save(job);
+    return ApiResp.<AnalyticsJob>builder().data(repo.save(job)).build();
   }
 
 
   @RequestMapping(value = Routes.GET_LAST_SUCCESSFUL_JOB, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-  public AnalyticsJob getLastSuccessfulJob(@PathVariable("type") AnalyticsJobType jobType) {
-    return repo.findFirstByJobTypeAndJobStatusOrderByUpdatedAtDesc(jobType, ProcessingStatus.Successful).orElse(null);
+  public ApiResp<AnalyticsJob> getLastSuccessfulJob(@PathVariable("type") AnalyticsJobType jobType) {
+    AnalyticsJob job = repo.findFirstByJobTypeAndJobStatusOrderByUpdatedAtDesc(jobType, ProcessingStatus.Successful).orElse(null);
+    return ApiResp.<AnalyticsJob>builder().data(job).build();
   }
 }

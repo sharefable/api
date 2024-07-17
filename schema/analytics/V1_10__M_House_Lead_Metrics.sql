@@ -1,4 +1,4 @@
-CREATE OR REPLACE FUNCTION update_house_lead_metrics(low_wm TIMESTAMP, high_wm TIMESTAMP)
+CREATE OR REPLACE FUNCTION al.update_house_lead_metrics(low_wm TIMESTAMP, high_wm TIMESTAMP)
   RETURNS VOID AS
 $$
 BEGIN
@@ -17,12 +17,12 @@ BEGIN
          -- then we sum up time spent across all sessions
          SELECT aid, enc_entity_id, SUM(max_metric1) AS time_spent_sec
          FROM (SELECT aid, enc_entity_id, sid, SUM(max_metric1) AS max_metric1
-               FROM (SELECT aid, enc_entity_id, sid, target_id, MAX(metric1) AS max_metric1
+               FROM (SELECT aid, enc_entity_id, sid, target, MAX(metric1) AS max_metric1
                      FROM al.activity_dt
                      WHERE event = 'time_spent_in_ann'
                        AND aid IN (SELECT aid FROM active_lead)
                        AND enc_entity_id IN (SELECT enc_entity_id FROM active_lead)
-                     GROUP BY aid, enc_entity_id, sid, target_id) AS max_metric_per_target
+                     GROUP BY aid, enc_entity_id, sid, target) AS max_metric_per_target
                GROUP BY aid, enc_entity_id, sid) AS max_metric_per_session
          GROUP BY aid, enc_entity_id),
        completion_data AS (

@@ -9,7 +9,7 @@
     json value is merged with the new values.
 */
 
-CREATE OR REPLACE FUNCTION update_house_lead(low_wm TIMESTAMP, high_wm TIMESTAMP)
+CREATE OR REPLACE FUNCTION al.update_house_lead(low_wm TIMESTAMP, high_wm TIMESTAMP)
   RETURNS TABLE
           (
             v              int,

@@ -5,7 +5,7 @@
  - completion percentage
  */
 
-CREATE OR REPLACE FUNCTION update_entity_subentity_metrics(low_wm TIMESTAMP, high_wm TIMESTAMP)
+CREATE OR REPLACE FUNCTION al.update_entity_subentity_metrics(low_wm TIMESTAMP, high_wm TIMESTAMP)
   RETURNS TABLE
           (
             v int
@@ -23,8 +23,8 @@ BEGIN
                                     WHEN event = 'time_spent_in_ann' THEN 'ann'
                                     WHEN event = 'time_spent_in_module' THEN 'mod'
                                     WHEN event = 'completion' THEN 'completion'
-                                    END                                                                   AS sub_entity_type,
-                                  target_id                                                               as sub_entity_id,
+                                    END                                                                AS sub_entity_type,
+                                  target                                                               as sub_entity_id,
                                   metric1,
                                   ROW_NUMBER()
                                     -- `activity_dt` contains redundant data. We calculate data based on largest metric
@@ -34,7 +34,7 @@ BEGIN
                                     -- even though we perform daily cleanup on this table, the order of cleanup job
                                     -- and this job might be independent. Hence this table we have to perform this additional
                                     -- step of figuring out the latest data.
-                                  OVER (PARTITION BY enc_entity_id, sid, target_id ORDER BY metric1 DESC) AS rnk
+                                  OVER (PARTITION BY enc_entity_id, sid, target ORDER BY metric1 DESC) AS rnk
                            FROM al.activity_dt
                            -- list of events to process. if we are processing more events update it here
                            WHERE event IN ('time_spent_in_ann', 'time_spent_in_module', 'completion')
@@ -58,25 +58,25 @@ BEGIN
                                   PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY metric1) AS p95_time_spent
                            FROM filtered_activity
                            GROUP BY enc_entity_id, sub_entity_type, sub_entity_id)
-INSERT
-INTO al.d_entity_subentity_metrics (enc_entity_id, sub_entity_type, sub_entity_id, metric1, metric2_dist)
-SELECT enc_entity_id,
-       sub_entity_type,
-       sub_entity_id,
-       view_all,
-       jsonb_build_object(
-         'p50', p50_time_spent,
-         'p75', p75_time_spent,
-         'p90', p90_time_spent,
-         'p95', p95_time_spent
-       ) AS time_spent_dist
-FROM session_metrics
-ON CONFLICT (enc_entity_id, sub_entity_id) DO UPDATE
-SET metric1      = EXCLUDED.metric1,
-  metric2_dist = EXCLUDED.metric2_dist,
-  updated_at   = now();
+  INSERT
+  INTO al.d_entity_subentity_metrics (enc_entity_id, sub_entity_type, sub_entity_id, metric1, metric2_dist)
+  SELECT enc_entity_id,
+         sub_entity_type,
+         sub_entity_id,
+         view_all,
+         jsonb_build_object(
+           'p50', p50_time_spent,
+           'p75', p75_time_spent,
+           'p90', p90_time_spent,
+           'p95', p95_time_spent
+         ) AS time_spent_dist
+  FROM session_metrics
+  ON CONFLICT (enc_entity_id, sub_entity_id) DO UPDATE
+    SET metric1      = EXCLUDED.metric1,
+        metric2_dist = EXCLUDED.metric2_dist,
+        updated_at   = now();
 
-RETURN QUERY SELECT v;
+  RETURN QUERY SELECT v;
 END;
 $$ LANGUAGE plpgsql;
 

@@ -20,5 +20,8 @@ public class ReqUpdateAnalyticsJob {
   private Timestamp highWatermark;
 
   @OptionalPropInTS
+  private String failureReason;
+
+  @OptionalPropInTS
   private Object jobData;
 }

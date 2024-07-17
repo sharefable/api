@@ -37,12 +37,15 @@ public class AnalyticsJob {
   private AnalyticsJobType jobType;
 
   private String jobKey;
+
   @Enumerated(value = EnumType.STRING)
   private ProcessingStatus jobStatus;
 
   private Timestamp lowWatermark;
 
   private Timestamp highWatermark;
+
+  private String failureReason;
 
   @Type(JsonType.class)
   @Column(columnDefinition = "json")

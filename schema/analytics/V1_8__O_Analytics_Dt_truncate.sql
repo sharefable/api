@@ -3,7 +3,7 @@
   This function cleans the data keeping the latest data for a metric.
  */
 
-CREATE OR REPLACE FUNCTION remove_duplicates_activity_dt(low_wm TIMESTAMP, high_wm TIMESTAMP)
+CREATE OR REPLACE FUNCTION al.remove_duplicates_activity_dt(low_wm TIMESTAMP, high_wm TIMESTAMP)
   RETURNS TABLE
           (
             v            INTEGER,
@@ -18,7 +18,7 @@ BEGIN
   WITH ranked_activity AS (SELECT id,
                                   ROW_NUMBER()
                                     -- assign a rank by soring against metric1 so that we can filter it below
-                                  OVER (PARTITION BY event, sid, target_id ORDER BY metric1 DESC) AS rnk
+                                  OVER (PARTITION BY event, sid, target ORDER BY metric1 DESC) AS rnk
                            FROM al.activity_dt
                            WHERE updated_at >= low_wm
                              AND updated_at < high_wm),
