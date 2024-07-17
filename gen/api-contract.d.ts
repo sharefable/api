@@ -1,6 +1,18 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2024-07-16 08:35:32.
+// Generated using typescript-generator version 2.35.1025 on 2024-07-16 18:15:10.
+
+export interface AnalyticsJob {
+    id: number;
+    createdAt: Date;
+    updatedAt: Date;
+    jobType: AnalyticsJobType;
+    jobKey: string;
+    jobStatus: ProcessingStatus;
+    lowWatermark: Date;
+    highWatermark: Date;
+    jobData: any;
+}
 
 export interface InActivityLog {
     event: string;
@@ -18,6 +30,22 @@ export interface InActivityLog {
 
 export interface ReqActivityLog {
     logs: InActivityLog[];
+}
+
+export interface ReqNewAnalyticsJob {
+    jobType: AnalyticsJobType;
+    jobKey: string;
+    jobStatus: ProcessingStatus;
+    lowWatermark?: Date;
+    highWatermark?: Date;
+    jobData?: any;
+}
+
+export interface ReqUpdateAnalyticsJob {
+    jobStatus?: ProcessingStatus;
+    lowWatermark?: Date;
+    highWatermark?: Date;
+    jobData?: any;
 }
 
 export interface ApiResp<T> {
@@ -677,7 +705,7 @@ export interface EntityBase {
 }
 
 export const enum ProcessingStatus {
-    Touched = "Touched",
+    Waiting = "Waiting",
     InProgress = "InProgress",
     Successful = "Successful",
     Failed = "Failed",
@@ -765,6 +793,14 @@ export const enum MediaType {
     AUDIO_HLS = "AUDIO_HLS",
     AUDIO_WEBM = "AUDIO_WEBM",
     GIF = "GIF",
+}
+
+export const enum AnalyticsJobType {
+    REFRESH_ENTITY_METRICS_MATERIALIZED_VIEW = "REFRESH_ENTITY_METRICS_MATERIALIZED_VIEW",
+    CALCULATE_ENTITY_SUB_ENTITY_METRICS = "CALCULATE_ENTITY_SUB_ENTITY_METRICS",
+    UPDATE_HOUSE_LEAD = "UPDATE_HOUSE_LEAD",
+    CALCULATE_HOUSE_LEAD_METRICS = "CALCULATE_HOUSE_LEAD_METRICS",
+    ACTIVITY_DT_DATA_TRUNCATE = "ACTIVITY_DT_DATA_TRUNCATE",
 }
 
 export const enum LogForEntityCategory {

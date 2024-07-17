@@ -2,6 +2,7 @@ package com.sharefable.analytics.entity;
 
 import com.sharefable.analytics.common.AnalyticsJobType;
 import com.sharefable.analytics.common.ProcessingStatus;
+import com.sharefable.api.transport.GenerateTSDef;
 import io.hypersistence.utils.hibernate.type.json.JsonType;
 import jakarta.persistence.*;
 import lombok.*;
@@ -19,6 +20,7 @@ import java.sql.Timestamp;
 @NoArgsConstructor
 @ToString
 @Builder
+@GenerateTSDef
 public class AnalyticsJob {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -31,10 +33,11 @@ public class AnalyticsJob {
   @UpdateTimestamp
   private Timestamp updatedAt;
 
+  @Enumerated(value = EnumType.STRING)
   private AnalyticsJobType jobType;
 
   private String jobKey;
-
+  @Enumerated(value = EnumType.STRING)
   private ProcessingStatus jobStatus;
 
   private Timestamp lowWatermark;
