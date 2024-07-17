@@ -8,8 +8,8 @@ CREATE TABLE al.d_entity_subentity_metrics
   created_at      TIMESTAMP    NOT NULL DEFAULT now(),
   updated_at      TIMESTAMP    NOT NULL DEFAULT now(),
   enc_entity_id   BIGINT       NOT NULL,
-  sub_entity_type VARCHAR(255) NOT NULL,
-  sub_entity_id   VARCHAR(255) NOT NULL,
+  sub_entity_type VARCHAR(255) NULL,
+  sub_entity_id   VARCHAR(255) NULL,
   metric1         BIGINT       NOT NULL,
   metric2_dist    JSONB,
 
