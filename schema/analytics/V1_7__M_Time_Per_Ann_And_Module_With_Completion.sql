@@ -38,7 +38,8 @@ BEGIN
                            FROM al.activity_dt
                            -- list of events to process. if we are processing more events update it here
                            WHERE event IN ('time_spent_in_ann', 'time_spent_in_module', 'completion')
-                             AND updated_at >= low_wm
+                             --- do this for past 3months
+                             AND updated_at >= low_wm - '3 months'::interval
                              AND updated_at < high_wm),
        filtered_activity AS (SELECT enc_entity_id,
                                     sub_entity_type,

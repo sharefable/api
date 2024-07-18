@@ -19,6 +19,7 @@ import com.sharefable.api.transport.resp.RespUploadUrl;
 import io.sentry.Sentry;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.javatuples.Pair;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -366,7 +367,18 @@ public class EntityService extends ServiceBase {
     }
   }
 
-  protected RespDemoEntity updateEntityAndUploadTos3(DemoEntity demoEntity, Integer nextVersion, RespCommonConfig commonConfig) {
+  public Pair<Boolean, RespDemoEntity> refreshAndPublishEntityDataFile(String rid, RespCommonConfig commonConfig) {
+    Optional<DemoEntity> maybeTour = demoEntityRepo.findByRidAndDeleted(rid, TourDeleted.ACTIVE);
+    DemoEntity demoEntity = maybeTour.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    if (demoEntity.getLastPublishedDate() == null) {
+      EntityConfigKV entityConfigKV = getEntityConfigKVForGlobalOpts(demoEntity.getBelongsToOrg());
+      RespDemoEntity respTour = RespDemoEntity.from(demoEntity, entityConfigKV);
+      return Pair.with(false, respTour);
+    }
+    return Pair.with(true, updateEntityAndUploadTos3(demoEntity, demoEntity.getPublishedVersion(), commonConfig));
+  }
+
+  public RespDemoEntity updateEntityAndUploadTos3(DemoEntity demoEntity, Integer nextVersion, RespCommonConfig commonConfig) {
     demoEntity.setLastPublishedDate(Utils.getCurrentUtcTimestamp());
     demoEntity.setPublishedVersion(nextVersion);
 

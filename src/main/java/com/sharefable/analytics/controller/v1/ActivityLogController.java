@@ -142,7 +142,7 @@ public class ActivityLogController {
     };
 
     activity.setEventTime(log.getEventTime());
-    activity.setEncEntityId(log.getEntityType());
+    activity.setEncEntityId(log.getEntityId());
     activity.setEvent(log.getEvent());
     activity.setAid(log.getAid());
     activity.setIngestionTime(Timestamp.from(Instant.now()));

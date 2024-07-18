@@ -16,8 +16,10 @@ public interface Routes {
   String GET_COMMON_CONFIG = "/cconfig";
   String GET_SCREEN = "/screen";
   String GET_TOUR = "/tour";
+  String REPUBLISH_DATA_FILE_ONLY = "repub/entity/rid/{rid}";
   String GET_TOUR_BY_ID = "/tour/by/id/{id}";
   String LOG_USER_EVENTS = "/lue";
+  @Deprecated
   String LOG_USER_EVENTS_DIRECT = "/lued";
   String NF_HOOK = "/nfhook";
   String REFRESH_SETTINGS = "/refreshsettings";
