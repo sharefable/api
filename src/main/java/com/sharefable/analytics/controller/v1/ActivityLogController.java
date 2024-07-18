@@ -86,7 +86,7 @@ public class ActivityLogController {
         case "prod" -> "prod_";
         case "staging" -> "staging_";
         // INFO if you want to test firehose from local return "staging_" below
-        case "dev" -> "staging_";
+//        case "dev" -> "staging_";
         default -> null;
       };
 
