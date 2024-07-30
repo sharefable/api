@@ -1,7 +1,4 @@
 
-DROP TABLE IF EXISTS al.d_entity_subentity_metrics CASCADE;
-DROP FUNCTION IF EXISTS al.update_entity_subentity_metrics;
-
 DROP MATERIALIZED VIEW IF EXISTS al.entity_subentity_distribution CASCADE;
 CREATE MATERIALIZED VIEW al.entity_subentity_distribution AS
 WITH ranked_activity AS (SELECT enc_entity_id,
@@ -13,7 +10,7 @@ WITH ranked_activity AS (SELECT enc_entity_id,
                                   WHEN event = 'time_spent_in_module' THEN 'mod'
                                   WHEN event = 'completion' THEN 'completion'
                                   END                                                                       AS sub_entity_type,
-                                coalesce(target, payload ->> 'annId', 'tour')                              as sub_entity_id,
+                                coalesce(target, payload ->> 'ann_id', payload ->> 'annId', 'tour')                              as sub_entity_id,
                                 CASE WHEN metric1 > 300 THEN 300 ELSE metric1 END                           as metric1,
                                 ROW_NUMBER()
                                   -- `activity_dt` contains redundant data. We calculate data based on largest metric
@@ -106,3 +103,5 @@ select row_number() over () as id,
        count(*)             as freq
 from bucketed_filtered_activity
 group by enc_entity_id, sub_entity_type, sub_entity_id, bucket_number;
+
+CREATE INDEX idx_entity_id_esdist on al.entity_subentity_distribution (enc_entity_id);
