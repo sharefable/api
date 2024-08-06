@@ -58,7 +58,7 @@ public class ProxyAssetService {
     String origin = body.getOrigin();
     String hashedOrigin = DigestUtils.sha1Hex(origin);
 
-    if (depth >= 50) {
+    if (depth >= 20) {
       log.error("The depth of css file is greater than the pre defined depth {}", origin);
       return RespProxyAsset.WithError(origin);
     }
@@ -133,7 +133,7 @@ public class ProxyAssetService {
             log.error("Cant form redirect url {}", redirectTo);
             return RespProxyAsset.WithError(origin);
           } else {
-            return createProxyAsset(redirectProxyAsset.get(), depth);
+            return createProxyAsset(redirectProxyAsset.get(), ++depth);
           }
         } else {
           log.error("Asset returns redirection status {} but location not found", status);
