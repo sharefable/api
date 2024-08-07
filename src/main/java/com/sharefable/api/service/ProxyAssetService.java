@@ -74,24 +74,11 @@ public class ProxyAssetService {
       return RespProxyAsset.from(origin);
     }
 
-    Optional<ProxyAsset> maybeProxyAsset = proxyAssetRepo.findProxyAssetByRid(hashedOrigin);
-    if (maybeProxyAsset.isPresent()) {
-      ProxyAsset proxyAsset = maybeProxyAsset.get();
-      RespProxyAsset respProxyAsset = RespProxyAsset.from(proxyAsset, s3Config);
-      if (body.getBody().get()) {
-        String proxyUri = proxyAsset.getProxyUri();
-        AssetFilePath assetFilePath = s3Config.getQualifiedPathFor(S3Config.AssetType.ProxyAsset, proxyUri);
-        try {
-          byte[] content = s3Service.getObjectContent(assetFilePath);
-          respProxyAsset.setContent(Optional.of(new String(content)));
-        } catch (IOException e) {
-          log.error("Something went wrong while getting content from s3 for origin {} {}", origin, e.getMessage());
-          Sentry.captureException(e);
-          return RespProxyAsset.WithError(origin);
-        }
-      }
-      return respProxyAsset;
+    Pair<RespProxyAsset, Boolean> shouldProxy = checkIfProxyExistsForOrigin(body, origin, hashedOrigin);
+    if (shouldProxy.getValue1()) {
+      return shouldProxy.getValue0();
     }
+
     try {
 
       HttpHeaders headers = new HttpHeaders();
@@ -147,6 +134,11 @@ public class ProxyAssetService {
         if (contentType.contains("css") && contentEncoding.isEmpty()) {
           String resolvedBody = resolveNestedProxyForCssFile(new String(contentBody), body, ++depth);
           contentBody = resolvedBody.getBytes(StandardCharsets.UTF_8);
+        }
+
+        Pair<RespProxyAsset, Boolean> shouldProxyNestedCss = checkIfProxyExistsForOrigin(body, origin, hashedOrigin);
+        if (shouldProxyNestedCss.getValue1()) {
+          return shouldProxyNestedCss.getValue0();
         }
 
         // Get the Content-Type information from response and set it directly into the s3 bucket
@@ -241,5 +233,31 @@ public class ProxyAssetService {
       }
     }
     return respbody;
+  }
+
+  private Pair<RespProxyAsset, Boolean> checkIfProxyExistsForOrigin(ParsedReqProxyAsset body, String origin, String hashedOrigin) {
+    Optional<ProxyAsset> maybeProxyAsset = proxyAssetRepo.findProxyAssetByRid(hashedOrigin);
+    if (maybeProxyAsset.isPresent()) {
+      ProxyAsset proxyAsset = maybeProxyAsset.get();
+      RespProxyAsset respProxyAsset = RespProxyAsset.from(proxyAsset, s3Config);
+      if (body.getBody().isPresent() && body.getBody().get()) {
+        String proxyUri = proxyAsset.getProxyUri();
+        AssetFilePath assetFilePath = s3Config.getQualifiedPathFor(S3Config.AssetType.ProxyAsset, proxyUri);
+        try {
+          byte[] content = s3Service.getObjectContent(assetFilePath);
+          respProxyAsset.setContent(Optional.of(new String(content)));
+          return Pair.with(RespProxyAsset.from(origin), true);
+        } catch (IOException e) {
+          log.error("Something went wrong while getting content from s3 for origin {} {}", origin, e.getMessage());
+          Sentry.captureException(e);
+          return Pair.with(RespProxyAsset.WithError(origin), true);
+        }
+      } else {
+        return Pair.with(RespProxyAsset.from(origin), true);
+      }
+    } else {
+      log.error("Proxy asset is not present for origin {}.So initiating proxy", origin);
+      return Pair.with(RespProxyAsset.Empty(), false);
+    }
   }
 }
