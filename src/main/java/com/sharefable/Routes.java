@@ -47,7 +47,7 @@ public interface Routes {
   String UPDATE_ORG_PROPS = __BEHIND_LOGIN__ + "/updtorgprops";
   String ASSIGN_IMPLICIT_USER_ORG = __BEHIND_LOGIN__ + "/assgnimplorg";
   String UPDATE_USER_PROP = __BEHIND_LOGIN__ + "/userprop";
-  String PROXY_ASSET = __BEHIND_LOGIN__ + "/proxyasset";
+  String PROXY_ASSET = "/proxyasset";
   String NEW_SCREEN = __BEHIND_LOGIN__ + "/newscreen";
   String CREATE_THUMBNAIL = __BEHIND_LOGIN__ + "/genthumb";
   String GET_ALL_SCREENS = __BEHIND_LOGIN__ + "/screens";
