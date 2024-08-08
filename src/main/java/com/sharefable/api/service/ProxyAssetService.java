@@ -78,7 +78,7 @@ public class ProxyAssetService {
     if (maybeProxyAsset.isPresent()) {
       ProxyAsset proxyAsset = maybeProxyAsset.get();
       RespProxyAsset respProxyAsset = RespProxyAsset.from(proxyAsset, s3Config);
-      if (body.getBody().isPresent() && body.getBody().get()) {
+      if (body.getBody().get()) {
         String proxyUri = proxyAsset.getProxyUri();
         AssetFilePath assetFilePath = s3Config.getQualifiedPathFor(S3Config.AssetType.ProxyAsset, proxyUri);
         try {
@@ -87,6 +87,7 @@ public class ProxyAssetService {
         } catch (IOException e) {
           log.error("Something went wrong while getting content from s3 for origin {} {}", origin, e.getMessage());
           Sentry.captureException(e);
+          return RespProxyAsset.WithError(origin);
         }
       }
       return respProxyAsset;
