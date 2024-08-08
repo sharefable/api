@@ -63,8 +63,6 @@ public class ProxyAssetService {
       return RespProxyAsset.from(origin);
     }
 
-    if (proxiedAsset.containsKey(hashedOrigin)) return proxiedAsset.get(hashedOrigin);
-
     try {
       boolean shouldIgnore = Utils.isUrlPresentInIgnoreList(new URL(origin), ignoreList);
       if (shouldIgnore) {
