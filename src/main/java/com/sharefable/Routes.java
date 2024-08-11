@@ -58,6 +58,7 @@ public interface Routes {
   String DELETE_TOUR = __BEHIND_LOGIN__ + "/deltour";
   String UPDATE_TOUR_PROPERTY = __BEHIND_LOGIN__ + "/updtrprop";
   String UPLOAD_LINK = __BEHIND_LOGIN__ + "/getuploadlink";
+  String PVT_UPLOAD_LINK = __BEHIND_LOGIN__ + "/getpvtuploadlink";
   String RECORD_EL_EDIT = __BEHIND_LOGIN__ + "/recordeledit";
   String RECORD_TOUR_EDIT = __BEHIND_LOGIN__ + "/recordtredit";
   String RECORD_TOUR_LOADER_EDIT = __BEHIND_LOGIN__ + "/recordtrloaderedit";
