@@ -67,7 +67,7 @@ public class TourController {
 
   @RequestMapping(value = Routes.RECORD_TOUR_EDIT, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
   //@PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
-  public ApiResp<RespDemoEntity> recordIndexEdit(@RequestBody ReqRecordEdit body, @AuthUser User user) {
+  public ApiResp<RespDemoEntity> recordTourIndexEdit(@RequestBody ReqRecordEdit body, @AuthUser User user) {
     RespDemoEntity resp = entityService.updateEditForTour(body, user, EditTour.INDEX);
     return ApiResp.<RespDemoEntity>builder().data(resp).build();
   }
@@ -81,7 +81,7 @@ public class TourController {
 
   @RequestMapping(value = Routes.RECORD_TOUR_EDIT_FILE, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
   //@PreAuthorize("hasAuthority(@Perm.WRITE_TOUR)")
-  public ApiResp<RespDemoEntity> recordEdit(@RequestBody ReqRecordEdit body, @AuthUser User user) {
+  public ApiResp<RespDemoEntity> recordGlobalEdit(@RequestBody ReqRecordEdit body, @AuthUser User user) {
     RespDemoEntity resp = entityService.updateEditForTour(body, user, EditTour.EDITS);
     return ApiResp.<RespDemoEntity>builder().data(resp).build();
   }
