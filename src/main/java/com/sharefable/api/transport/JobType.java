@@ -8,4 +8,5 @@ public enum JobType {
   CREATE_DEMO_GIF,
   DELETE_ASSET,
   REFRESH_CRAWLER,
+  LLM_OPS
 }

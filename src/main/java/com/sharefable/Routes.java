@@ -101,6 +101,9 @@ public interface Routes {
   String ENTITY_SUBENTITY_DIST_METRICS = __BEHIND_LOGIN__ + "/entity_subentity_dist_metrics";
   String ACTIVITY_DATA = __BEHIND_LOGIN__ + "/activity_data/{entityRid}/{aid}";
   String GET_ORG_LEVEL_LEAD_ANALYTICS = __BEHIND_LOGIN__ + "/org/lead_analytics";
+  String GENERATE_TEXT_FOR_ANNOTATIONS = __BEHIND_LOGIN__ + "/genanntxt";
+  String UPDATE_LLM_JOB = "/updtjob";
+  String GET_LLM_JOB = "/getjob/{id}";
 
   /* === Demo Hub === */
   String CREATE_DEMO_HUB = __BEHIND_LOGIN__ + "/demohub";

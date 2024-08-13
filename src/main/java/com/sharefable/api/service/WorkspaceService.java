@@ -6,15 +6,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sharefable.api.common.*;
 import com.sharefable.api.config.AppSettings;
 import com.sharefable.api.config.S3Config;
-import com.sharefable.api.entity.ApiKey;
-import com.sharefable.api.entity.EntityConfigKV;
-import com.sharefable.api.entity.Org;
-import com.sharefable.api.entity.User;
+import com.sharefable.api.entity.*;
 import com.sharefable.api.repo.*;
 import com.sharefable.api.service.vendor.SlackMsgService;
-import com.sharefable.api.transport.InviteCode;
-import com.sharefable.api.transport.NfEvents;
-import com.sharefable.api.transport.PvtAssetType;
+import com.sharefable.api.transport.*;
 import com.sharefable.api.transport.req.*;
 import com.sharefable.api.transport.resp.*;
 import io.sentry.Sentry;
@@ -49,6 +44,8 @@ public class WorkspaceService extends ServiceBase {
   private final AwsAmplifyCustomDomainService customDomainService;
   private final EntityConfigService entityConfigService;
   private final AppSettings settings;
+  private final QMsgService qMsgService;
+  private final JobRepo jobRepo;
   private final ObjectMapper mapper = new ObjectMapper();
 
   @Autowired
@@ -64,7 +61,7 @@ public class WorkspaceService extends ServiceBase {
                           ApiKeyRepo apiKeyRepo,
                           SlackMsgService slackMsgService,
                           EntityConfigKVRepo entityConfigKVRepo,
-                          AwsAmplifyCustomDomainService customDomainService, EntityConfigService entityConfigService) {
+                          AwsAmplifyCustomDomainService customDomainService, EntityConfigService entityConfigService, QMsgService qMsgService, JobRepo jobRepo) {
     super(settings, s3Service, s3Config, screenRepo, demoEntityRepo);
     this.orgRepo = orgRepo;
     this.userRepo = userRepo;
@@ -78,6 +75,8 @@ public class WorkspaceService extends ServiceBase {
     this.entityConfigKVRepo = entityConfigKVRepo;
     this.customDomainService = customDomainService;
     this.entityConfigService = entityConfigService;
+    this.qMsgService = qMsgService;
+    this.jobRepo = jobRepo;
   }
 
   // is in the format test CNAME d3uxmturbrrjns.cloudfront.net
@@ -610,4 +609,59 @@ public class WorkspaceService extends ServiceBase {
     return getAllCustomFields(orgId);
   }
 
+  @Transactional
+  public RespJob generateDemo(ReqLlmDemo body) {
+    LlmJobProcessingInfo jobInfo = LlmJobProcessingInfo.builder()
+      .ip(body.getIp())
+      .metaClient(Optional.ofNullable(body.getMetaClient()))
+      .build();
+
+    Job job = Job.builder()
+      .jobType(JobType.LLM_OPS)
+      .jobKey(body.getKey())
+      .processingStatus(JobProcessingStatus.Touched)
+      .info(jobInfo)
+      .build();
+
+    Job savedJob = jobRepo.save(job);
+
+    LlmTrigger.Base.JobBase jobBase = new LlmTrigger.Base.JobBase(new LlmTrigger.Base.JobBase.Job(savedJob.getId()));
+    LlmTrigger.Base trigger = new LlmTrigger.Base();
+    trigger.setData(jobBase);
+
+    qMsgService.sendSqsMessage("TRIGGER_LLM_JOBS", trigger);
+
+    return RespJob.from(savedJob);
+  }
+
+  @Transactional
+  public Job updateLlmJob(ReqUpdateJob body) {
+    Optional<Job> maybeJob = jobRepo.findById(body.id());
+    if (maybeJob.isEmpty()) {
+      log.warn("No job present for this id {}", body.id());
+      return new Job();
+    }
+    Job job = maybeJob.get();
+    JobProcessingInfo jobInfo = LlmJobProcessingInfo.builder()
+      .ip(body.jobInfo().getIp())
+      .metaClient(Optional.ofNullable(body.jobInfo().getMetaClient()))
+      .op(body.jobInfo().getOp())
+      .iexec(body.jobInfo().getIexec())
+      .err(body.jobInfo().getErr())
+      .build();
+
+    if (body.failureReason().isPresent()) {
+      job.setFailureReason(body.failureReason().get());
+    }
+    job.setProcessingStatus(body.status());
+    job.setInfo(jobInfo);
+
+    return jobRepo.save(job);
+  }
+
+  @Transactional
+  public Job getJob(Long id) {
+    Optional<Job> maybeJob = jobRepo.findById(id);
+    return maybeJob.orElseGet(Job::new);
+  }
 }
