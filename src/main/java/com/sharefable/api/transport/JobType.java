@@ -7,5 +7,5 @@ public enum JobType {
   RESIZE_IMG,
   CREATE_DEMO_GIF,
   DELETE_ASSET,
-  REFRESH_CRAWLER,
+  LLM_OPS
 }

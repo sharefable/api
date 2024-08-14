@@ -2,19 +2,15 @@ package com.sharefable.api.service;
 
 import com.amazonaws.services.amplify.model.BadRequestException;
 import com.amazonaws.services.amplify.model.DomainStatus;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sharefable.api.common.*;
 import com.sharefable.api.config.AppSettings;
 import com.sharefable.api.config.S3Config;
-import com.sharefable.api.entity.ApiKey;
-import com.sharefable.api.entity.EntityConfigKV;
-import com.sharefable.api.entity.Org;
-import com.sharefable.api.entity.User;
+import com.sharefable.api.entity.*;
 import com.sharefable.api.repo.*;
 import com.sharefable.api.service.vendor.SlackMsgService;
-import com.sharefable.api.transport.InviteCode;
-import com.sharefable.api.transport.NfEvents;
-import com.sharefable.api.transport.PvtAssetType;
+import com.sharefable.api.transport.*;
 import com.sharefable.api.transport.req.*;
 import com.sharefable.api.transport.resp.*;
 import io.sentry.Sentry;
@@ -48,6 +44,8 @@ public class WorkspaceService extends ServiceBase {
   private final EntityConfigKVRepo entityConfigKVRepo;
   private final AwsAmplifyCustomDomainService customDomainService;
   private final EntityConfigService entityConfigService;
+  private final JobRepo jobRepo;
+  private final QMsgService qMsgService;
   private final AppSettings settings;
   private final ObjectMapper mapper = new ObjectMapper();
 
@@ -64,7 +62,10 @@ public class WorkspaceService extends ServiceBase {
                           ApiKeyRepo apiKeyRepo,
                           SlackMsgService slackMsgService,
                           EntityConfigKVRepo entityConfigKVRepo,
-                          AwsAmplifyCustomDomainService customDomainService, EntityConfigService entityConfigService) {
+                          AwsAmplifyCustomDomainService customDomainService,
+                          EntityConfigService entityConfigService,
+                          JobRepo jobRepo,
+                          QMsgService qMsgService) {
     super(settings, s3Service, s3Config, screenRepo, demoEntityRepo);
     this.orgRepo = orgRepo;
     this.userRepo = userRepo;
@@ -78,6 +79,8 @@ public class WorkspaceService extends ServiceBase {
     this.entityConfigKVRepo = entityConfigKVRepo;
     this.customDomainService = customDomainService;
     this.entityConfigService = entityConfigService;
+    this.jobRepo = jobRepo;
+    this.qMsgService = qMsgService;
   }
 
   // is in the format test CNAME d3uxmturbrrjns.cloudfront.net
@@ -610,4 +613,37 @@ public class WorkspaceService extends ServiceBase {
     return getAllCustomFields(orgId);
   }
 
+  @Transactional
+  public RespJob triggerLlm(ReqLlmOps body) {
+    LlmJobProcessingInfo jobInfo = LlmJobProcessingInfo.builder()
+      .ip(body.getIp())
+      .metaClient(body.getMetaClient())
+      .build();
+
+    Job job = Job.builder()
+      .jobType(JobType.LLM_OPS)
+      .jobKey(body.getKey())
+      .processingStatus(JobProcessingStatus.Touched)
+      .info(jobInfo)
+      .build();
+
+    Job savedJob = jobRepo.save(job);
+
+    try {
+      qMsgService.sendSqsMessage(
+        Map.of(
+          "type", "TRIGGER_LLM_JOBS",
+          "data", Map.of(
+            "job", Map.of("id", savedJob.getId())
+          )
+        ),
+        1, 3
+      );
+    } catch (JsonProcessingException e) {
+      Sentry.captureException(e);
+      log.error("Message saved but couldn't submit to sqs. ", e);
+    }
+
+    return RespJob.from(savedJob);
+  }
 }

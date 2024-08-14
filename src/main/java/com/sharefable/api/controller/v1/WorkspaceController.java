@@ -107,6 +107,12 @@ public class WorkspaceController {
     return ApiResp.<RespUploadUrl>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
   }
 
+  @RequestMapping(value = Routes.LLM_OPS, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+  public ApiResp<RespJob> triggerLlm(@RequestBody ReqLlmOps body) {
+    RespJob respJob = wsService.triggerLlm(body);
+    return ApiResp.<RespJob>builder().status(ApiResp.ResponseStatus.Success).data(respJob).build();
+  }
+
   @RequestMapping(value = Routes.GET_ORG, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
   public ApiResp<RespOrg> updateUserName(@RequestParam("if") Integer implicitFetch, @AuthUser User user) {
     RespOrg org = implicitFetch == 1 ? wsService.getOrgByEmail(user.getEmail()) : wsService.getOrgForUser(user);
