@@ -5,8 +5,6 @@ import com.sharefable.api.transport.GenerateTSDef;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.Optional;
-
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -17,7 +15,7 @@ import java.util.Optional;
 @GenerateTSDef
 public class ClientSpecificJobInfo {
   private Object ip;
-  private Optional<Object> metaClient;
+  private Object metaClient;
   private Object op;
   private Object err;
 }

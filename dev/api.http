@@ -846,8 +846,9 @@ GET {{api-host}}/v1/f/org/lead_analytics
 Content-Type: application/json
 Authorization: {{auth-header}}
 
-### update LLM Job
-POST {{api-host}}/v1/updtjob
+### update LLM Job for client
+POST {{api-host}}/v1/f/poll/job
+Authorization: {{auth-header}}
 Content-Type: application/json
 
 {
@@ -888,12 +889,18 @@ Content-Type: application/json
   }
 }
 
+### get LLM Job for client
+GET {{api-host}}/v1/f/poll/job/123
+Authorization: {{auth-header}}
+Content-Type: application/json
+
 ### call LLM
-POST {{api-host}}/v1/f/genanntxt
+POST {{api-host}}/v1/llmops
+#Authorization: {{auth-header}}
 Content-Type: application/json
 
 {
-  "key": "1234890",
+  "key": "123489010",
   "ip": {
     "type": "create_demo",
     "model": "default",
@@ -916,6 +923,48 @@ Content-Type: application/json
   }
 }
 
-### get LLM Job
-GET {{api-host}}/v1/getjob/123
+### update LLM Job for client
+POST {{api-host}}/v1/fat/llm/job
+Content-Type: application/json
+
+{
+  "id": 159,
+  "status": 2,
+  "failureReason": "Some failure reason",
+  "jobInfo": {
+    "ip": {
+      "type": "create_demo",
+      "model": "default",
+      "systemPayload": {
+        "subtype": "create_new",
+        "usecase": "marketing"
+      },
+      "payload": {
+        "productDetails": "This is a new product demo for our latest software.",
+        "demoObjective": "To showcase the new features and user interface improvements.",
+        "refsForMMV": [
+          "image1.jpg",
+          "image2.jpg",
+          "image3.jpg"
+        ]
+      }
+    },
+    "metaClient": {
+      "retryCount": 1
+    },
+    "iexec": [
+      {
+        "name": "a"
+      }
+    ],
+    "op": {
+      "opField1": "opValue1",
+      "opField2": "opValue2"
+    },
+    "err": null
+  }
+}
+
+### get LLM Job for CRS
+GET {{api-host}}/v1/fat/llm/job/123
 Content-Type: application/json

@@ -4,7 +4,6 @@ import com.sharefable.Routes;
 import com.sharefable.api.auth.AuthUser;
 import com.sharefable.api.common.ApiResp;
 import com.sharefable.api.config.AppSettings;
-import com.sharefable.api.entity.Job;
 import com.sharefable.api.entity.User;
 import com.sharefable.api.service.WorkspaceService;
 import com.sharefable.api.transport.ObjectValidationResult;
@@ -108,9 +107,9 @@ public class WorkspaceController {
     return ApiResp.<RespUploadUrl>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
   }
 
-  @RequestMapping(value = Routes.GENERATE_TEXT_FOR_ANNOTATIONS, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<RespJob> generateTextForAnnotations(@RequestBody ReqLlmDemo body, @AuthUser User user) {
-    RespJob respJob = wsService.generateDemo(body);
+  @RequestMapping(value = Routes.LLM_OPS, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+  public ApiResp<RespJob> triggerLlm(@RequestBody ReqLlmOps body) {
+    RespJob respJob = wsService.triggerLlm(body);
     return ApiResp.<RespJob>builder().status(ApiResp.ResponseStatus.Success).data(respJob).build();
   }
 
@@ -236,17 +235,5 @@ public class WorkspaceController {
   public ApiResp<RespGlobalOpts> updateGlobalOpts(@AuthUser User user) {
     RespGlobalOpts resp = wsService.getGlobalOpts(user);
     return ApiResp.<RespGlobalOpts>builder().data(resp).build();
-  }
-
-  @RequestMapping(value = Routes.UPDATE_LLM_JOB, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<Job> updateJob(@RequestBody ReqUpdateJob body) {
-    Job job = wsService.updateLlmJob(body);
-    return ApiResp.<Job>builder().data(job).build();
-  }
-
-  @RequestMapping(value = Routes.GET_LLM_JOB, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<Job> getJob(@PathVariable("id") Long id) {
-    Job job = wsService.getJob(id);
-    return ApiResp.<Job>builder().data(job).build();
   }
 }

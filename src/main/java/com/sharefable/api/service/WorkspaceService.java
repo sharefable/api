@@ -43,9 +43,9 @@ public class WorkspaceService extends ServiceBase {
   private final EntityConfigKVRepo entityConfigKVRepo;
   private final AwsAmplifyCustomDomainService customDomainService;
   private final EntityConfigService entityConfigService;
-  private final AppSettings settings;
-  private final QMsgService qMsgService;
   private final JobRepo jobRepo;
+  private final QMsgService qMsgService;
+  private final AppSettings settings;
   private final ObjectMapper mapper = new ObjectMapper();
 
   @Autowired
@@ -61,7 +61,7 @@ public class WorkspaceService extends ServiceBase {
                           ApiKeyRepo apiKeyRepo,
                           SlackMsgService slackMsgService,
                           EntityConfigKVRepo entityConfigKVRepo,
-                          AwsAmplifyCustomDomainService customDomainService, EntityConfigService entityConfigService, QMsgService qMsgService, JobRepo jobRepo) {
+                          AwsAmplifyCustomDomainService customDomainService, EntityConfigService entityConfigService, JobRepo jobRepo, QMsgService qMsgService) {
     super(settings, s3Service, s3Config, screenRepo, demoEntityRepo);
     this.orgRepo = orgRepo;
     this.userRepo = userRepo;
@@ -75,8 +75,8 @@ public class WorkspaceService extends ServiceBase {
     this.entityConfigKVRepo = entityConfigKVRepo;
     this.customDomainService = customDomainService;
     this.entityConfigService = entityConfigService;
-    this.qMsgService = qMsgService;
     this.jobRepo = jobRepo;
+    this.qMsgService = qMsgService;
   }
 
   // is in the format test CNAME d3uxmturbrrjns.cloudfront.net
@@ -610,10 +610,10 @@ public class WorkspaceService extends ServiceBase {
   }
 
   @Transactional
-  public RespJob generateDemo(ReqLlmDemo body) {
+  public RespJob triggerLlm(ReqLlmOps body) {
     LlmJobProcessingInfo jobInfo = LlmJobProcessingInfo.builder()
       .ip(body.getIp())
-      .metaClient(Optional.ofNullable(body.getMetaClient()))
+      .metaClient(body.getMetaClient())
       .build();
 
     Job job = Job.builder()
@@ -629,39 +629,8 @@ public class WorkspaceService extends ServiceBase {
     LlmTrigger.Base trigger = new LlmTrigger.Base();
     trigger.setData(jobBase);
 
-    qMsgService.sendSqsMessage("TRIGGER_LLM_JOBS", trigger);
+    // qMsgService.sendSqsMessage("TRIGGER_LLM_JOBS", trigger);
 
     return RespJob.from(savedJob);
-  }
-
-  @Transactional
-  public Job updateLlmJob(ReqUpdateJob body) {
-    Optional<Job> maybeJob = jobRepo.findById(body.id());
-    if (maybeJob.isEmpty()) {
-      log.warn("No job present for this id {}", body.id());
-      return new Job();
-    }
-    Job job = maybeJob.get();
-    JobProcessingInfo jobInfo = LlmJobProcessingInfo.builder()
-      .ip(body.jobInfo().getIp())
-      .metaClient(Optional.ofNullable(body.jobInfo().getMetaClient()))
-      .op(body.jobInfo().getOp())
-      .iexec(body.jobInfo().getIexec())
-      .err(body.jobInfo().getErr())
-      .build();
-
-    if (body.failureReason().isPresent()) {
-      job.setFailureReason(body.failureReason().get());
-    }
-    job.setProcessingStatus(body.status());
-    job.setInfo(jobInfo);
-
-    return jobRepo.save(job);
-  }
-
-  @Transactional
-  public Job getJob(Long id) {
-    Optional<Job> maybeJob = jobRepo.findById(id);
-    return maybeJob.orElseGet(Job::new);
   }
 }
