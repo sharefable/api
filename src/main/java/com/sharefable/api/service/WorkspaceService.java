@@ -2,6 +2,7 @@ package com.sharefable.api.service;
 
 import com.amazonaws.services.amplify.model.BadRequestException;
 import com.amazonaws.services.amplify.model.DomainStatus;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sharefable.api.common.*;
 import com.sharefable.api.config.AppSettings;
@@ -61,7 +62,10 @@ public class WorkspaceService extends ServiceBase {
                           ApiKeyRepo apiKeyRepo,
                           SlackMsgService slackMsgService,
                           EntityConfigKVRepo entityConfigKVRepo,
-                          AwsAmplifyCustomDomainService customDomainService, EntityConfigService entityConfigService, JobRepo jobRepo, QMsgService qMsgService) {
+                          AwsAmplifyCustomDomainService customDomainService,
+                          EntityConfigService entityConfigService,
+                          JobRepo jobRepo,
+                          QMsgService qMsgService) {
     super(settings, s3Service, s3Config, screenRepo, demoEntityRepo);
     this.orgRepo = orgRepo;
     this.userRepo = userRepo;
@@ -625,11 +629,20 @@ public class WorkspaceService extends ServiceBase {
 
     Job savedJob = jobRepo.save(job);
 
-    LlmTrigger.Base.JobBase jobBase = new LlmTrigger.Base.JobBase(new LlmTrigger.Base.JobBase.Job(savedJob.getId()));
-    LlmTrigger.Base trigger = new LlmTrigger.Base();
-    trigger.setData(jobBase);
-
-    // qMsgService.sendSqsMessage("TRIGGER_LLM_JOBS", trigger);
+    try {
+      qMsgService.sendSqsMessage(
+        Map.of(
+          "type", "TRIGGER_LLM_JOBS",
+          "data", Map.of(
+            "job", Map.of("id", savedJob.getId())
+          )
+        ),
+        1, 3
+      );
+    } catch (JsonProcessingException e) {
+      Sentry.captureException(e);
+      log.error("Message saved but couldn't submit to sqs. ", e);
+    }
 
     return RespJob.from(savedJob);
   }
