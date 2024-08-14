@@ -64,7 +64,7 @@ public class QMsgService {
     sendMessageRequest.withMessageAttributes(msgAttrs);
 
     SendMessageResult sendMessageResult = sqsClient.sendMessage(sendMessageRequest);
-    log.debug("Message {} posted in sqs", sendMessageResult.getMessageId());
+    log.debug("Message {} with id {} posted in sqs", msgJson, sendMessageResult.getMessageId());
   }
 
   public void sendSqsMessage(String key, MapSerializable payload) {
