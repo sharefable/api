@@ -4,16 +4,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sharefable.api.entity.Job;
 import com.sharefable.api.repo.JobRepo;
 import com.sharefable.api.transport.JobProcessingInfo;
-import com.sharefable.api.transport.LlmJobInfo;
 import com.sharefable.api.transport.LlmJobProcessingInfo;
+import com.sharefable.api.transport.LlmOpsJobInfo;
 import com.sharefable.api.transport.req.ReqUpdateJob;
-import com.sharefable.api.transport.resp.RespJob;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Optional;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @Slf4j
@@ -22,49 +21,30 @@ public class JobService {
   private final JobRepo jobRepo;
   private final ObjectMapper mapper = new ObjectMapper();
 
-  public RespJob updateLlmJobByClient(ReqUpdateJob body) {
-    return RespJob.from(commonUpdateJob(body));
-  }
-
-  public Job updateLlmJobByCrs(ReqUpdateJob body) {
-    return commonUpdateJob(body);
-  }
-
-  public RespJob getJobByClient(Long id) {
-    return RespJob.from(commonGetJob(id));
-  }
-
-  public Job getJobByCrs(Long id) {
-    return commonGetJob(id);
+  @Transactional
+  public Job getJob(Long id) {
+    return jobRepo.findById(id).orElse(null);
   }
 
   @Transactional
-  public Job commonGetJob(Long id) {
-    Optional<Job> maybeJob = jobRepo.findById(id);
-    return maybeJob.orElseGet(Job::new);
-  }
+  public Job updateFatJob(ReqUpdateJob body) {
+    Job job = jobRepo.findById(body.id()).orElseThrow(() ->
+      new ResponseStatusException(HttpStatus.NOT_FOUND, String.format("Job with id %d not found", body.id())));
 
-  @Transactional
-  protected Job commonUpdateJob(ReqUpdateJob body) {
-    Optional<Job> maybeJob = jobRepo.findById(body.id());
-    if (maybeJob.isEmpty()) {
-      log.warn("No job present for this id {}", body.id());
-      return new Job();
+    if (body.jobInfo().isPresent()) {
+      LlmOpsJobInfo llmJobInfo = mapper.convertValue(body.jobInfo(), LlmOpsJobInfo.class);
+      JobProcessingInfo jobinfo = LlmJobProcessingInfo.builder()
+        .ip(llmJobInfo.getIp())
+        .metaClient(llmJobInfo.getMetaClient())
+        .iexec(llmJobInfo.getIexec())
+        .op(llmJobInfo.getOp())
+        .err(llmJobInfo.getErr())
+        .build();
+      job.setInfo(jobinfo);
     }
-    Job job = maybeJob.get();
-    LlmJobInfo llmJobInfo = mapper.convertValue(body.jobInfo(), LlmJobInfo.class);
-    JobProcessingInfo jobinfo = LlmJobProcessingInfo.builder()
-      .ip(llmJobInfo.getIp())
-      .metaClient(llmJobInfo.getMetaClient())
-      .iexec(llmJobInfo.getIexec())
-      .op(llmJobInfo.getOp())
-      .err(llmJobInfo.getErr())
-      .build();
-    if (body.failureReason().isPresent()) {
-      job.setFailureReason(body.failureReason().get());
-    }
-    job.setProcessingStatus(body.status());
-    job.setInfo(jobinfo);
+
+    body.failureReason().ifPresent(job::setFailureReason);
+    body.status().ifPresent(job::setProcessingStatus);
 
     return jobRepo.save(job);
   }

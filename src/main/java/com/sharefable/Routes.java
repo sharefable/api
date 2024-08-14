@@ -101,8 +101,8 @@ public interface Routes {
   String ENTITY_SUBENTITY_DIST_METRICS = __BEHIND_LOGIN__ + "/entity_subentity_dist_metrics";
   String ACTIVITY_DATA = __BEHIND_LOGIN__ + "/activity_data/{entityRid}/{aid}";
   String GET_ORG_LEVEL_LEAD_ANALYTICS = __BEHIND_LOGIN__ + "/org/lead_analytics";
-  String LLM_OPS = "/llmops";
-  String UPDATE_LLM_JOB = __BEHIND_LOGIN__ + "poll/job";
+  String LLM_OPS = __BEHIND_LOGIN__ + "/llmops";
+  String UPDATE_LLM_JOB = __BEHIND_LOGIN__ + "update/job";
   String GET_LLM_JOB = __BEHIND_LOGIN__ + "poll/job/{id}";
 
 
@@ -138,6 +138,6 @@ public interface Routes {
   String UPDATE_JOB = "/fat/a/job/{id}";
   String GET_LAST_SUCCESSFUL_JOB = "/fat/a/job/last_success/{type}";
 
-  String UPDATE_LLM_JOB_CRS = "fat/llm/job";
-  String GET_LLM_JOB_CRS = "fat/llm/job/{id}";
+  String UPDATE_JOB_FAT = "fat/job";
+  String GET_JOB_FAT = "fat/job/{id}";
 }

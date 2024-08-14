@@ -26,21 +26,13 @@ public class RespJob extends ResponseBase {
   private JobType jobType;
   private String jobKey;
   private JobProcessingStatus processingStatus;
-  private String failureReason;
-  private ClientSpecificJobInfo info;
+  private RespJobInfo info;
 
 
   public static RespJob from(Job job) {
     try {
       RespJob respJob = (RespJob) Utils.fromEntityToTransportObject(job);
-      LlmJobProcessingInfo jobInfo = (LlmJobProcessingInfo) job.getInfo();
-      ClientSpecificJobInfo info = ClientSpecificJobInfo.builder()
-        .ip(jobInfo.getIp())
-        .metaClient(jobInfo.getMetaClient())
-        .op(jobInfo.getOp())
-        .err(jobInfo.getErr())
-        .build();
-      respJob.setInfo(info);
+      respJob.setInfo(RespJobInfo.from((LlmJobProcessingInfo) job.getInfo()));
       return respJob;
     } catch (InstantiationException | IllegalAccessException | NoSuchMethodException |
              InvocationTargetException e) {

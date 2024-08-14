@@ -4,7 +4,7 @@ import lombok.Data;
 
 @Data
 @GenerateTSDef
-public class LlmJobInfo {
+public class LlmOpsJobInfo {
   private Object ip;
   private Object metaClient;
   private Object iexec;

@@ -6,6 +6,9 @@ import com.sharefable.api.transport.JobProcessingStatus;
 import java.util.Optional;
 
 @GenerateTSDef
-public record ReqUpdateJob(Long id, JobProcessingStatus status, Optional<String> failureReason,
-                           Object jobInfo) {
+public record ReqUpdateJob(
+  Long id,
+  Optional<JobProcessingStatus> status,
+  Optional<String> failureReason,
+  Optional<Object> jobInfo) {
 }
