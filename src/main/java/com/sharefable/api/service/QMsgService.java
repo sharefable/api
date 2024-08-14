@@ -62,6 +62,9 @@ public class QMsgService {
     msgAttrs.put("maxRetry",
       new MessageAttributeValue().withStringValue(Integer.toString(maxRetry)).withDataType("Number"));
     sendMessageRequest.withMessageAttributes(msgAttrs);
+
+    SendMessageResult sendMessageResult = sqsClient.sendMessage(sendMessageRequest);
+    log.debug("Message {} posted in sqs", sendMessageResult.getMessageId());
   }
 
   public void sendSqsMessage(String key, MapSerializable payload) {

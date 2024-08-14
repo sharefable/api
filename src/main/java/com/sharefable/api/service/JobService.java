@@ -32,15 +32,15 @@ public class JobService {
       new ResponseStatusException(HttpStatus.NOT_FOUND, String.format("Job with id %d not found", body.id())));
 
     if (body.jobInfo().isPresent()) {
-      LlmOpsJobInfo llmJobInfo = mapper.convertValue(body.jobInfo(), LlmOpsJobInfo.class);
-      JobProcessingInfo jobinfo = LlmJobProcessingInfo.builder()
+      LlmOpsJobInfo llmJobInfo = mapper.convertValue(body.jobInfo().get(), LlmOpsJobInfo.class);
+      JobProcessingInfo jobInfo = LlmJobProcessingInfo.builder()
         .ip(llmJobInfo.getIp())
         .metaClient(llmJobInfo.getMetaClient())
         .iexec(llmJobInfo.getIexec())
         .op(llmJobInfo.getOp())
         .err(llmJobInfo.getErr())
         .build();
-      job.setInfo(jobinfo);
+      job.setInfo(jobInfo);
     }
 
     body.failureReason().ifPresent(job::setFailureReason);

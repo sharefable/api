@@ -846,8 +846,8 @@ GET {{api-host}}/v1/f/org/lead_analytics
 Content-Type: application/json
 Authorization: {{auth-header}}
 
-### update LLM Job for client
-POST {{api-host}}/v1/f/poll/job
+### update LLM Job
+POST {{api-host}}/v1/f/update/job
 Authorization: {{auth-header}}
 Content-Type: application/json
 
@@ -889,18 +889,18 @@ Content-Type: application/json
   }
 }
 
-### get LLM Job for client
-GET {{api-host}}/v1/f/poll/job/123
+### get LLM Job
+GET {{api-host}}/v1/f/poll/job/159
 Authorization: {{auth-header}}
 Content-Type: application/json
 
 ### call LLM
-POST {{api-host}}/v1/llmops
-#Authorization: {{auth-header}}
+POST {{api-host}}/v1/f/llmops
+Authorization: {{auth-header}}
 Content-Type: application/json
 
 {
-  "key": "123489010",
+  "key": "12348901000",
   "ip": {
     "type": "create_demo",
     "model": "default",
@@ -923,8 +923,8 @@ Content-Type: application/json
   }
 }
 
-### update LLM Job for client
-POST {{api-host}}/v1/fat/llm/job
+### update LLM fat job
+POST {{api-host}}/v1/fat/job
 Content-Type: application/json
 
 {
@@ -965,6 +965,6 @@ Content-Type: application/json
   }
 }
 
-### get LLM Job for CRS
-GET {{api-host}}/v1/fat/llm/job/123
+### get LLM fat Job
+GET {{api-host}}/v1/fat/job/123
 Content-Type: application/json
