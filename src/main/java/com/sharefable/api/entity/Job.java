@@ -1,6 +1,7 @@
 package com.sharefable.api.entity;
 
 import com.sharefable.api.common.TransportObjRef;
+import com.sharefable.api.transport.GenerateTSDef;
 import com.sharefable.api.transport.JobProcessingInfo;
 import com.sharefable.api.transport.JobProcessingStatus;
 import com.sharefable.api.transport.JobType;
@@ -18,6 +19,7 @@ import org.hibernate.annotations.Type;
 @AllArgsConstructor
 @ToString
 @Builder
+@GenerateTSDef
 @TransportObjRef(cls = RespJob.class)
 public class Job extends EntityBase {
   @Enumerated(value = EnumType.STRING)

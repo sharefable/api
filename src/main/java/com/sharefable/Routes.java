@@ -137,7 +137,6 @@ public interface Routes {
   String CREATE_JOB = "/fat/a/job";
   String UPDATE_JOB = "/fat/a/job/{id}";
   String GET_LAST_SUCCESSFUL_JOB = "/fat/a/job/last_success/{type}";
-
-  String UPDATE_JOB_FAT = "fat/job";
-  String GET_JOB_FAT = "fat/job/{id}";
+  String UPDATE_JOB_FAT = "/fat/job";
+  String GET_JOB_FAT = "/fat/job/{id}";
 }

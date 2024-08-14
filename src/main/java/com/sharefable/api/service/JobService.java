@@ -36,6 +36,7 @@ public class JobService {
       JobProcessingInfo jobInfo = LlmJobProcessingInfo.builder()
         .ip(llmJobInfo.getIp())
         .metaClient(llmJobInfo.getMetaClient())
+        .metaJob(llmJobInfo.getMetaJob())
         .iexec(llmJobInfo.getIexec())
         .op(llmJobInfo.getOp())
         .err(llmJobInfo.getErr())

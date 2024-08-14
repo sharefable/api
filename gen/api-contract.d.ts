@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2024-08-13 20:24:13.
+// Generated using typescript-generator version 2.35.1025 on 2024-08-14 15:56:10.
 
 export interface Activity extends ActivityBase {
 }
@@ -103,6 +103,14 @@ export interface EntityInfo {
     thumbnail: string;
 }
 
+export interface Job extends EntityBase {
+    jobType: JobType;
+    jobKey: string;
+    processingStatus: JobProcessingStatus;
+    failureReason: string;
+    info: JobProcessingInfo;
+}
+
 export interface AudioTranscodingJobInfo extends JobProcessingInfo {
     sourceFilePath: string;
     processedFilePath: string;
@@ -143,16 +151,13 @@ export interface JobProcessingInfo extends MapSerializable {
     type: string;
 }
 
-export interface LlmJobInfo {
+export interface LlmOpsJobInfo {
     ip: any;
-    metaClient?: any;
-    iexec: any[];
+    metaClient: any;
+    metaJob: any;
+    iexec: any;
     op: any;
-    err?: any;
-}
-
-export interface LlmMetadata {
-    retryCount: number;
+    err: any;
 }
 
 export interface MediaTypeEntityHolding extends EntityHoldingInfoBase {
@@ -355,7 +360,7 @@ export interface ReqLeadActivityDataPost {
     data: string;
 }
 
-export interface ReqLlmDemo {
+export interface ReqLlmOps {
     key: string;
     ip: any;
     metaClient: any;
@@ -455,9 +460,9 @@ export interface ReqUpdateGlobalOpts {
 
 export interface ReqUpdateJob {
     id: number;
-    status: JobProcessingStatus;
+    status?: JobProcessingStatus;
     failureReason?: string;
-    jobInfo: LlmJobInfo;
+    jobInfo?: any;
 }
 
 export interface ReqUpdateOrg {
@@ -473,13 +478,6 @@ export interface ReqUpdateScreenProperty {
 export interface ReqUpdateUser {
     firstName: string;
     lastName: string;
-}
-
-export interface ClientSpecificJobInfo {
-    ip: any;
-    metaClient?: any;
-    op: any;
-    err: any;
 }
 
 export interface RespAccountToken extends ResponseBase {
@@ -555,8 +553,14 @@ export interface RespJob extends ResponseBase {
     jobType: JobType;
     jobKey: string;
     processingStatus: JobProcessingStatus;
-    failureReason: string;
-    info: ClientSpecificJobInfo;
+    info: RespJobInfo;
+}
+
+export interface RespJobInfo {
+    ip: any;
+    metaClient: any;
+    op: any;
+    err: any;
 }
 
 export interface RespLeadActivityUrl {
@@ -768,10 +772,11 @@ export interface Serializable {
 export interface LlmJobProcessingInfo extends JobProcessingInfo {
     type: "LLM_OPS";
     ip: any;
-    metaClient?: any;
-    iexec: any[];
+    metaClient: any;
+    metaJob: any;
+    iexec: any;
     op: any;
-    err?: any;
+    err: any;
 }
 
 export interface MapSerializable extends Serializable {
@@ -861,7 +866,6 @@ export const enum JobType {
     RESIZE_IMG = "RESIZE_IMG",
     CREATE_DEMO_GIF = "CREATE_DEMO_GIF",
     DELETE_ASSET = "DELETE_ASSET",
-    REFRESH_CRAWLER = "REFRESH_CRAWLER",
     LLM_OPS = "LLM_OPS",
 }
 
