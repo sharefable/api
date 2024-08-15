@@ -102,6 +102,7 @@ public interface Routes {
   String ACTIVITY_DATA = __BEHIND_LOGIN__ + "/activity_data/{entityRid}/{aid}";
   String GET_ORG_LEVEL_LEAD_ANALYTICS = __BEHIND_LOGIN__ + "/org/lead_analytics";
   String LLM_OPS = __BEHIND_LOGIN__ + "/llmops";
+  String GET_PENDING_JOB_LLM = __BEHIND_LOGIN__ + "/pending/job/type/llmops";
   String UPDATE_LLM_JOB = __BEHIND_LOGIN__ + "/update/job";
   String GET_LLM_JOB = __BEHIND_LOGIN__ + "/poll/job/{id}";
 

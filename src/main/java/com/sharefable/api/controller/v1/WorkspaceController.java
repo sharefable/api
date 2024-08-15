@@ -3,8 +3,12 @@ package com.sharefable.api.controller.v1;
 import com.sharefable.Routes;
 import com.sharefable.api.auth.AuthUser;
 import com.sharefable.api.common.ApiResp;
+import com.sharefable.api.common.ForObjectType;
+import com.sharefable.api.common.LogType;
 import com.sharefable.api.config.AppSettings;
+import com.sharefable.api.entity.Log;
 import com.sharefable.api.entity.User;
+import com.sharefable.api.service.LogService;
 import com.sharefable.api.service.WorkspaceService;
 import com.sharefable.api.transport.ObjectValidationResult;
 import com.sharefable.api.transport.PvtAssetType;
@@ -30,6 +34,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class WorkspaceController {
   private final WorkspaceService wsService;
+  private final LogService logService;
   private final AppSettings settings;
 
   @RequestMapping(value = Routes.NEW_ORG, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
@@ -108,9 +113,21 @@ public class WorkspaceController {
   }
 
   @RequestMapping(value = Routes.LLM_OPS, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<RespJob> triggerLlm(@RequestBody ReqLlmOps body) {
-    RespJob respJob = wsService.triggerLlm(body);
+  public ApiResp<RespJob> triggerLlm(@RequestBody ReqLlmOps body, @AuthUser User user) {
+    RespJob respJob = wsService.triggerLlm(body, user);
     return ApiResp.<RespJob>builder().status(ApiResp.ResponseStatus.Success).data(respJob).build();
+  }
+
+  @RequestMapping(value = Routes.GET_PENDING_JOB_LLM, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
+  public ApiResp<List<RespJob>> getPendingLlmJobs(@AuthUser User user) {
+    List<Log> logs = logService.getLast20Logs(
+      user.getBelongsToOrg(),
+      LogType.JOB_ASSOCIATION,
+      ForObjectType.DEMO_ENTITY,
+      0L
+    );
+    List<RespJob> respJobs = wsService.filterNonClosedJob(logs);
+    return ApiResp.<List<RespJob>>builder().status(ApiResp.ResponseStatus.Success).data(respJobs).build();
   }
 
   @RequestMapping(value = Routes.GET_ORG, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)

@@ -13,6 +13,7 @@ import lombok.*;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ReqLlmOps {
   private String key;
+  private Long ownerId;
   private Object ip;
   private Object metaClient;
 }

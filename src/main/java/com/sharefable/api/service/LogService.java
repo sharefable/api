@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -39,6 +40,16 @@ public class LogService {
       LogType.SUBSCRIPTION,
       ForObjectType.LIFETIME_LICENSE_KEY,
       license
+    );
+  }
+
+  @Transactional
+  public List<Log> getLast20Logs(Long orgId, LogType logType, ForObjectType forObjectType, Long forObjectId) {
+    return logRepo.getTop20ByOrgIdAndLogTypeAndForObjectTypeAndForObjectIdOrderByUpdatedAt(
+      orgId,
+      logType,
+      forObjectType,
+      forObjectId
     );
   }
 }

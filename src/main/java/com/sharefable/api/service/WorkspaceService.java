@@ -3,6 +3,7 @@ package com.sharefable.api.service;
 import com.amazonaws.services.amplify.model.BadRequestException;
 import com.amazonaws.services.amplify.model.DomainStatus;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sharefable.api.common.*;
 import com.sharefable.api.config.AppSettings;
@@ -47,6 +48,7 @@ public class WorkspaceService extends ServiceBase {
   private final JobRepo jobRepo;
   private final QMsgService qMsgService;
   private final AppSettings settings;
+  private final LogService logService;
   private final ObjectMapper mapper = new ObjectMapper();
 
   @Autowired
@@ -65,7 +67,7 @@ public class WorkspaceService extends ServiceBase {
                           AwsAmplifyCustomDomainService customDomainService,
                           EntityConfigService entityConfigService,
                           JobRepo jobRepo,
-                          QMsgService qMsgService) {
+                          QMsgService qMsgService, LogService logService) {
     super(settings, s3Service, s3Config, screenRepo, demoEntityRepo);
     this.orgRepo = orgRepo;
     this.userRepo = userRepo;
@@ -81,6 +83,7 @@ public class WorkspaceService extends ServiceBase {
     this.entityConfigService = entityConfigService;
     this.jobRepo = jobRepo;
     this.qMsgService = qMsgService;
+    this.logService = logService;
   }
 
   // is in the format test CNAME d3uxmturbrrjns.cloudfront.net
@@ -250,7 +253,7 @@ public class WorkspaceService extends ServiceBase {
     AssetFilePath filePath = s3Config.getQualifiedPathFor(
       S3Config.AssetType.UserGenerated, user.getBelongsToOrg().toString(), filename);
     URL url = s3Service.preSignedUrl(filePath, contentType);
-    log.warn("content type {} url {}", contentType, url);
+    log.debug("content type {} url {}", contentType, url);
     return RespUploadUrl.builder()
       .url(url.toString())
       .expiry("default")
@@ -264,7 +267,7 @@ public class WorkspaceService extends ServiceBase {
       case TourInputData -> S3Config.AssetType.PvtTourInputData;
     }, prefix, filename);
     URL url = s3Service.preSignedUrl(filePath, contentType);
-    log.warn("content type {} url {}", contentType, url);
+    log.debug("content type {} url {}", contentType, url);
     return RespUploadUrl.builder()
       .url(url.toString())
       .expiry("default")
@@ -614,7 +617,7 @@ public class WorkspaceService extends ServiceBase {
   }
 
   @Transactional
-  public RespJob triggerLlm(ReqLlmOps body) {
+  public RespJob triggerLlm(ReqLlmOps body, User user) {
     LlmJobProcessingInfo jobInfo = LlmJobProcessingInfo.builder()
       .ip(body.getIp())
       .metaClient(body.getMetaClient())
@@ -644,6 +647,37 @@ public class WorkspaceService extends ServiceBase {
       log.error("Message saved but couldn't submit to sqs. ", e);
     }
 
+    // Add the job information to a log
+    logService.appendNewLogLine(
+      new ReqNewLog(
+        user.getBelongsToOrg(),
+        LogType.JOB_ASSOCIATION,
+        ForObjectType.DEMO_ENTITY,
+        // ownerId is 0L when llm call is being made for workspace
+        // not for a demo entity
+        body.getOwnerId() == null ? 0L : body.getOwnerId(),
+        Optional.empty(),
+        Map.of("jobId", savedJob.getId())
+      )
+    );
+
     return RespJob.from(savedJob);
+  }
+
+  public List<RespJob> filterNonClosedJob(List<Log> logs) {
+    TypeReference<Map<String, Object>> typeRef = new TypeReference<>() {
+    };
+
+    List<Long> ids = logs.stream().map(log -> {
+        Map<String, Object> logLine = mapper.convertValue(log.getLogLine(), typeRef);
+        if (logLine == null) return null;
+        return Long.parseLong(String.valueOf(logLine.get("jobId")));
+      }).filter(Objects::nonNull)
+      .toList();
+
+    List<Job> jobs = jobRepo.findJobsByIdIn(ids);
+    return jobs.stream().filter(job -> job.getProcessingStatus() != JobProcessingStatus.Closed)
+      .map(RespJob::from)
+      .toList();
   }
 }

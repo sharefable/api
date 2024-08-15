@@ -3,9 +3,7 @@ package com.sharefable.api.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sharefable.api.entity.Job;
 import com.sharefable.api.repo.JobRepo;
-import com.sharefable.api.transport.JobProcessingInfo;
 import com.sharefable.api.transport.LlmJobProcessingInfo;
-import com.sharefable.api.transport.LlmOpsJobInfo;
 import com.sharefable.api.transport.req.ReqUpdateJob;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -32,16 +30,19 @@ public class JobService {
       new ResponseStatusException(HttpStatus.NOT_FOUND, String.format("Job with id %d not found", body.id())));
 
     if (body.jobInfo().isPresent()) {
-      LlmOpsJobInfo llmJobInfo = mapper.convertValue(body.jobInfo().get(), LlmOpsJobInfo.class);
-      JobProcessingInfo jobInfo = LlmJobProcessingInfo.builder()
-        .ip(llmJobInfo.getIp())
-        .metaClient(llmJobInfo.getMetaClient())
-        .metaJob(llmJobInfo.getMetaJob())
-        .iexec(llmJobInfo.getIexec())
-        .op(llmJobInfo.getOp())
-        .err(llmJobInfo.getErr())
-        .build();
-      job.setInfo(jobInfo);
+      LlmJobProcessingInfo llmJobInfoReq = mapper.convertValue(body.jobInfo().get(), LlmJobProcessingInfo.class);
+      LlmJobProcessingInfo llmJobInfoSaved =
+        job.getInfo() == null
+          ? LlmJobProcessingInfo.builder().build()
+          : mapper.convertValue(job.getInfo(), LlmJobProcessingInfo.class);
+
+      if (llmJobInfoReq.getMetaJob() != null) llmJobInfoSaved.setMetaJob(llmJobInfoReq.getMetaJob());
+      if (llmJobInfoReq.getErr() != null) llmJobInfoSaved.setErr(llmJobInfoReq.getErr());
+      if (llmJobInfoReq.getOp() != null) llmJobInfoSaved.setOp(llmJobInfoReq.getOp());
+      if (llmJobInfoReq.getIp() != null) llmJobInfoSaved.setIp(llmJobInfoReq.getIp());
+      if (llmJobInfoReq.getIexec() != null) llmJobInfoSaved.setIexec(llmJobInfoReq.getIexec());
+      if (llmJobInfoReq.getMetaClient() != null) llmJobInfoSaved.setMetaClient(llmJobInfoReq.getMetaClient());
+      job.setInfo(llmJobInfoSaved);
     }
 
     body.failureReason().ifPresent(job::setFailureReason);
