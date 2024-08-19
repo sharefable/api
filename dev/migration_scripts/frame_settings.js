@@ -1,10 +1,10 @@
 const mysql = require('mysql');
 
 const dbConfig = {
-    host: '<>',
-    user: '<>',
-    password: '<>',
-    database: '<>',
+    host: 'localhost',
+    user: 'root',
+    password: 'root',
+    database: 'fable_tour_app',
 };
 
 async function connectToDatabase() {
@@ -23,8 +23,8 @@ async function connectToDatabase() {
     });
 }
 
-async function processBatch(offset, limit, conn) {
-    const res = await new Promise((resolve, reject) => {
+async function processBatch(offset, limit, conn, len) {
+    const tours = await new Promise((resolve, reject) => {
         conn.query(`select *
                     from tour LIMIT ${limit}
                     OFFSET ${offset}`, (queryErr, results) => {
@@ -32,8 +32,12 @@ async function processBatch(offset, limit, conn) {
             resolve(results);
         });
     });
-    const updates = res.map(row => {
-        let infoColumn = JSON.parse(row.info);
+
+    let pointer = offset + 1;
+    for (const tour of tours) {
+        console.log(`Update:  ${pointer++}/${len}`);
+
+        let infoColumn = JSON.parse(tour.info);
 
         if (infoColumn === null) {
             infoColumn = {frameSettings: "NOFRAME"};
@@ -43,32 +47,21 @@ async function processBatch(offset, limit, conn) {
             infoColumn = {...infoColumn, frameSettings: "NOFRAME"};
         }
 
-        return {id: row.id, info: infoColumn};
-    });
+        const updateQuery = `UPDATE tour
+                             SET info = '${JSON.stringify(infoColumn)}'
+                             WHERE id = ${tour.id};`;
 
-    if (updates.length === 0) return;
-
-    const caseStatements = updates.map(row =>
-        `WHEN id = ${row.id} THEN '${JSON.stringify(row.info)}'`
-    ).join(' ');
-
-    const ids = updates.map(row => row.id).join(', ');
-
-    const updateQuery = `
-        UPDATE tour
-        SET info = CASE ${caseStatements}
-            END
-        WHERE id IN (${ids})
-    `;
-
-    await new Promise((resolve, reject) => {
-        conn.query(updateQuery, (queryErr, results) => {
-            if (queryErr) reject(queryErr);
-            resolve(results);
+        await new Promise((resolve, reject) => {
+            conn.query(updateQuery, (queryErr, results) => {
+                if (queryErr) reject(queryErr);
+                resolve(results);
+            });
         });
-    });
 
-    console.log(`Processed batch with offset ${offset}`);
+
+    }
+
+    console.log(` --------------- Processed batch with offset ${offset} -------------`);
 }
 
 async function processAllData() {
@@ -83,9 +76,12 @@ async function processAllData() {
                 resolve(results);
             });
         });
-        while (offset < countResult[0].count) {
-            console.log('jere')
-            await processBatch(offset, limit, conn);
+
+        const totalCount = countResult[0].count;
+        console.log(`----------------------- Total tour present ${totalCount} ----------------`);
+
+        while (offset < totalCount) {
+            await processBatch(offset, limit, conn, totalCount);
             offset += limit;
         }
         console.log('All rows have been processed.');
