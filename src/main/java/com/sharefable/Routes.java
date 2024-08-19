@@ -111,6 +111,9 @@ public interface Routes {
   String GET_DEMO_HUB = "/dh";
   String PUBLISH_DEMO_HUB = __BEHIND_LOGIN__ + "/pubdh";
   String RECORD_EDIT_DEMO_HUB = __BEHIND_LOGIN__ + "/recorddhedit";
+  String NEW_LLM_RUN = __BEHIND_LOGIN__ + "/llmrun";
+  String GET_LLM_RUNS = __BEHIND_LOGIN__ + "/llmruns/{thread_id}";
+  String UPDATE_LLM_RUN = __BEHIND_LOGIN__ + "/updatellmrun";
 
   /* === Cross service w/o authentication === */
 
