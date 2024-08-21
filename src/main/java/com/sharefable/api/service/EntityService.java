@@ -209,8 +209,10 @@ public class EntityService extends ServiceBase {
     return this.duplicateTour(fromDemoEntity, user, tour -> tour.onboarding(false).displayName(body.duplicateTourName()).description(""), false);
   }
 
-  @Transactional(propagation = Propagation.MANDATORY)
-  public RespDemoEntityWithSubEntities duplicateTour(DemoEntity fromDemoEntity, User user, FnTourBuilder f, boolean shouldCloneParentScreens) {
+  private List<AssetFilePath> getAssetFilePathForTour(DemoEntity fromDemoEntity) {
+
+    List<AssetFilePath> assetFilePaths = new ArrayList<>();
+
     AssetFilePath fromTourDataFilePath = s3Config.getQualifiedPathFor(
       S3Config.AssetType.Tour,
       fromDemoEntity.getAssetPrefixHash(),
@@ -219,10 +221,27 @@ public class EntityService extends ServiceBase {
       S3Config.AssetType.Tour,
       fromDemoEntity.getAssetPrefixHash(),
       S3Config.getEntityFiles().loaderFile().filename());
+    AssetFilePath fromTourEditFilePath = s3Config.getQualifiedPathFor(
+      S3Config.AssetType.Tour,
+      fromDemoEntity.getAssetPrefixHash(),
+      S3Config.getEntityFiles().editFile().filename());
+
+    assetFilePaths.add(fromTourDataFilePath);
+    assetFilePaths.add(fromTourLoaderFilePath);
+    assetFilePaths.add(fromTourEditFilePath);
+
+    return assetFilePaths;
+  }
+
+  @Transactional(propagation = Propagation.MANDATORY)
+  public RespDemoEntityWithSubEntities duplicateTour(DemoEntity fromDemoEntity, User user, FnTourBuilder f, boolean shouldCloneParentScreens) {
+
+    List<AssetFilePath> assetFilePaths = getAssetFilePathForTour(fromDemoEntity);
 
     String prefixHash = Utils.createUuidWord();
-    copyDataFileToS3(fromTourDataFilePath, prefixHash, DATA_FILE_TYPE.TOUR_INDEX);
-    copyDataFileToS3(fromTourLoaderFilePath, prefixHash, DATA_FILE_TYPE.TOUR_LOADER);
+    copyDataFileToS3(assetFilePaths.get(0), prefixHash, DATA_FILE_TYPE.TOUR_INDEX);
+    copyDataFileToS3(assetFilePaths.get(1), prefixHash, DATA_FILE_TYPE.TOUR_LOADER);
+    copyDataFileToS3(assetFilePaths.get(2), prefixHash, DATA_FILE_TYPE.TOUR_EDITS);
 
     String rid = Utils.createReadableId(fromDemoEntity.getDisplayName()); // TODO rid would be different
     DemoEntity.DemoEntityBuilder<?, ?> tourBuilder = DemoEntity.builder()
@@ -447,33 +466,33 @@ public class EntityService extends ServiceBase {
 
     try {
       uploadTourManifestToS3(demoEntity);
-      AssetFilePath fromTourDataFilePath = s3Config.getQualifiedPathFor(
-        S3Config.AssetType.Tour,
-        demoEntity.getAssetPrefixHash(),
-        S3Config.getEntityFiles().tourDataFile().filename());
-      AssetFilePath fromTourLoaderFilePath = s3Config.getQualifiedPathFor(
-        S3Config.AssetType.Tour,
-        demoEntity.getAssetPrefixHash(),
-        S3Config.getEntityFiles().loaderFile().filename());
+      List<AssetFilePath> assetFilePaths = getAssetFilePathForTour(demoEntity);
 
       Integer nextVersion = demoEntity.getPublishedVersion() + 1;
       AssetFilePath toTourDataFilePath = s3Config.getQualifiedPathFor(
         S3Config.AssetType.Tour, demoEntity.getAssetPrefixHash(), S3Config.getEntityFiles().publishedDataFile().filename(nextVersion));
       AssetFilePath toTourLoaderFilePath = s3Config.getQualifiedPathFor(
         S3Config.AssetType.Tour, demoEntity.getAssetPrefixHash(), S3Config.getEntityFiles().publishedLoaderFile().filename(nextVersion));
+      AssetFilePath toTourEditsFilePath = s3Config.getQualifiedPathFor(
+        S3Config.AssetType.Tour, demoEntity.getAssetPrefixHash(), S3Config.getEntityFiles().publishedEditFile().filename(nextVersion));
 
       List<Callable<AssetFilePath>> tourInfoCopier = new ArrayList<>();
-      Callable<AssetFilePath> tourDataCopier = () -> s3Service.copy(fromTourDataFilePath, toTourDataFilePath, Map.of(
+      Callable<AssetFilePath> tourDataCopier = () -> s3Service.copy(assetFilePaths.get(0), toTourDataFilePath, Map.of(
         HttpHeaders.CONTENT_TYPE, "application/json",
         HttpHeaders.CACHE_CONTROL, S3Config.getCachePolicyStr(S3Config.getEntityFiles().publishedDataFile().cachePolicy())
       ));
-      Callable<AssetFilePath> tourLoaderCopier = () -> s3Service.copy(fromTourLoaderFilePath, toTourLoaderFilePath, Map.of(
+      Callable<AssetFilePath> tourLoaderCopier = () -> s3Service.copy(assetFilePaths.get(1), toTourLoaderFilePath, Map.of(
         HttpHeaders.CONTENT_TYPE, "application/json",
         HttpHeaders.CACHE_CONTROL, S3Config.getCachePolicyStr(S3Config.getEntityFiles().publishedLoaderFile().cachePolicy())
+      ));
+      Callable<AssetFilePath> tourEditsCopier = () -> s3Service.copy(assetFilePaths.get(2), toTourEditsFilePath, Map.of(
+        HttpHeaders.CONTENT_TYPE, "application/json",
+        HttpHeaders.CACHE_CONTROL, S3Config.getCachePolicyStr(S3Config.getEntityFiles().publishedEditFile().cachePolicy())
       ));
 
       tourInfoCopier.add(tourDataCopier);
       tourInfoCopier.add(tourLoaderCopier);
+      tourInfoCopier.add(tourEditsCopier);
 
       for (Screen screen : screens) {
         if (screen.getType() != ScreenType.Img) {
