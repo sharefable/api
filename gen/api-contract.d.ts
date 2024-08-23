@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2024-08-20 11:25:42.
+// Generated using typescript-generator version 2.35.1025 on 2024-08-26 23:07:53.
 
 export interface Activity extends ActivityBase {
 }
@@ -97,6 +97,11 @@ export interface ApiResp<T> {
     data: T;
     errStr: string;
     errCode: ErrorCode;
+}
+
+export interface CreditInfo {
+    value: number;
+    updatedAt: Date;
 }
 
 export interface EntityInfo {
@@ -620,6 +625,7 @@ export interface RespSubscription extends ResponseBase {
     status: Status;
     trialStartedOn: Date;
     trialEndsOn: Date;
+    creditInfo: any[];
 }
 
 export interface RespTenantIntegration extends ResponseBase {
