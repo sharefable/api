@@ -18,7 +18,7 @@ public class EntityInfo {
   @OptionalPropInTS
   private String annDemoId;
   @OptionalPropInTS
-  private String thread_id;
+  private String threadId;
   @OptionalPropInTS
   private String productDetails;
   @OptionalPropInTS
