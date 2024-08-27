@@ -366,7 +366,7 @@ public class SubscriptionService {
     String custId = subs.getCbCustomerId();
 
     if (subs.getManagedBy().equals(SubscriptionManagedBy.APPSUMO)) {
-      if (custId == null || StringUtils.isBlank(custId)) {
+      if (StringUtils.isBlank(custId)) {
         try {
           Result cusomerResult = Customer.create()
             .firstName(user.getFirstName())
