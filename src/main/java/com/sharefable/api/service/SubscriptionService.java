@@ -366,7 +366,7 @@ public class SubscriptionService {
     String custId = subs.getCbCustomerId();
 
     if (subs.getManagedBy().equals(SubscriptionManagedBy.APPSUMO)) {
-      if (custId == null || custId.isEmpty()) {
+      if (custId == null || StringUtils.isBlank(custId)) {
         try {
           Result cusomerResult = Customer.create()
             .firstName(user.getFirstName())
@@ -478,30 +478,17 @@ public class SubscriptionService {
           .configVal(new CreditInfo(quantity, Utils.getCurrentUtcTimestamp()))
           .build());
 
-        if (entityConfigKV.getConfigVal() == null) {
-          throw new RuntimeException("The entity config's config value is not present possibly null");
-        }
         CreditInfo creditInfo = mapper.convertValue(entityConfigKV.getConfigVal(), CreditInfo.class);
 
-        if (creditInfo.getValue() == null) {
-          throw new RuntimeException("The credit value is not present, possibly null Credit info " + creditInfo);
-        }
         creditInfo.setValue(creditInfo.getValue() + quantity);
         creditInfo.setUpdatedAt(Utils.getCurrentUtcTimestamp());
 
         entityConfigKV.setConfigVal(creditInfo);
         entityConfigKVRepo.save(entityConfigKV);
 
-      } else {
-        if (!isPaymentForAI) {
-          log.error("Payment is not for AI credit");
-          Sentry.captureMessage("Payment is not for AI credit", SentryLevel.WARNING);
-        }
-
-        if (isPaymentForAI && eventType.equals(EventType.PAYMENT_FAILED)) {
-          log.error("The payment failed for AI credit for the customer {}", customerId);
-          Sentry.captureMessage("The payment failed for AI credit for the customer " + customerId, SentryLevel.WARNING);
-        }
+      } else if (isPaymentForAI && eventType.equals(EventType.PAYMENT_FAILED)) {
+        log.error("The payment failed for AI credit for the customer {}", customerId);
+        Sentry.captureMessage("The payment failed for AI credit for the customer " + customerId, SentryLevel.WARNING);
       }
     } catch (Exception e) {
       log.error("Something went wrong while updating credits for organisation ", e);
@@ -523,7 +510,6 @@ public class SubscriptionService {
     List<EntityConfigKV> entityConfigKVS = new ArrayList<>();
 
     try {
-
       EntityConfigKV fableGivenCredit = EntityConfigKV.builder()
         .entityId(orgId)
         .entityType(ConfigEntityType.Org)
