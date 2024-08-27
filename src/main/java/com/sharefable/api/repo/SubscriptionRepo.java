@@ -1,5 +1,6 @@
 package com.sharefable.api.repo;
 
+import com.sharefable.api.common.ConfigEntityType;
 import com.sharefable.api.common.EntityConfigConfigType;
 import com.sharefable.api.common.SubscriptionWithCredit;
 import com.sharefable.api.entity.Subscription;
@@ -17,7 +18,7 @@ public interface SubscriptionRepo extends CrudRepository<Subscription, Long> {
 
   @Query(value = "SELECT new com.sharefable.api.common.SubscriptionWithCredit(t, e) " +
     "FROM Subscription t " +
-    "LEFT OUTER JOIN EntityConfigKV e ON t.orgId = e.entityId AND e.configType = :type " +
+    "LEFT OUTER JOIN EntityConfigKV e ON t.orgId = e.entityId AND e.configType = :type AND e.entityType = :configType " +
     "WHERE t.orgId = :id ORDER BY t.id")
-  List<SubscriptionWithCredit> getSubscriptionAndCredit(Long id, EntityConfigConfigType type);
+  List<SubscriptionWithCredit> getSubscriptionAndCredit(Long id, ConfigEntityType configType, EntityConfigConfigType type);
 }

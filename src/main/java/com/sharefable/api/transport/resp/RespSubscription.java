@@ -1,6 +1,8 @@
 package com.sharefable.api.transport.resp;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sharefable.api.common.CreditInfo;
 import com.sharefable.api.common.Utils;
 import com.sharefable.api.entity.EntityConfigKV;
 import com.sharefable.api.entity.Subscription;
@@ -15,8 +17,6 @@ import lombok.extern.slf4j.Slf4j;
 import java.lang.reflect.InvocationTargetException;
 import java.sql.Timestamp;
 import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
 @EqualsAndHashCode(callSuper = true)
 @Data
@@ -30,7 +30,7 @@ public class RespSubscription extends ResponseBase {
   private com.chargebee.models.Subscription.Status status;
   private Timestamp trialStartedOn;
   private Timestamp trialEndsOn;
-  private List<Object> creditInfo;
+  private Object creditInfo;
 
   public static RespSubscription from(Subscription subs) {
     try {
@@ -43,7 +43,7 @@ public class RespSubscription extends ResponseBase {
     }
   }
 
-  public static RespSubscription withCreditInfo(Subscription subs, List<EntityConfigKV> entityConfigKV) {
+  public static RespSubscription from(Subscription subs, List<EntityConfigKV> entityConfigKV) {
     try {
       RespSubscription resp = from(subs);
       if (resp == null) {
@@ -52,11 +52,13 @@ public class RespSubscription extends ResponseBase {
       if (entityConfigKV.isEmpty()) {
         return resp;
       }
-      List<Object> creditInfos = entityConfigKV.stream()
-        .filter(Objects::nonNull)
-        .map(EntityConfigKV::getConfigVal)
-        .collect(Collectors.toList());
-      resp.setCreditInfo(creditInfos);
+      ObjectMapper mapper = new ObjectMapper();
+      Integer value = entityConfigKV.stream()
+        .map(configKV -> mapper.convertValue(configKV.getConfigVal(), CreditInfo.class))
+        .map(CreditInfo::getValue)
+        .reduce(0, Integer::sum);
+
+      resp.setCreditInfo(new Credits(value));
 
       return resp;
     } catch (Exception e) {
@@ -65,4 +67,9 @@ public class RespSubscription extends ResponseBase {
       return null;
     }
   }
+
+  private record Credits(Integer value) {
+  }
+
+  ;
 }

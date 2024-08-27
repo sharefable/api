@@ -22,6 +22,7 @@ import com.sharefable.api.transport.req.ReqSubscriptionInfo;
 import com.sharefable.api.transport.resp.RespSubsValidation;
 import com.sharefable.api.transport.resp.RespSubscription;
 import io.sentry.Sentry;
+import io.sentry.SentryLevel;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -43,6 +44,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class SubscriptionService {
   private static final ObjectMapper mapper = new ObjectMapper();
+  private static final String FABLE_GIVEN_CREDIT = "FABLE_GIVEN_CREDIT";
+  private static final String TOPUP_CREDIT = "TOPUP_CREDIT";
   private final SubscriptionRepo repo;
   private final PaymentConfig paymentConfig;
   private final OrgRepo orgRepo;
@@ -59,14 +62,12 @@ public class SubscriptionService {
     Optional<Org> maybeOrg = orgRepo.findById(orgId);
     if (maybeOrg.isEmpty()) return null;
 
-    List<SubscriptionWithCredit> subscriptionAndCreditBy = repo.getSubscriptionAndCredit(orgId, EntityConfigConfigType.AI_CREDIT);
-    Pair<Subscription, List<EntityConfigKV>> subscriptionWithRespFormat = getSubscriptionWithCreditInfo(subscriptionAndCreditBy);
-
-    Subscription subs = subscriptionWithRespFormat.getValue0();
-    List<EntityConfigKV> entityConfigKVS = subscriptionWithRespFormat.getValue1();
+    Pair<Subscription, List<EntityConfigKV>> subscriptionAndCredits = getSubscriptionWithCreditInfo(orgId);
+    Subscription subs = subscriptionAndCredits.getValue0();
+    List<EntityConfigKV> entityConfigKVS = subscriptionAndCredits.getValue1();
 
     if (subs == null) return null;
-    return RespSubscription.withCreditInfo(subs, entityConfigKVS);
+    return RespSubscription.from(subs, entityConfigKVS);
   }
 
   @Transactional
@@ -143,7 +144,7 @@ public class SubscriptionService {
 
         sendUserDetailsWithPlans(user, subs);
 
-        return RespSubscription.withCreditInfo(subs, entityConfigKVS);
+        return RespSubscription.from(subs, entityConfigKVS);
       }
     }
 
@@ -183,7 +184,7 @@ public class SubscriptionService {
 
       sendUserDetailsWithPlans(user, subs);
 
-      return RespSubscription.withCreditInfo(subs, entityConfigKVS);
+      return RespSubscription.from(subs, entityConfigKVS);
     } catch (Exception e) {
       log.error("Can't create account subscription for user {}.  Error: {}", user.getEmail(), e.getMessage());
       throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while creating subscription");
@@ -192,8 +193,7 @@ public class SubscriptionService {
 
   @Transactional
   public RespSubscription updateSubscription(ReqSubscriptionInfo info, Long orgId) {
-    List<SubscriptionWithCredit> subscriptionAndCreditBy = repo.getSubscriptionAndCredit(orgId, EntityConfigConfigType.AI_CREDIT);
-    Pair<Subscription, List<EntityConfigKV>> subscriptionWithCreditInfo = getSubscriptionWithCreditInfo(subscriptionAndCreditBy);
+    Pair<Subscription, List<EntityConfigKV>> subscriptionWithCreditInfo = getSubscriptionWithCreditInfo(orgId);
 
     Subscription subs = subscriptionWithCreditInfo.getValue0();
     List<EntityConfigKV> entityConfigKVS = subscriptionWithCreditInfo.getValue1();
@@ -285,7 +285,7 @@ public class SubscriptionService {
           subs.setPaymentInterval(info.pricingInterval());
           subs.setPaymentPlanId(planId);
           Subscription updatedSub = repo.save(subs);
-          return RespSubscription.withCreditInfo(updatedSub, entityConfigKVS);
+          return RespSubscription.from(updatedSub, entityConfigKVS);
         } else {
           throw new RuntimeException("Unknown subscription manager " + subs.getManagedBy());
         }
@@ -389,7 +389,7 @@ public class SubscriptionService {
     try {
       Result result = HostedPage.checkoutOneTimeForItems()
         .customerId(custId)
-        .itemPriceItemPriceId(0, paymentConfig.getOneTimeId())
+        .itemPriceItemPriceId(0, paymentConfig.getAiChargeId())
         .itemPriceQuantity(0, PaymentConfig.PLAN_DEFAULT_AI_CREDIT.get(subs.getPaymentPlanId()))
         .request();
 
@@ -457,56 +457,56 @@ public class SubscriptionService {
   public void updateCredit(Event event) {
     try {
       Event.Content content = event.content();
+      EventType eventType = event.eventType();
       boolean isPaymentForAI = checkIfPaymentForAI(content);
       String customerId = content.customer().id();
 
-      if (event.eventType().equals(EventType.PAYMENT_SUCCEEDED)) {
-        if (isPaymentForAI) {
-          Integer quantity = content.invoice().lineItems().get(0).quantity();
-          Subscription subs = repo.getSubscriptionByCbCustomerId(customerId);
+      if (isPaymentForAI && eventType.equals(EventType.PAYMENT_SUCCEEDED)) {
+        Integer quantity = content.invoice().lineItems().get(0).quantity();
+        Subscription subs = repo.getSubscriptionByCbCustomerId(customerId);
 
-          if (subs != null) {
+        List<EntityConfigKV> entityConfigKVS = entityConfigKVRepo.findEntityConfigKVSByEntityTypeAndEntityIdAndConfigType(ConfigEntityType.Org, subs.getOrgId(), EntityConfigConfigType.AI_CREDIT);
 
-            List<EntityConfigKV> entityConfigKVS = entityConfigKVRepo.findEntityConfigKVSByEntityTypeAndEntityIdAndConfigType(ConfigEntityType.Org, subs.getOrgId(), EntityConfigConfigType.AI_CREDIT);
+        Map<String, EntityConfigKV> entityConfigKVMap = entityConfigKVS.stream()
+          .collect(Collectors.toMap(EntityConfigKV::getConfigKey, Function.identity()));
 
-            if (entityConfigKVS.isEmpty()) {
-              entityConfigKVS = setCreditsForOrg(subs.getPaymentPlanId(), subs.getOrgId());
-            }
+        EntityConfigKV entityConfigKV = entityConfigKVMap.getOrDefault(TOPUP_CREDIT, EntityConfigKV.builder()
+          .entityId(subs.getOrgId())
+          .entityType(ConfigEntityType.Org)
+          .configType(EntityConfigConfigType.AI_CREDIT)
+          .configKey(TOPUP_CREDIT)
+          .configVal(new CreditInfo(quantity, Utils.getCurrentUtcTimestamp()))
+          .build());
 
-            Map<String, EntityConfigKV> entityConfigKVMap = entityConfigKVS.stream()
-              .collect(Collectors.toMap(EntityConfigKV::getConfigKey, Function.identity()));
+        if (entityConfigKV.getConfigVal() == null) {
+          throw new RuntimeException("The entity config's config value is not present possibly null");
+        }
+        CreditInfo creditInfo = mapper.convertValue(entityConfigKV.getConfigVal(), CreditInfo.class);
 
-            EntityConfigKV entityConfigKV = entityConfigKVMap.getOrDefault("TOPUP_CREDIT", EntityConfigKV.builder()
-              .entityId(subs.getOrgId())
-              .entityType(ConfigEntityType.Org)
-              .configType(EntityConfigConfigType.AI_CREDIT)
-              .configKey("TOPUP_CREDIT")
-              .configVal(new CreditInfo(quantity, new Date()))
-              .build());
+        if (creditInfo.getValue() == null) {
+          throw new RuntimeException("The credit value is not present, possibly null Credit info " + creditInfo);
+        }
+        creditInfo.setValue(creditInfo.getValue() + quantity);
+        creditInfo.setUpdatedAt(Utils.getCurrentUtcTimestamp());
 
+        entityConfigKV.setConfigVal(creditInfo);
+        entityConfigKVRepo.save(entityConfigKV);
 
-            CreditInfo creditInfo = entityConfigKV.getConfigVal() != null
-              ? mapper.convertValue(entityConfigKV.getConfigVal(), CreditInfo.class)
-              : new CreditInfo(quantity, new Date());
-
-            if (creditInfo.getValue() != null) {
-              creditInfo.setValue(creditInfo.getValue() + quantity);
-            } else {
-              creditInfo.setValue(quantity);
-            }
-
-            entityConfigKV.setConfigVal(creditInfo);
-            entityConfigKVRepo.save(entityConfigKV);
-          } else {
-            log.error("Subscription not present for customer id {}, please try again", customerId);
-          }
-        } else {
+      } else {
+        if (!isPaymentForAI) {
           log.error("Payment is not for AI credit");
+          Sentry.captureMessage("Payment is not for AI credit", SentryLevel.WARNING);
+        }
+
+        if (isPaymentForAI && eventType.equals(EventType.PAYMENT_FAILED)) {
+          log.error("The payment failed for AI credit for the customer {}", customerId);
+          Sentry.captureMessage("The payment failed for AI credit for the customer " + customerId, SentryLevel.WARNING);
         }
       }
     } catch (Exception e) {
       log.error("Something went wrong while updating credits for organisation ", e);
       Sentry.captureException(e);
+      throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong while updating credits for organisation " + e);
     }
   }
 
@@ -514,7 +514,7 @@ public class SubscriptionService {
     Invoice.LineItem.EntityType entityType = content.invoice().lineItems().get(0).entityType();
     String entityId = content.invoice().lineItems().get(0).entityId();
     return entityType.equals(Invoice.LineItem.EntityType.CHARGE_ITEM_PRICE)
-      && entityId.equals(paymentConfig.getOneTimeId());
+      && entityId.equals(paymentConfig.getAiChargeId());
   }
 
   @Transactional
@@ -528,16 +528,16 @@ public class SubscriptionService {
         .entityId(orgId)
         .entityType(ConfigEntityType.Org)
         .configType(EntityConfigConfigType.AI_CREDIT)
-        .configKey("FABLE_GIVEN_CREDIT")
-        .configVal(new CreditInfo(PaymentConfig.PLAN_DEFAULT_AI_CREDIT.get(planId), new Date()))
+        .configKey(FABLE_GIVEN_CREDIT)
+        .configVal(new CreditInfo(PaymentConfig.PLAN_DEFAULT_AI_CREDIT.get(planId), Utils.getCurrentUtcTimestamp()))
         .build();
 
       EntityConfigKV topUpCredit = EntityConfigKV.builder()
         .entityId(orgId)
         .entityType(ConfigEntityType.Org)
         .configType(EntityConfigConfigType.AI_CREDIT)
-        .configKey("TOPUP_CREDIT")
-        .configVal(new CreditInfo(0, new Date()))
+        .configKey(TOPUP_CREDIT)
+        .configVal(new CreditInfo(0, Utils.getCurrentUtcTimestamp()))
         .build();
 
       entityConfigKVS.add(fableGivenCredit);
@@ -551,7 +551,10 @@ public class SubscriptionService {
     }
   }
 
-  private Pair<Subscription, List<EntityConfigKV>> getSubscriptionWithCreditInfo(List<SubscriptionWithCredit> subscriptionWithCredits) {
+  @Transactional
+  protected Pair<Subscription, List<EntityConfigKV>> getSubscriptionWithCreditInfo(Long orgId) {
+    List<SubscriptionWithCredit> subscriptionWithCredits = repo.getSubscriptionAndCredit(orgId, ConfigEntityType.Org, EntityConfigConfigType.AI_CREDIT);
+
     Subscription subscription = subscriptionWithCredits.stream()
       .map(SubscriptionWithCredit::getSubscription)
       .filter(Objects::nonNull)

@@ -76,7 +76,7 @@ public class PaymentConfig {
   private String cbSiteName;
 
   private String cbApiKey;
-  private String oneTimeId;
+  private String aiChargeId;
 
   @PostConstruct
   public void configure() {
