@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2024-08-27 14:15:23.
+// Generated using typescript-generator version 2.35.1025 on 2024-08-27 16:35:28.
 
 export interface Activity extends ActivityBase {
 }
@@ -107,7 +107,11 @@ export interface CreditInfo {
 export interface EntityInfo {
     thumbnail: string;
     frameSettings: FrameSettings;
-    annDemoId: number;
+    annDemoId?: string;
+    threadId?: string;
+    productDetails?: string;
+    demoObjective?: string;
+    demoRouter?: any;
 }
 
 export interface LLMOps extends EntityBase {
@@ -623,6 +627,15 @@ export interface RespSubsValidation {
     cardPresent: boolean;
 }
 
+export interface RespSubscription extends ResponseBase {
+    paymentPlan: Plan;
+    paymentInterval: Interval;
+    status: Status;
+    trialStartedOn: Date;
+    trialEndsOn: Date;
+    creditInfo: Credit;
+}
+
 export interface RespTenantIntegration extends ResponseBase {
     id: number;
     disabled: boolean;
@@ -961,6 +974,16 @@ export const enum ClientLogClass {
     na = "na",
     Basic = "Basic",
     Full = "Full",
+}
+
+export const enum Status {
+    FUTURE = "FUTURE",
+    IN_TRIAL = "IN_TRIAL",
+    ACTIVE = "ACTIVE",
+    NON_RENEWING = "NON_RENEWING",
+    PAUSED = "PAUSED",
+    CANCELLED = "CANCELLED",
+    _UNKNOWN = "_UNKNOWN",
 }
 
 export const enum UserOrgAssociation {
