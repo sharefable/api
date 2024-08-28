@@ -18,6 +18,7 @@ import com.sharefable.api.repo.UserRepo;
 import com.sharefable.api.service.vendor.SlackMsgService;
 import com.sharefable.api.transport.NfEvents;
 import com.sharefable.api.transport.PaymentTerms;
+import com.sharefable.api.transport.req.ReqDeductCredit;
 import com.sharefable.api.transport.req.ReqSubscriptionInfo;
 import com.sharefable.api.transport.resp.RespSubsValidation;
 import com.sharefable.api.transport.resp.RespSubscription;
@@ -632,5 +633,41 @@ public class SubscriptionService {
       .collect(Collectors.toList());
 
     return Pair.with(subscription, entityConfigKVS);
+  }
+
+  @Transactional
+  public RespSubscription updateCreditAfterDeduction(ReqDeductCredit req, User user) {
+    Pair<Subscription, List<EntityConfigKV>> subscriptionWithCreditInfo = getSubscriptionWithCreditInfo(user.getBelongsToOrg());
+    Subscription subs = subscriptionWithCreditInfo.getValue0();
+    List<EntityConfigKV> creditDetails = subscriptionWithCreditInfo.getValue1();
+    EntityConfigKV fableCredit = creditDetails.stream().filter(credit -> credit.getConfigKey().equals(FABLE_GIVEN_CREDIT)).findFirst().get();
+    EntityConfigKV topUpCredit = creditDetails.stream().filter(credit -> credit.getConfigKey().equals(TOPUP_CREDIT)).findFirst().get();
+
+    List<EntityConfigKV> updatedCreditDetails = new ArrayList<>();
+
+    CreditInfo fableCreditInfo = mapper.convertValue(fableCredit.getConfigVal(), CreditInfo.class);
+    CreditInfo topUpCreditInfo = mapper.convertValue(topUpCredit.getConfigVal(), CreditInfo.class);
+
+    // First deduct as much as possible from Fable credit, then deduct from topup credit.
+    int remainingCreditToBeDeducted = req.getDeductBy();
+    if (fableCreditInfo.getValue() > 0) {
+      int fableCreditBeforeDeduction = fableCreditInfo.getValue();
+      int newFableCreditAfterDeduction = Math.max(0, fableCreditBeforeDeduction - remainingCreditToBeDeducted);
+      remainingCreditToBeDeducted = remainingCreditToBeDeducted - (fableCreditBeforeDeduction - newFableCreditAfterDeduction);
+      fableCreditInfo.setValue(newFableCreditAfterDeduction);
+      fableCreditInfo.setUpdatedAt(Utils.getCurrentUtcTimestamp());
+      fableCredit.setConfigVal(fableCreditInfo);
+    }
+
+    if (topUpCreditInfo.getValue() > 0 && remainingCreditToBeDeducted > 0) {
+      topUpCreditInfo.setValue(Math.max(0, topUpCreditInfo.getValue() - remainingCreditToBeDeducted));
+      topUpCreditInfo.setUpdatedAt(Utils.getCurrentUtcTimestamp());
+      topUpCredit.setConfigVal(topUpCreditInfo);
+    }
+
+    updatedCreditDetails.add(fableCredit);
+    updatedCreditDetails.add(topUpCredit);
+    entityConfigKVRepo.saveAll(updatedCreditDetails);
+    return RespSubscription.from(subs, updatedCreditDetails);
   }
 }
