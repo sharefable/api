@@ -16,7 +16,6 @@ import java.util.Date;
 @GenerateTSDef
 public class CreditInfo {
   private Subscription.Status status;
-  private String planId;
   private Integer value;
   private Date updatedAt;
 }

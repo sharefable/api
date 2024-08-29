@@ -492,7 +492,7 @@ public class SubscriptionService {
             .entityType(ConfigEntityType.Org)
             .configType(EntityConfigConfigType.AI_CREDIT)
             .configKey(TOPUP_CREDIT)
-            .configVal(new CreditInfo(null, "", quantity, Utils.getCurrentUtcTimestamp()))
+            .configVal(new CreditInfo(null, quantity, Utils.getCurrentUtcTimestamp()))
             .build());
 
           CreditInfo creditInfo = mapper.convertValue(entityConfigKV.getConfigVal(), CreditInfo.class);
@@ -543,17 +543,11 @@ public class SubscriptionService {
       if (creditInfo.getStatus().equals(com.chargebee.models.Subscription.Status.IN_TRIAL)) {
         creditInfo.setValue(creditInfo.getValue() + fableDefaultCredit);
       } else {
-        if (creditInfo.getPlanId().equals(planId)) {
-          creditInfo.setValue(fableDefaultCredit);
-        } else {
-          Integer fableCreditForOrg = getFableCreditForOrg(fableDefaultCredit, creditInfo.getValue(), planId);
-          creditInfo.setValue(fableCreditForOrg);
-        }
+        creditInfo.setValue(fableDefaultCredit);
       }
 
       creditInfo.setStatus(subsStatus);
       creditInfo.setUpdatedAt(Utils.getCurrentUtcTimestamp());
-      creditInfo.setPlanId(planId);
 
       fableGivenCredit.setConfigVal(creditInfo);
 
@@ -578,7 +572,7 @@ public class SubscriptionService {
         .entityType(ConfigEntityType.Org)
         .configType(EntityConfigConfigType.AI_CREDIT)
         .configKey(FABLE_GIVEN_CREDIT)
-        .configVal(new CreditInfo(subsStatus, planId, fableDefaultCredit, Utils.getCurrentUtcTimestamp()))
+        .configVal(new CreditInfo(subsStatus, fableDefaultCredit, Utils.getCurrentUtcTimestamp()))
         .build();
 
       EntityConfigKV topUpCredit = EntityConfigKV.builder()
@@ -586,7 +580,7 @@ public class SubscriptionService {
         .entityType(ConfigEntityType.Org)
         .configType(EntityConfigConfigType.AI_CREDIT)
         .configKey(TOPUP_CREDIT)
-        .configVal(new CreditInfo(subsStatus, planId, 0, Utils.getCurrentUtcTimestamp()))
+        .configVal(new CreditInfo(subsStatus, 0, Utils.getCurrentUtcTimestamp()))
         .build();
 
       entityConfigKVS.add(fableGivenCredit);
@@ -602,7 +596,6 @@ public class SubscriptionService {
   @Transactional
   private Integer determineFableCredits(Long orgId, com.chargebee.models.Subscription.Status subsStatus, String planId, Long userId, SubscriptionManagedBy managedBy) {
     Integer memberCount = userRepo.countActiveUsersByBelongsToOrgWhoAreNotFableSupport(orgId);
-
     if (managedBy != SubscriptionManagedBy.CHARGEBEE) {
       return PaymentConfig.PLAN_DEFAULT_AI_CREDIT.get(planId);
     }
