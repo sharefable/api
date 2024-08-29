@@ -526,7 +526,6 @@ public class SubscriptionService {
   private List<EntityConfigKV> setCreditsForOrg(Long orgId, com.chargebee.models.Subscription.Status subsStatus, String planId, Long userId, SubscriptionManagedBy managedBy) {
     List<EntityConfigKV> existingCredits = entityConfigKVRepo.findEntityConfigKVSByEntityTypeAndEntityIdAndConfigType(ConfigEntityType.Org, orgId, EntityConfigConfigType.AI_CREDIT);
     List<EntityConfigKV> updatedCredits = new ArrayList<>();
-
     if (existingCredits.isEmpty()) {
       updatedCredits = setCreditsForOrgWhenCreditsIsEmpty(orgId, subsStatus, planId, userId, managedBy);
     } else {
@@ -554,8 +553,8 @@ public class SubscriptionService {
       updatedCredits.add(fableGivenCredit);
       updatedCredits.add(topUpCredit);
 
-      entityConfigKVRepo.saveAll(updatedCredits);
     }
+    entityConfigKVRepo.saveAll(updatedCredits);
     return updatedCredits;
   }
 
@@ -617,19 +616,24 @@ public class SubscriptionService {
           "User is not the owner of the organization and cannot receive credits for this plan."
         );
       } else {
-        return memberCount * PaymentConfig.PLAN_DEFAULT_AI_CREDIT.get(planId);
+        return PaymentConfig.PLAN_DEFAULT_AI_CREDIT.get(planId);
       }
     }
     return memberCount * PaymentConfig.PLAN_DEFAULT_AI_CREDIT.get(planId);
   }
 
-  private Integer getFableCreditForOrg(Integer planCredit, Integer currentCredit, String planId) {
-    if (!Objects.equals(planCredit, currentCredit)) {
-      Integer diff = planCredit - currentCredit;
-      Integer addedUser = diff / PaymentConfig.PLAN_DEFAULT_AI_CREDIT.get(planId);
-      return currentCredit + (PaymentConfig.PLAN_DEFAULT_AI_CREDIT.get(planId) * addedUser);
-    }
-    return planCredit;
+  public void updateCreditWhenNewUserIsJoinedAnOrg(Long orgId, Long userId) {
+    Subscription subs = repo.getSubscriptionByOrgId(orgId);
+
+    List<EntityConfigKV> entityConfigKVS = entityConfigKVRepo.findEntityConfigKVSByEntityTypeAndEntityIdAndConfigTypeAndConfigKey(ConfigEntityType.Org, orgId, EntityConfigConfigType.AI_CREDIT, FABLE_GIVEN_CREDIT);
+    EntityConfigKV configKV = entityConfigKVS.get(0);
+
+    CreditInfo creditInfo = mapper.convertValue(configKV.getConfigVal(), CreditInfo.class);
+    Integer fableDefaultCredit = determineFableCredits(orgId, subs.getStatus(), subs.getPaymentPlanId(), userId, subs.getManagedBy());
+    Integer newCredit = creditInfo.getValue() + (fableDefaultCredit - creditInfo.getValue());
+    creditInfo.setValue(newCredit);
+    configKV.setConfigVal(creditInfo);
+    entityConfigKVRepo.save(configKV);
   }
 
 
