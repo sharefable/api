@@ -78,7 +78,6 @@ public class SubscriptionService {
     Org org = maybeOrg.get();
 
     String planId = paymentConfig.getPlanId(info.pricingPlan(), info.pricingInterval());
-
     List<EntityConfigKV> entityConfigKVS;
 
     if (info.pricingInterval() == PaymentTerms.Interval.LIFETIME && !StringUtils.isBlank(info.lifetimeLicense())) {
@@ -143,7 +142,6 @@ public class SubscriptionService {
         repo.save(subs);
         entityConfigKVS = setCreditsForOrg(subs, false);
         sendUserDetailsWithPlans(user, subs);
-
         return RespSubscription.from(subs, entityConfigKVS);
       }
     }
@@ -180,10 +178,8 @@ public class SubscriptionService {
         .cbCustomerId(customer.id())
         .build();
 
-      entityConfigKVS = setCreditsForOrg(subs, numberOfMembersInOrg);
-
       repo.save(subs);
-
+      entityConfigKVS = setCreditsForOrg(subs, numberOfMembersInOrg);
       sendUserDetailsWithPlans(user, subs);
 
       return RespSubscription.from(subs, entityConfigKVS);
@@ -565,7 +561,6 @@ public class SubscriptionService {
       EntityConfigKV topUpCredit = existingCredits.stream().filter(credit -> credit.getConfigKey().equals(TOPUP_CREDIT)).findFirst().orElse(null);
       CreditInfo creditInfo = mapper.convertValue(fableGivenCredit.getConfigVal(), CreditInfo.class);
 
-
       if (prevSubsStatus != null && prevSubsStatus.equals(com.chargebee.models.Subscription.Status.IN_TRIAL)) {
         creditInfo.setValue(creditInfo.getValue() + creditsBasedOnNumberOfUsers);
       } else {
@@ -577,19 +572,15 @@ public class SubscriptionService {
       }
 
       creditInfo.setUpdatedAt(Utils.getCurrentUtcTimestamp());
-
       fableGivenCredit.setConfigVal(creditInfo);
-
       updatedCredits.add(fableGivenCredit);
       updatedCredits.add(topUpCredit);
-
     }
     entityConfigKVRepo.saveAll(updatedCredits);
     return updatedCredits;
   }
 
   private List<EntityConfigKV> setCreditsForOrgWhenCreditsIsEmpty(Subscription subs, int credits) {
-
     List<EntityConfigKV> entityConfigKVS = new ArrayList<>();
 
     EntityConfigKV fableGivenCredit = EntityConfigKV.builder()
@@ -610,7 +601,6 @@ public class SubscriptionService {
 
     entityConfigKVS.add(fableGivenCredit);
     entityConfigKVS.add(topUpCredit);
-
     return entityConfigKVS;
   }
 
