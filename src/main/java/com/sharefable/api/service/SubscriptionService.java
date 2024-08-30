@@ -322,10 +322,14 @@ public class SubscriptionService {
     }
 
     try {
+      Set<User> users = userRepo.getUsersByBelongsToOrgAndActiveIsTrue(orgId);
+      Optional<User> user = users.stream().findFirst();
+
       com.chargebee.models.Subscription.updateForItems(subsId)
         .subscriptionItemItemPriceId(0, subs.getPaymentPlanId())
         .subscriptionItemQuantity(0, newSeatQuantity)
         .request();
+      updateCreditWhenNewUserIsJoinedAnOrg(orgId, user.get().getId());
     } catch (Exception e) {
       log.error("Can't update {} subscription quantity to {}", subsId, newSeatQuantity);
       throw new RuntimeException(e);
