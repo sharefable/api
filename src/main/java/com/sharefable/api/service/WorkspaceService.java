@@ -366,7 +366,7 @@ public class WorkspaceService extends ServiceBase {
     orgs.add(maybeOrg.get());
     user.setBelongsToOrg(maybeOrg.get().getId());
     user.setOrgs(orgs);
-    subscriptionService.updateCreditWhenNewUserIsJoinedAnOrg(body.orgId(), user.getId());
+    subscriptionService.setCreditsForOrg(body.orgId(), true);
     User savedUser = userRepo.save(user);
     return Pair.with(RespUser.from(savedUser), RespOrg.from(maybeOrg.get()));
   }
