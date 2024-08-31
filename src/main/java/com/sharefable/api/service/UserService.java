@@ -72,7 +72,7 @@ public class UserService {
     if (isActive == user.getActive()) return user;
     user.setActive(isActive);
     User changedUser = userRepo.save(user);
-    subService.updateNoOfSeatInSubscription(user.getBelongsToOrg(), isActive ? 1 : -1);
+    subService.updateNoOfSeatInSubscription(user.getBelongsToOrg());
     return changedUser;
   }
 
