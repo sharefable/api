@@ -73,7 +73,8 @@ public class SubscriptionController {
     log.warn("Subscription event {}", event.eventType());
     Subscription subs = event.content().subscription();
     switch (event.eventType()) {
-      case SUBSCRIPTION_ACTIVATED, SUBSCRIPTION_REACTIVATED, SUBSCRIPTION_CHANGED, SUBSCRIPTION_PAUSED, SUBSCRIPTION_RESUMED, SUBSCRIPTION_RENEWED, SUBSCRIPTION_CANCELLED, SUBSCRIPTION_TRIAL_EXTENDED -> {
+      case SUBSCRIPTION_ACTIVATED, SUBSCRIPTION_REACTIVATED, SUBSCRIPTION_CHANGED, SUBSCRIPTION_PAUSED,
+           SUBSCRIPTION_RESUMED, SUBSCRIPTION_RENEWED, SUBSCRIPTION_CANCELLED, SUBSCRIPTION_TRIAL_EXTENDED -> {
         // WARN only one subscription item per org is allowed hence 0
         com.chargebee.models.Subscription.SubscriptionItem subscriptionItem = subs.subscriptionItems().get(0);
         if ((subs.status() == Subscription.Status.CANCELLED
@@ -92,8 +93,8 @@ public class SubscriptionController {
         }
         subsService.resyncSubscription(subs);
       }
-      case SUBSCRIPTION_TRIAL_END_REMINDER, PAYMENT_FAILED, PAYMENT_SUCCEEDED, PAYMENT_INITIATED, SUBSCRIPTION_RENEWAL_REMINDER ->
-        subsService.updateCredit(event);
+      case SUBSCRIPTION_TRIAL_END_REMINDER, PAYMENT_FAILED, PAYMENT_SUCCEEDED, PAYMENT_INITIATED,
+           SUBSCRIPTION_RENEWAL_REMINDER -> subsService.checkEventAndTopupCredit(event);
 
       default -> log.warn("No handler present for chargebee webhook {}", event.eventType());
     }

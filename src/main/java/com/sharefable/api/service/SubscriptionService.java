@@ -57,6 +57,20 @@ public class SubscriptionService {
   private final NfHookService nfHookService;
   private final EntityConfigKVRepo entityConfigKVRepo;
 
+
+  public static int computeAvailableCredit(List<EntityConfigKV> entityConfigKV) {
+    int totalCredit = 0;
+    int usedCredit = 0;
+    for (EntityConfigKV configKV : entityConfigKV) {
+      CreditInfo info = mapper.convertValue(configKV.getConfigVal(), CreditInfo.class);
+      if (StringUtils.equalsIgnoreCase(FABLE_GIVEN_CREDIT, configKV.getConfigKey())) totalCredit += info.getValue();
+      else if (StringUtils.equalsIgnoreCase(TOPUP_CREDIT, configKV.getConfigKey())) totalCredit += info.getValue();
+      else if (StringUtils.equalsIgnoreCase(CREDIT_USED, configKV.getConfigKey())) usedCredit += info.getValue();
+    }
+
+    return Math.min(0, totalCredit - usedCredit);
+  }
+
   @Transactional
   public RespSubscription getSubscriptionForUser(User user) {
     Long orgId = user.getBelongsToOrg();
@@ -459,7 +473,7 @@ public class SubscriptionService {
   }
 
   @Transactional
-  public void updateCredit(Event event) {
+  public void checkEventAndTopupCredit(Event event) {
     try {
       Event.Content content = event.content();
       EventType eventType = event.eventType();
@@ -482,7 +496,6 @@ public class SubscriptionService {
             .entityType(ConfigEntityType.Org)
             .configType(EntityConfigConfigType.AI_CREDIT)
             .configKey(TOPUP_CREDIT)
-            // TODO[now] normalize creditValue
             .configVal(new CreditInfo(quantity, quantity, Utils.getCurrentUtcTimestamp()))
             .build());
 
@@ -642,32 +655,25 @@ public class SubscriptionService {
     List<EntityConfigKV> creditDetails = subscriptionWithCreditInfo.getValue1();
     EntityConfigKV fableCredit = creditDetails.stream().filter(credit -> credit.getConfigKey().equals(FABLE_GIVEN_CREDIT)).findFirst().get();
     EntityConfigKV topUpCredit = creditDetails.stream().filter(credit -> credit.getConfigKey().equals(TOPUP_CREDIT)).findFirst().get();
+    EntityConfigKV usedCredit = creditDetails.stream().filter(credit -> credit.getConfigKey().equals(CREDIT_USED)).findFirst().get();
 
     List<EntityConfigKV> updatedCreditDetails = new ArrayList<>();
 
     CreditInfo fableCreditInfo = mapper.convertValue(fableCredit.getConfigVal(), CreditInfo.class);
     CreditInfo topUpCreditInfo = mapper.convertValue(topUpCredit.getConfigVal(), CreditInfo.class);
+    CreditInfo usedCreditInfo = mapper.convertValue(usedCredit.getConfigVal(), CreditInfo.class);
 
-    // First deduct as much as possible from Fable credit, then deduct from topup credit.
-    int remainingCreditToBeDeducted = req.getDeductBy();
-    if (fableCreditInfo.getValue() > 0) {
-      int fableCreditBeforeDeduction = fableCreditInfo.getValue();
-      int newFableCreditAfterDeduction = Math.max(0, fableCreditBeforeDeduction - remainingCreditToBeDeducted);
-      remainingCreditToBeDeducted = remainingCreditToBeDeducted - (fableCreditBeforeDeduction - newFableCreditAfterDeduction);
-      fableCreditInfo.setValue(newFableCreditAfterDeduction);
-      fableCreditInfo.setUpdatedAt(Utils.getCurrentUtcTimestamp());
-      fableCredit.setConfigVal(fableCreditInfo);
-    }
-
-    if (topUpCreditInfo.getValue() > 0 && remainingCreditToBeDeducted > 0) {
-      topUpCreditInfo.setValue(Math.max(0, topUpCreditInfo.getValue() - remainingCreditToBeDeducted));
-      topUpCreditInfo.setUpdatedAt(Utils.getCurrentUtcTimestamp());
-      topUpCredit.setConfigVal(topUpCreditInfo);
-    }
+    // current normalized credit usage can't go above fable credit info + topup credit info
+    // however we store non-normalized credit in absValue
+    int currNValue = fableCreditInfo.getValue() + req.getDeductBy();
+    int totalCredit = fableCreditInfo.getValue() + topUpCreditInfo.getValue();
+    usedCreditInfo.setAbsValue(currNValue);
+    usedCreditInfo.setValue(Math.min(currNValue, totalCredit));
+    usedCredit.setConfigVal(usedCreditInfo);
 
     updatedCreditDetails.add(fableCredit);
     updatedCreditDetails.add(topUpCredit);
-    entityConfigKVRepo.saveAll(updatedCreditDetails);
+    entityConfigKVRepo.save(usedCredit);
     return RespSubscription.from(subs, updatedCreditDetails);
   }
 }
