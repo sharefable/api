@@ -9,6 +9,7 @@ import com.sharefable.api.config.PaymentConfig;
 import com.sharefable.api.entity.User;
 import com.sharefable.api.service.SubscriptionService;
 import com.sharefable.api.transport.PaymentTerms;
+import com.sharefable.api.transport.req.ReqDeductCredit;
 import com.sharefable.api.transport.req.ReqSubscriptionInfo;
 import com.sharefable.api.transport.resp.RespSubsValidation;
 import com.sharefable.api.transport.resp.RespSubscription;
@@ -98,5 +99,11 @@ public class SubscriptionController {
     }
 
     return ResponseEntity.ok().build();
+  }
+
+  @RequestMapping(value = Routes.DEDUCT_CREDIT, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+  public ApiResp<RespSubscription> deductCredit(@RequestBody ReqDeductCredit req, @AuthUser User user) {
+    RespSubscription subs = subsService.updateCreditAfterDeduction(req, user);
+    return ApiResp.<RespSubscription>builder().status(ApiResp.ResponseStatus.Success).data(subs).build();
   }
 }
