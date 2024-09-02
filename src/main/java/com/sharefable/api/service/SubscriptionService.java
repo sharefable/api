@@ -14,7 +14,6 @@ import com.sharefable.api.entity.*;
 import com.sharefable.api.repo.EntityConfigKVRepo;
 import com.sharefable.api.repo.OrgRepo;
 import com.sharefable.api.repo.SubscriptionRepo;
-import com.sharefable.api.repo.UserRepo;
 import com.sharefable.api.service.vendor.SlackMsgService;
 import com.sharefable.api.transport.NfEvents;
 import com.sharefable.api.transport.PaymentTerms;
@@ -23,10 +22,10 @@ import com.sharefable.api.transport.req.ReqSubscriptionInfo;
 import com.sharefable.api.transport.resp.RespSubsValidation;
 import com.sharefable.api.transport.resp.RespSubscription;
 import io.sentry.Sentry;
-import io.sentry.SentryLevel;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import lombok.val;
 import org.apache.commons.lang3.StringUtils;
 import org.javatuples.Pair;
 import org.springframework.http.HttpStatus;
@@ -50,8 +49,8 @@ public class SubscriptionService {
   private static final String CREDIT_USED = "CREDIT_USED";
   private final SubscriptionRepo repo;
   private final PaymentConfig paymentConfig;
+  private final OrgService orgService;
   private final OrgRepo orgRepo;
-  private final UserRepo userRepo;
   private final LogService logService;
   private final SlackMsgService slackMsgService;
   private final NfHookService nfHookService;
@@ -68,7 +67,7 @@ public class SubscriptionService {
       else if (StringUtils.equalsIgnoreCase(CREDIT_USED, configKV.getConfigKey())) usedCredit += info.getValue();
     }
 
-    return Math.min(0, totalCredit - usedCredit);
+    return Math.max(0, totalCredit - usedCredit);
   }
 
   @Transactional
@@ -163,7 +162,7 @@ public class SubscriptionService {
     }
 
     try {
-      final int numberOfMembersInOrg = userRepo.countActiveUsersByBelongsToOrgWhoAreNotFableSupport(org.getId());
+      final int numberOfMembersInOrg = orgService.getCountOfActiveUsersInOrg(org.getId());
 
       // Create a customer object in chargebee
       Result cusomerResult = Customer.create()
@@ -207,17 +206,20 @@ public class SubscriptionService {
 
   @Transactional
   public RespSubscription updateSubscription(ReqSubscriptionInfo info, Long orgId) {
-    Subscription subs = repo.getSubscriptionByOrgId(orgId);
+    return updateSubscription(info, orgService.getOrgOwner(orgId));
+  }
 
-    Set<User> users = userRepo.getUsersByBelongsToOrgAndActiveIsTrue(orgId);
-    Optional<User> user = users.stream().findFirst();
+  @Transactional
+  public RespSubscription updateSubscription(ReqSubscriptionInfo info, User user) {
+    val orgId = user.getBelongsToOrg();
+    Subscription subs = repo.getSubscriptionByOrgId(orgId);
 
     // If subscription purchased, upgraded, downgraded update it
     // if it's deactivated start a new chargebee subscription
     // delete existing chargebee subscription
 
     String planId = paymentConfig.getPlanId(info.pricingPlan(), info.pricingInterval());
-    final int numberOfMembersInOrg = userRepo.countActiveUsersByBelongsToOrgWhoAreNotFableSupport(orgId);
+    final int numberOfMembersInOrg = orgService.getCountOfActiveUsersInOrg(orgId);
 
     boolean isLifetimeSubscription = info.pricingInterval() == PaymentTerms.Interval.LIFETIME &&
       !StringUtils.isBlank(info.lifetimeLicense());
@@ -236,7 +238,7 @@ public class SubscriptionService {
           slackMsgService.sendAppSumoSubsMsgs(
             Map.of(
               "__st", "ASSOCIATION",
-              "email", user.isPresent() ? user.get().getEmail() : "na",
+              "email", user.getEmail(),
               "EVENT", event,
               "licenseInfo", licenseInfo
             )
@@ -256,7 +258,7 @@ public class SubscriptionService {
           // If user is choosing saas -> lifetime
           // if upgrading / downgrading lifetime
           repo.delete(subs);
-          return newSubscription(info, user.get());
+          return newSubscription(info, user);
         } else {
           throw new RuntimeException("Unknown subscription manager " + subs.getManagedBy());
         }
@@ -266,31 +268,18 @@ public class SubscriptionService {
           // 1. delete app sumo subscription
           // 2. start a new saas subscription
           repo.delete(subs);
-          return user.map(value -> newSubscription(
+          return newSubscription(
             new ReqSubscriptionInfo(
               PaymentTerms.Plan.SOLO,
               PaymentTerms.Interval.MONTHLY,
               null
-            ),
-            value
-          )).orElse(null);
+            ), user);
         } else if (subs.getManagedBy() == SubscriptionManagedBy.CHARGEBEE) {
           // saas upgrade
-          try {
-            com.chargebee.models.Subscription.updateForItems(subs.getCbSubscriptionId())
-              .subscriptionItemItemPriceId(0, planId)
-              .request();
-          } catch (Exception e) {
-            // this is just a fail safe mechanism as sometimes chargebee throws error if numberOfMembersInOrg is set
-            // or this is created for the case where solo plan requires numberOfMember to have not set but rest of the plan
-            // requires numberofMembers to be set
-            // TODO Fix this
-            log.error("CB param mismatch. Trying another way", e);
-            com.chargebee.models.Subscription.updateForItems(subs.getCbSubscriptionId())
-              .subscriptionItemItemPriceId(0, planId)
-              .subscriptionItemQuantity(0, numberOfMembersInOrg)
-              .request();
-          }
+          com.chargebee.models.Subscription.updateForItems(subs.getCbSubscriptionId())
+            .subscriptionItemItemPriceId(0, planId)
+            .subscriptionItemQuantity(0, numberOfMembersInOrg)
+            .request();
 
           subs.setPaymentPlan(info.pricingPlan());
           subs.setPaymentInterval(info.pricingInterval());
@@ -311,7 +300,7 @@ public class SubscriptionService {
   @Transactional
   public RespSubscription updateSubscriptionForUser(ReqSubscriptionInfo info, User user) {
     if (user.getBelongsToOrg() == null) return null;
-    return updateSubscription(info, user.getBelongsToOrg());
+    return updateSubscription(info, user);
   }
 
   public Subscription getSubscriptionById(String subId) {
@@ -320,8 +309,13 @@ public class SubscriptionService {
 
   @Async
   @Transactional
-  void updateNoOfSeatInSubscription(Long orgId) {
-    final int newSeatQuantity = userRepo.countActiveUsersByBelongsToOrgWhoAreNotFableSupport(orgId);
+  public void updateNoOfSeatInSubscription(Long orgId) {
+    try {
+      Thread.sleep(10000);
+    } catch (InterruptedException e) {
+      log.warn("updateNoOfSeatInSubscription did not wait", e);
+    }
+    final int newSeatQuantity = orgService.getCountOfActiveUsersInOrg(orgId);
     Subscription subs = repo.getSubscriptionByOrgId(orgId);
     String subsId = subs.getCbSubscriptionId();
     if (StringUtils.isBlank(subsId)) {
@@ -330,6 +324,7 @@ public class SubscriptionService {
     }
 
     try {
+      log.info("Updating seat {} in subscription with id {}", newSeatQuantity, subsId);
       com.chargebee.models.Subscription.updateForItems(subsId)
         .subscriptionItemItemPriceId(0, subs.getPaymentPlanId())
         .subscriptionItemQuantity(0, newSeatQuantity)
@@ -345,11 +340,11 @@ public class SubscriptionService {
   public void downgradeSubscriptionToFreePlan(com.chargebee.models.Subscription cbSub) {
     try {
       Subscription subs = repo.getSubscriptionByCbSubscriptionId(cbSub.id());
+      Integer quantity = orgService.getCountOfActiveUsersInOrg(subs.getOrgId());
       com.chargebee.models.Subscription.updateForItems(cbSub.id())
         .subscriptionItemItemPriceId(0, paymentConfig.getPlanId(PaymentTerms.Plan.SOLO, PaymentTerms.Interval.YEARLY))
+        .subscriptionItemQuantity(0, quantity)
         .request();
-      // When a plan gets moved to free plan we remove credit for all users but 1
-      setCreditsForOrg(subs, 1);
     } catch (Exception e) {
       log.error("Can't downgrade subscription", e);
       throw new RuntimeException(e);
@@ -363,7 +358,7 @@ public class SubscriptionService {
     String subId = subs.getCbSubscriptionId();
     String paymentPlanId = info.isPresent() ? paymentConfig.getPlanId(info.get().pricingPlan(), info.get().pricingInterval()) : subs.getPaymentPlanId();
     try {
-      final int numberOfMembersInOrg = userRepo.countActiveUsersByBelongsToOrgWhoAreNotFableSupport(user.getBelongsToOrg());
+      final int numberOfMembersInOrg = orgService.getCountOfActiveUsersInOrg(user.getBelongsToOrg());
       Result result = HostedPage.checkoutExistingForItems()
         .subscriptionId(subId)
         .subscriptionItemItemPriceId(0, paymentPlanId)
@@ -422,12 +417,12 @@ public class SubscriptionService {
   @Transactional
   public void resyncSubscription(com.chargebee.models.Subscription cbSubs) {
     Subscription subs = repo.getSubscriptionByCbSubscriptionId(cbSubs.id());
-    final int seatQuantity = userRepo.countActiveUsersByBelongsToOrgWhoAreNotFableSupport(subs.getOrgId());
     if (subs.getManagedBy() != SubscriptionManagedBy.CHARGEBEE) return;
 
+    com.chargebee.models.Subscription.SubscriptionItem subscriptionItem = cbSubs.subscriptionItems().get(0);
+    log.info("Resyncing subscription id={} status={} planId={}", cbSubs.id(), cbSubs.status(), subscriptionItem.itemPriceId());
     subs.setTrialEndsOn(cbSubs.trialEnd());
     subs.setTrialStartedOn(cbSubs.trialStart());
-    com.chargebee.models.Subscription.SubscriptionItem subscriptionItem = cbSubs.subscriptionItems().get(0);
     subs.setPaymentPlanId(subscriptionItem.itemPriceId());
     subs.setStatus(cbSubs.status());
     Pair<PaymentTerms.Plan, PaymentTerms.Interval> items = paymentConfig.getPlanItemsById(subscriptionItem.itemPriceId());
@@ -435,6 +430,7 @@ public class SubscriptionService {
       subs.setPaymentPlan(items.getValue0());
       subs.setPaymentInterval(items.getValue1());
     }
+    final int seatQuantity = orgService.getCountOfActiveUsersInOrg(subs.getOrgId());
     setCreditsForOrg(subs, seatQuantity);
     repo.save(subs);
   }
@@ -448,10 +444,7 @@ public class SubscriptionService {
         JSONObject subJson = currentSub.jsonResponse();
         JSONObject customer = (JSONObject) subJson.get("customer");
         String cardStatus = (String) customer.get("card_status");
-        if (StringUtils.equalsIgnoreCase(cardStatus, "no_card")) {
-          validationResult.setCardPresent(false);
-        }
-        validationResult.setCardPresent(true);
+        validationResult.setCardPresent(!StringUtils.equalsIgnoreCase(cardStatus, "no_card"));
       } else {
         validationResult.setCardPresent(true);
       }
@@ -481,7 +474,6 @@ public class SubscriptionService {
       if (eventType.equals(EventType.PAYMENT_SUCCEEDED)) {
         boolean isPaymentForAI = checkIfPaymentForAI(content);
         String customerId = content.customer().id();
-
         if (isPaymentForAI) {
           Integer quantity = content.invoice().lineItems().get(0).quantity();
           Subscription subs = repo.getSubscriptionByCbCustomerId(customerId);
@@ -508,9 +500,9 @@ public class SubscriptionService {
           entityConfigKVRepo.save(entityConfigKV);
 
         }
-      } else if (eventType.equals(EventType.PAYMENT_FAILED) && checkIfPaymentForAI(content)) {
-        log.error("The payment failed for AI credit for the customer {}", event);
-        Sentry.captureMessage("The payment failed for AI credit for the customer " + event, SentryLevel.WARNING);
+      } else if (eventType.equals(EventType.PAYMENT_FAILED)) {
+        log.error("The payment failed {}", event);
+        Sentry.captureException(new RuntimeException("The payment failed" + event));
       }
     } catch (Exception e) {
       log.error("Something went wrong while updating credits for organisation ", e);
@@ -527,39 +519,20 @@ public class SubscriptionService {
   }
 
   @Transactional
-  public List<EntityConfigKV> setCreditsForOrg(Long orgId, int addedUser) {
+  public RespSubscription setCreditsForOrg(Long orgId, int addedUser, boolean shouldResetUsage) {
     Subscription subscription = repo.getSubscriptionByOrgId(orgId);
-    final int seatQuantity = userRepo.countActiveUsersByBelongsToOrgWhoAreNotFableSupport(subscription.getOrgId());
-    return setCreditsForOrg(subscription, seatQuantity + addedUser);
+    final int seatQuantity = orgService.getCountOfActiveUsersInOrg(subscription.getOrgId());
+    List<EntityConfigKV> entityConfigKVS = setCreditsForOrg(subscription, seatQuantity + addedUser, shouldResetUsage);
+    return RespSubscription.from(subscription, entityConfigKVS);
   }
 
-  /*
-    EntityConfigKv
-    business(200) -> starter(100)
-    fableGivenCredit { value: 200, updatedAt: ''}
-    topupCredit { value: 0, updatedAt: ''}
-    usedCredit { nValue: 100, absoluteValue: ..., updatedAt: ''} // nValue -> normalizedValue, absValue only for / audit purpose
-
-    Used credit can't go more than fableGivenCredit + topupCredit
-
-    // plan upgrade / downgrade / move (subs + appsumo)
-    // starter (100) -> business (200) // 3 users
-    // fableGivenCredit = (credit_plan * user_scale)
-    // fableGivenCredit = 100 * 3 = 600
-
-    updating used credit (deduction)
-    // usedCredit.nValue = Math.min(fableGivenCredit +topupCredit, usedCredit.nValue + deduction)
-    // usedCredit.absValue = usedCredit.absValue + deduction
-
-    remaining credit fableGivenCredit + topupCredit - usedCredit
-   */
-
+  @Transactional
+  protected List<EntityConfigKV> setCreditsForOrg(Subscription subscription, int userCount) {
+    return setCreditsForOrg(subscription, userCount, false);
+  }
 
   @Transactional
-  protected List<EntityConfigKV> setCreditsForOrg(
-    Subscription subscription,
-    int userCount
-  ) {
+  protected List<EntityConfigKV> setCreditsForOrg(Subscription subscription, int userCount, boolean shouldResetUsage) {
     List<EntityConfigKV> existingCredits = entityConfigKVRepo.findEntityConfigKVSByEntityTypeAndEntityIdAndConfigTypeAndConfigKey(
       ConfigEntityType.Org,
       subscription.getOrgId(),
@@ -581,6 +554,22 @@ public class SubscriptionService {
       creditInfo.setAbsValue(creditScaledByUserCount);
       creditInfo.setUpdatedAt(Utils.getCurrentUtcTimestamp());
       fableGivenCredit.setConfigVal(creditInfo);
+
+      if (shouldResetUsage) {
+        List<EntityConfigKV> usedCreditAll = entityConfigKVRepo.findEntityConfigKVSByEntityTypeAndEntityIdAndConfigTypeAndConfigKey(
+          ConfigEntityType.Org,
+          subscription.getOrgId(),
+          EntityConfigConfigType.AI_CREDIT,
+          CREDIT_USED
+        );
+        EntityConfigKV usedCredit = usedCreditAll.get(0);
+        CreditInfo usedCreditInfo = mapper.convertValue(usedCredit.getConfigVal(), CreditInfo.class);
+        usedCreditInfo.setValue(0);
+        usedCreditInfo.setUpdatedAt(Utils.getCurrentUtcTimestamp());
+        usedCredit.setConfigVal(usedCreditInfo);
+        updatedCredits.add(usedCredit);
+      }
+
       updatedCredits.add(fableGivenCredit);
     }
     entityConfigKVRepo.saveAll(updatedCredits);
@@ -673,7 +662,12 @@ public class SubscriptionService {
 
     updatedCreditDetails.add(fableCredit);
     updatedCreditDetails.add(topUpCredit);
-    entityConfigKVRepo.save(usedCredit);
+    updatedCreditDetails.add(entityConfigKVRepo.save(usedCredit));
     return RespSubscription.from(subs, updatedCreditDetails);
+  }
+
+  @Transactional
+  public RespSubscription refillFableCreditForOg(Long orgId) {
+    return setCreditsForOrg(orgId, 0, true);
   }
 }

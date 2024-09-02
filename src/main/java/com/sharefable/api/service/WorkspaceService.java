@@ -65,7 +65,9 @@ public class WorkspaceService extends ServiceBase {
                           ApiKeyRepo apiKeyRepo,
                           SlackMsgService slackMsgService,
                           EntityConfigKVRepo entityConfigKVRepo,
-                          AwsAmplifyCustomDomainService customDomainService, EntityConfigService entityConfigService, SubscriptionService subscriptionService) {
+                          AwsAmplifyCustomDomainService customDomainService,
+                          EntityConfigService entityConfigService,
+                          SubscriptionService subscriptionService) {
     super(settings, s3Service, s3Config, screenRepo, demoEntityRepo);
     this.orgRepo = orgRepo;
     this.userRepo = userRepo;
@@ -366,19 +368,9 @@ public class WorkspaceService extends ServiceBase {
     orgs.add(maybeOrg.get());
     user.setBelongsToOrg(maybeOrg.get().getId());
     user.setOrgs(orgs);
-    subscriptionService.setCreditsForOrg(body.orgId(), 1);
     User savedUser = userRepo.save(user);
+    subscriptionService.updateNoOfSeatInSubscription(body.orgId());
     return Pair.with(RespUser.from(savedUser), RespOrg.from(maybeOrg.get()));
-  }
-
-  public List<RespUser> getAllUsersInAnOrg(Long orgId) {
-    Optional<Org> maybeOrg = orgRepo.findById(orgId);
-    if (maybeOrg.isEmpty()) return new ArrayList<>();
-
-    Org org = maybeOrg.get();
-    Set<User> users = org.getUsers();
-
-    return users.stream().map(RespUser::from).collect(Collectors.toList());
   }
 
   public List<RespVanityDomain> getAllVanityDomains(Long orgId) {

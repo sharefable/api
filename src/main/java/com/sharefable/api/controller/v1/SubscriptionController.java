@@ -5,6 +5,7 @@ import com.chargebee.models.Subscription;
 import com.sharefable.Routes;
 import com.sharefable.api.auth.AuthUser;
 import com.sharefable.api.common.ApiResp;
+import com.sharefable.api.config.AppSettings;
 import com.sharefable.api.config.PaymentConfig;
 import com.sharefable.api.entity.User;
 import com.sharefable.api.service.SubscriptionService;
@@ -16,12 +17,11 @@ import com.sharefable.api.transport.resp.RespSubscription;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
 
@@ -32,6 +32,7 @@ import java.util.Optional;
 public class SubscriptionController {
   private final SubscriptionService subsService;
   private final PaymentConfig paymentConfig;
+  private final AppSettings appSettings;
 
   @RequestMapping(value = Routes.CHECKOUT, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
   public ApiResp<RespSubscription> createOrUpdateSubscription(@RequestBody ReqSubscriptionInfo subsInfo, @AuthUser User user) {
@@ -70,12 +71,11 @@ public class SubscriptionController {
   @RequestMapping(value = Routes.CHARGEBEE_WEBHOOK, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
   public ResponseEntity<?> handleWebhook(@RequestBody String payload) {
     Event event = new Event(payload);
-    log.warn("Subscription event {}", event.eventType());
     Subscription subs = event.content().subscription();
+    log.warn("Subscription event {} of id {}", event.eventType(), subs.id());
     switch (event.eventType()) {
       case SUBSCRIPTION_ACTIVATED, SUBSCRIPTION_REACTIVATED, SUBSCRIPTION_CHANGED, SUBSCRIPTION_PAUSED,
            SUBSCRIPTION_RESUMED, SUBSCRIPTION_RENEWED, SUBSCRIPTION_CANCELLED, SUBSCRIPTION_TRIAL_EXTENDED -> {
-        // WARN only one subscription item per org is allowed hence 0
         com.chargebee.models.Subscription.SubscriptionItem subscriptionItem = subs.subscriptionItems().get(0);
         if ((subs.status() == Subscription.Status.CANCELLED
           || subs.status() == Subscription.Status.NON_RENEWING
@@ -105,6 +105,16 @@ public class SubscriptionController {
   @RequestMapping(value = Routes.DEDUCT_CREDIT, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
   public ApiResp<RespSubscription> deductCredit(@RequestBody ReqDeductCredit req, @AuthUser User user) {
     RespSubscription subs = subsService.updateCreditAfterDeduction(req, user);
+    return ApiResp.<RespSubscription>builder().status(ApiResp.ResponseStatus.Success).data(subs).build();
+  }
+
+  @RequestMapping(value = Routes.REFILL_FABLE_CREDIT, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
+  public ApiResp<RespSubscription> refillFableCredit(@PathVariable("org_id") Long orgId) {
+    if (!appSettings.isDataEntryFlagSet()) {
+      log.error("Data entry requested but flag not set but REFILL_FABLE_CREDIT for {} is requested.", orgId);
+      throw new ResponseStatusException(HttpStatusCode.valueOf(404));
+    }
+    RespSubscription subs = subsService.refillFableCreditForOg(orgId);
     return ApiResp.<RespSubscription>builder().status(ApiResp.ResponseStatus.Success).data(subs).build();
   }
 }

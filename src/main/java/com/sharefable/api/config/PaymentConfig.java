@@ -23,8 +23,8 @@ import java.util.Map;
 public class PaymentConfig {
   public static final Map<String, CreditValue> PLAN_DEFAULT_AI_CREDIT = Map.ofEntries(
     Map.entry("IN_TRIAL", new CreditValue(100, false)),
-    Map.entry("solo-3-USD-Yearly", new CreditValue(100, false)),
-    Map.entry("solo-3-USD-Monthly", new CreditValue(100, false)),
+    Map.entry("solo-4-USD-Yearly", new CreditValue(100, false)),
+    Map.entry("solo-4-USD-Monthly", new CreditValue(100, false)),
     Map.entry("startup-1-USD-Monthly", new CreditValue(200, true)),
     Map.entry("startup-1-USD-Yearly", new CreditValue(200, true)),
     Map.entry("business-3-USD-Monthly", new CreditValue(500, true)),
@@ -38,8 +38,8 @@ public class PaymentConfig {
   private static final Map<PaymentTerms.Plan, Map<PaymentTerms.Interval, String>> PAYMENT_TERMS_PLAN = Map.of(
     PaymentTerms.Plan.SOLO,
     Map.of(
-      PaymentTerms.Interval.MONTHLY, "solo-3-USD-Monthly",
-      PaymentTerms.Interval.YEARLY, "solo-3-USD-Yearly"
+      PaymentTerms.Interval.MONTHLY, "solo-4-USD-Monthly",
+      PaymentTerms.Interval.YEARLY, "solo-4-USD-Yearly"
     ),
     PaymentTerms.Plan.STARTUP,
     Map.of(
