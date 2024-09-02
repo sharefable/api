@@ -879,3 +879,8 @@ Authorization: {{auth-header}}
 POST {{api-host}}/v1/f/deductcredit
 Content-Type: application/json
 Authorization: {{auth-header}}
+
+{
+  "deductBy": 1,
+  "creditType": "AI_CREDIT"
+}

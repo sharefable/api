@@ -71,11 +71,12 @@ public class SubscriptionController {
   @RequestMapping(value = Routes.CHARGEBEE_WEBHOOK, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
   public ResponseEntity<?> handleWebhook(@RequestBody String payload) {
     Event event = new Event(payload);
-    Subscription subs = event.content().subscription();
-    log.warn("Subscription event {} of id {}", event.eventType(), subs.id());
+    log.warn("Subscription event {}", event.eventType());
     switch (event.eventType()) {
       case SUBSCRIPTION_ACTIVATED, SUBSCRIPTION_REACTIVATED, SUBSCRIPTION_CHANGED, SUBSCRIPTION_PAUSED,
-           SUBSCRIPTION_RESUMED, SUBSCRIPTION_RENEWED, SUBSCRIPTION_CANCELLED, SUBSCRIPTION_TRIAL_EXTENDED -> {
+        SUBSCRIPTION_RESUMED, SUBSCRIPTION_RENEWED, SUBSCRIPTION_CANCELLED, SUBSCRIPTION_TRIAL_EXTENDED -> {
+        Subscription subs = event.content().subscription();
+        log.warn("Subscription id {}", subs.id());
         com.chargebee.models.Subscription.SubscriptionItem subscriptionItem = subs.subscriptionItems().get(0);
         if ((subs.status() == Subscription.Status.CANCELLED
           || subs.status() == Subscription.Status.NON_RENEWING
@@ -94,7 +95,7 @@ public class SubscriptionController {
         subsService.resyncSubscription(subs);
       }
       case SUBSCRIPTION_TRIAL_END_REMINDER, PAYMENT_FAILED, PAYMENT_SUCCEEDED, PAYMENT_INITIATED,
-           SUBSCRIPTION_RENEWAL_REMINDER -> subsService.checkEventAndTopupCredit(event);
+        SUBSCRIPTION_RENEWAL_REMINDER -> subsService.checkEventAndTopupCredit(event);
 
       default -> log.warn("No handler present for chargebee webhook {}", event.eventType());
     }

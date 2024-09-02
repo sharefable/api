@@ -654,7 +654,7 @@ public class SubscriptionService {
 
     // current normalized credit usage can't go above fable credit info + topup credit info
     // however we store non-normalized credit in absValue
-    int currNValue = fableCreditInfo.getValue() + req.getDeductBy();
+    int currNValue = usedCreditInfo.getValue() + req.getDeductBy();
     int totalCredit = fableCreditInfo.getValue() + topUpCreditInfo.getValue();
     usedCreditInfo.setAbsValue(currNValue);
     usedCreditInfo.setValue(Math.min(currNValue, totalCredit));
