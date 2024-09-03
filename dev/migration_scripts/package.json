@@ -11,12 +11,13 @@
     "migrate-assign-createdby": "node assign_created_by_for_org.js"
   },
   "devDependencies": {
+    "@aws-sdk/client-s3": "^3.354.0",
     "@types/mysql": "^2.15.22",
     "@types/node": "^20.7.1",
-    "@aws-sdk/client-s3": "^3.354.0",
     "typescript": "^5.2.2"
   },
   "dependencies": {
+    "chargebee": "^2.41.1",
     "deepcopy": "^2.1.0",
     "mysql": "^2.18.1"
   }
