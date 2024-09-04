@@ -37,12 +37,11 @@ async function downgradeSubscription() {
             conn.query(`SELECT *
                         FROM subscriptions
                         WHERE status = 'ACTIVE'
-                          AND DATE (trial_ends_on)
+                          AND DATE(trial_ends_on)
                             < UTC_DATE() - INTERVAL 1 DAY
-                          AND payment_plan_id IN ('startup-3-USD-Monthly'
-                            , 'startup-3-USD-Yearly'
-                            , 'business-3-USD-Monthly'
-                            , 'business-3-USD-Yearly');`, (queryErr, results) => {
+                          AND payment_plan_id IN
+                              ('startup-3-USD-Monthly', 'startup-3-USD-Yearly', 'business-3-USD-Monthly',
+                               'business-3-USD-Yearly');`, (queryErr, results) => {
                 if (queryErr) reject(queryErr);
                 resolve(results);
             });
@@ -59,8 +58,7 @@ async function downgradeSubscription() {
                         quantity: 1
                     }]
             }).request()
-            console.log(`Processed for ${current++}/${totalSubs}`);
-            console.log("Result : ", result);
+            console.log(`${current++}/${totalSubs}, Result for subscription id:  ${sub.cb_subscription_id} Status: ${result.subscription.status}`);
         }
     } catch (e) {
         console.log("Error : ", e);
