@@ -40,7 +40,9 @@ async function downgradeSubscription() {
                           AND DATE(trial_ends_on)
                             < UTC_DATE() - INTERVAL 1 DAY
                           AND payment_plan_id IN
-                              ('startup-3-USD-Monthly', 'startup-3-USD-Yearly', 'business-3-USD-Monthly',
+                              ('startup-1-USD-Yearly', 'startup-1-USD-Monthly', 'startup-3-USD-Monthly',
+                               'startup-3-USD-Yearly', 'business-3-USD-Monthly',
+                               'business-3-USD-Yearly', 'business-2-USD-Monthly',
                                'business-3-USD-Yearly');`, (queryErr, results) => {
                 if (queryErr) reject(queryErr);
                 resolve(results);
