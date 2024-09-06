@@ -47,6 +47,7 @@ public class SubscriptionService {
   private static final String FABLE_GIVEN_CREDIT = "FABLE_GIVEN_CREDIT";
   private static final String TOPUP_CREDIT = "TOPUP_CREDIT";
   private static final String CREDIT_USED = "CREDIT_USED";
+  private static final int CREDIT_SCALED_BY = 10;
   private final SubscriptionRepo repo;
   private final PaymentConfig paymentConfig;
   private final OrgService orgService;
@@ -656,8 +657,10 @@ public class SubscriptionService {
     CreditInfo usedCreditInfo = mapper.convertValue(usedCredit.getConfigVal(), CreditInfo.class);
 
     // current normalized credit usage can't go above fable credit info + topup credit info
+    // When credit gets deducted it's deducted by unit. But then it's scaled to a value for perception purpose
     // however we store non-normalized credit in absValue
-    int currNValue = usedCreditInfo.getValue() + req.getDeductBy();
+    int usageVal = req.getDeductBy() * CREDIT_SCALED_BY;
+    int currNValue = usedCreditInfo.getValue() + usageVal;
     int totalCredit = fableCreditInfo.getValue() + topUpCreditInfo.getValue();
     usedCreditInfo.setAbsValue(currNValue);
     usedCreditInfo.setValue(Math.min(currNValue, totalCredit));
