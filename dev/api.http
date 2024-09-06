@@ -884,3 +884,30 @@ Authorization: {{auth-header}}
   "deductBy": 1,
   "creditType": "AI_CREDIT"
 }
+
+### Create new dataset
+POST {{api-host}}/v1/f/crtds
+Content-Type: application/json
+Authorization: {{auth-header}}
+
+{
+  "name": "dataset00"
+}
+
+### Publish dataset
+POST {{api-host}}/v1/f/pubds
+Content-Type: application/json
+Authorization: {{auth-header}}
+
+{
+  "name": "dataset_6"
+}
+
+### Get all dataset
+GET {{api-host}}/v1/ds/1
+Content-Type: application/json
+
+### Get a dataset
+GET {{api-host}}/v1/ds/
+Authorization: {{auth-header}}
+Content-Type: application/json

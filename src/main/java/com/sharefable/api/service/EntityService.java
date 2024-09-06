@@ -288,7 +288,7 @@ public class EntityService extends ServiceBase {
     }
     DemoEntity.DemoEntityBuilder<?, ?> updatedTourBuilder = savedDemoEntity.toBuilder().screens(clonedScreens);
     DemoEntity updatedDemoEntity = updatedTourBuilder.build();
-    EntityConfigKV entityConfigKV = getEntityConfigKVForGlobalOpts(demoEntity.getBelongsToOrg());
+    Pair<EntityConfigKV, List<Dataset>> entityConfigKV = getEntityConfigKV(demoEntity.getBelongsToOrg());
     RespDemoEntityWithSubEntities resp = RespDemoEntityWithSubEntities.from(updatedDemoEntity, entityConfigKV);
     resp.setIdxm(Optional.of(sourceAndClonedScreenIdMap));
 
@@ -407,7 +407,7 @@ public class EntityService extends ServiceBase {
     Optional<DemoEntity> maybeTour = demoEntityRepo.findByRidAndDeleted(rid, TourDeleted.ACTIVE);
     DemoEntity demoEntity = maybeTour.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     if (demoEntity.getLastPublishedDate() == null) {
-      EntityConfigKV entityConfigKV = getEntityConfigKVForGlobalOpts(demoEntity.getBelongsToOrg());
+      Pair<EntityConfigKV, List<Dataset>> entityConfigKV = getEntityConfigKV(demoEntity.getBelongsToOrg());
       RespDemoEntity respTour = RespDemoEntity.from(demoEntity, entityConfigKV);
       return Pair.with(false, respTour);
     }
@@ -418,7 +418,7 @@ public class EntityService extends ServiceBase {
     demoEntity.setLastPublishedDate(Utils.getCurrentUtcTimestamp());
     demoEntity.setPublishedVersion(nextVersion);
 
-    EntityConfigKV entityConfigKV = getEntityConfigKVForGlobalOpts(demoEntity.getBelongsToOrg());
+    Pair<EntityConfigKV, List<Dataset>> entityConfigKV = getEntityConfigKV(demoEntity.getBelongsToOrg());
     RespDemoEntityWithSubEntities respTour = RespDemoEntityWithSubEntities.from(demoEntity, commonConfig, entityConfigKV);
 
     // Based on subscription plan get log class
@@ -628,8 +628,14 @@ public class EntityService extends ServiceBase {
 
   @Transactional
   public RespDemoEntity getTourById(Long id) {
-    Optional<TourWithConfig> maybeTourWithConfig = demoEntityRepo.findTourWithConfigById(id, EntityConfigConfigType.GLOBAL_OPTS);
-    return maybeTourWithConfig.map(tourWithConfig -> RespDemoEntity.from(tourWithConfig.getDemoEntity(), tourWithConfig.getEntityConfigKV())).orElse(null);
+    List<TourWithConfig> maybeTourWithConfig = demoEntityRepo.findTourWithConfigById(id, EntityConfigConfigType.GLOBAL_OPTS, EntityConfigConfigType.DATASET);
+    if (maybeTourWithConfig.isEmpty()) {
+      return null;
+    }
+    DemoEntity demoEntity = maybeTourWithConfig.get(0).getDemoEntity();
+    List<EntityConfigKV> entityConfigKVS = maybeTourWithConfig.stream().map(TourWithConfig::getEntityConfigKV).toList();
+    Pair<EntityConfigKV, List<Dataset>> separatedEntityConfigs = separateEntityConfigKVBasedOnType(entityConfigKVS);
+    return RespDemoEntity.from(demoEntity, separatedEntityConfigs);
   }
 
   @Transactional
@@ -661,7 +667,26 @@ public class EntityService extends ServiceBase {
     }
   }
 
+  @Transactional
+  public Pair<EntityConfigKV, List<Dataset>> getEntityConfigKV(Long orgId) {
+    List<EntityConfigKV> entityConfigKV = entityConfigService.getAllEntityConfigForAnOrg(ConfigEntityType.Org, orgId);
+    return separateEntityConfigKVBasedOnType(entityConfigKV);
+  }
+
+  @Transactional
   public EntityConfigKV getEntityConfigKVForGlobalOpts(Long orgId) {
     return entityConfigService.getEntityConfig(ConfigEntityType.Org, orgId, EntityConfigConfigType.GLOBAL_OPTS);
+  }
+
+  public Pair<EntityConfigKV, List<Dataset>> separateEntityConfigKVBasedOnType(List<EntityConfigKV> entityConfigKV) {
+    EntityConfigKV globalOpts = entityConfigKV.stream().filter((entityConfig) -> entityConfig.getConfigType() == EntityConfigConfigType.GLOBAL_OPTS)
+      .findFirst()
+      .orElse(null);
+    List<Dataset> publishedDatasets = entityConfigKV.stream()
+      .filter(entityConfig -> entityConfig.getConfigType() == EntityConfigConfigType.DATASET)
+      .map(entityConfig -> objectMapper.convertValue(entityConfig.getConfigVal(), Dataset.class))
+      .filter(dataset -> dataset.getLastPublishedDate() != null)
+      .toList();
+    return Pair.with(globalOpts, publishedDatasets);
   }
 }

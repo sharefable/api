@@ -22,6 +22,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.javatuples.Pair;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -233,6 +234,7 @@ public class WorkspaceService extends ServiceBase {
       .pubTourAssetPath(pathConfig.tourPublishedAsset())
       .demoHubAssetPath(pathConfig.demoHubAsset())
       .pubDemoHubAssetPath(pathConfig.demoHubPublishedAsset())
+      .dataSetAssetPath(pathConfig.datasetAsset())
 
       // Although we have now tourDataFile and screenDataFile treated differently when it comes to cache policy,
       // in client side we send dataFileName as index.json
@@ -240,7 +242,8 @@ public class WorkspaceService extends ServiceBase {
       .dataFileName(entityFilesConfig.tourDataFile().filename())
       .loaderFileName(entityFilesConfig.loaderFile().filename())
       .editFileName(entityFilesConfig.editFile().filename())
-      .manifestFileName(entityFilesConfig.manifestFile().filename());
+      .manifestFileName(entityFilesConfig.manifestFile().filename())
+      .dataSetFileName(entityFilesConfig.datasetFile().filename());
   }
 
   public RespUploadUrl getPreSignedUrlToUploadFile(User user, String contentType, Optional<String> extension) {
@@ -604,4 +607,122 @@ public class WorkspaceService extends ServiceBase {
     return getAllCustomFields(orgId);
   }
 
+  @Transactional
+  public RespDataset publishDataset(ReqNewDataSet body, User user) {
+    List<EntityConfigKV> entityConfigKVList = entityConfigKVRepo.findEntityConfigKVSByEntityTypeAndEntityIdAndConfigType(ConfigEntityType.Org, user.getBelongsToOrg(), EntityConfigConfigType.DATASET);
+
+    Map<String, EntityConfigKV> entityMap = entityConfigKVList.isEmpty() ?
+      new HashMap<>() : entityConfigKVList.stream()
+      .collect(Collectors.toMap(
+        EntityConfigKV::getConfigKey,
+        entity -> entity
+      ));
+
+    if (entityMap.containsKey(body.name().toLowerCase())) {
+      EntityConfigKV entityConfigKV = entityMap.get(body.name().toLowerCase());
+      Dataset dataset = mapper.convertValue(entityMap.get(body.name().toLowerCase()).getConfigVal(), Dataset.class);
+      Integer nextVersion = dataset.getLastPublishedVersion() + 1;
+
+      dataset.setLastPublishedDate(Utils.getCurrentUtcTimestamp());
+      dataset.setLastPublishedVersion(nextVersion);
+      entityConfigKV.setConfigVal(dataset);
+
+      AssetFilePath fromTourDataFilePath = s3Config.getQualifiedPathFor(
+        S3Config.AssetType.DataSet, user.getBelongsToOrg().toString(), S3Config.getEntityFiles().datasetFile().filename(0, body.name()));
+
+      AssetFilePath toTourDataFilePath = s3Config.getQualifiedPathFor(
+        S3Config.AssetType.DataSet, user.getBelongsToOrg().toString(), S3Config.getEntityFiles().datasetFile().filename(nextVersion, body.name()));
+      s3Service.copy(fromTourDataFilePath, toTourDataFilePath, Map.of(
+        HttpHeaders.CONTENT_TYPE, "application/json",
+        HttpHeaders.CACHE_CONTROL, S3Config.getCachePolicyStr(S3Config.getEntityFiles().datasetFile().cachePolicy())));
+
+      entityConfigKVRepo.save(entityConfigKV);
+      return RespDataset.from(dataset);
+    } else {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Dataset not found so won't be able to publish");
+    }
+  }
+
+  @Transactional
+  public List<RespDataset> getAllDataset(Long orgId) {
+    List<EntityConfigKV> entityConfig = entityConfigKVRepo.findEntityConfigKVSByEntityTypeAndEntityIdAndConfigType(ConfigEntityType.Org, orgId, EntityConfigConfigType.DATASET);
+    return entityConfig.stream()
+      .map(entity -> mapper.convertValue(entity.getConfigVal(), Dataset.class))
+      .map(RespDataset::from)
+      .toList();
+  }
+
+  @Transactional
+  public RespDataset getDataset(String name, Long orgId) {
+    List<EntityConfigKV> entityConfig = entityConfigKVRepo.findEntityConfigKVSByEntityTypeAndEntityIdAndConfigType(
+      ConfigEntityType.Org, orgId, EntityConfigConfigType.DATASET
+    );
+
+    return entityConfig.stream()
+      .filter(entityConfigKV -> entityConfigKV.getConfigKey().equals(name.toLowerCase()))
+      .map(entity -> RespDataset.from(mapper.convertValue(entity.getConfigVal(), Dataset.class)))
+      .findFirst()
+      .orElse(null);
+  }
+
+  @Transactional
+  public RespDataset createAndGetPreSignedUrlToUploadDataSet(User user, ReqNewDataSet req) {
+    try {
+      String lowerCasedName = req.name().toLowerCase();
+      List<EntityConfigKV> entityConfigKVList = entityConfigKVRepo.findEntityConfigKVSByEntityTypeAndEntityIdAndConfigType(ConfigEntityType.Org, user.getBelongsToOrg(), EntityConfigConfigType.DATASET);
+
+      Map<String, EntityConfigKV> entityMap = entityConfigKVList.isEmpty() ?
+        new HashMap<>() : entityConfigKVList.stream()
+        .collect(Collectors.toMap(
+          EntityConfigKV::getConfigKey,
+          entity -> entity
+        ));
+
+      Dataset dataset;
+
+      if (entityMap.isEmpty() || !entityMap.containsKey(lowerCasedName)) {
+        EntityConfigKV entityConfigKV = createDataSet(lowerCasedName, user.getBelongsToOrg());
+        dataset = mapper.convertValue(entityConfigKV.getConfigVal(), Dataset.class);
+      } else {
+        dataset = mapper.convertValue(entityMap.get(lowerCasedName).getConfigVal(), Dataset.class);
+      }
+
+      AssetFilePath filePath = s3Config.getQualifiedPathFor(
+        S3Config.AssetType.DataSet, user.getBelongsToOrg().toString(), S3Config.getEntityFiles().datasetFile().filename(dataset.getLastPublishedVersion(), dataset.getName()));
+      URL url = s3Service.preSignedUrl(filePath, "application/json");
+      RespUploadUrl respUploadUrl = RespUploadUrl.builder()
+        .url(url.toString())
+        .expiry("expiry")
+        .filename(req.name())
+        .build();
+      return RespDataset.from(dataset, respUploadUrl);
+    } catch (Exception e) {
+      log.error("Something went wrong #createAndGetPreSignedUrlToUploadDataSet", e);
+      throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong " + e);
+    }
+  }
+
+  @Transactional
+  protected EntityConfigKV createDataSet(String name, Long orgId) {
+    if (name.length() <= 60 && name.matches("^[a-zA-Z0-9_]+$")) {
+      Dataset dataset = Dataset.builder()
+        .name(name)
+        .lastPublishedVersion(0)
+        .lastPublishedDate(null)
+        .build();
+
+      EntityConfigKV entityConfigKV = EntityConfigKV.builder()
+        .entityId(orgId)
+        .entityType(ConfigEntityType.Org)
+        .configType(EntityConfigConfigType.DATASET)
+        .configKey(name.toLowerCase())
+        .configVal(dataset)
+        .build();
+
+      return entityConfigKVRepo.save(entityConfigKV);
+    } else {
+      log.error("Something is wrong with the name of the dataset {}", name);
+      throw new RuntimeException("Something is wrong with the name of the dataset " + name);
+    }
+  }
 }

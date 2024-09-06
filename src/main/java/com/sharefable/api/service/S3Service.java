@@ -85,9 +85,10 @@ public class S3Service {
 
   public URL preSignedUrl(AssetFilePath filePath, String contentType) {
     boolean pvt = filePath.isPrivateFile();
+    boolean isDataset = filePath.getPrefixPathForType().contains("ds");
     GeneratePresignedUrlRequest req =
       new GeneratePresignedUrlRequest(filePath.getBucketName(), filePath.getFullQualifiedPath());
-    Date expireAt = DateUtils.addMinutes(new Date(), pvt ? 30 : 10);
+    Date expireAt = DateUtils.addMinutes(new Date(), pvt || isDataset ? 30 : 10);
     req.setExpiration(expireAt);
     req.setMethod(HttpMethod.PUT);
     req.setContentType(contentType);

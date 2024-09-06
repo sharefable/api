@@ -1,6 +1,8 @@
 package com.sharefable.api.transport.resp;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.sharefable.api.common.Dataset;
 import com.sharefable.api.common.EntityInfo;
 import com.sharefable.api.common.TopLevelEntityType;
 import com.sharefable.api.common.Utils;
@@ -11,9 +13,11 @@ import com.sharefable.api.transport.*;
 import io.sentry.Sentry;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
+import org.javatuples.Pair;
 
 import java.lang.reflect.InvocationTargetException;
 import java.sql.Timestamp;
+import java.util.List;
 import java.util.Map;
 
 @Data
@@ -46,10 +50,14 @@ public class RespDemoEntity extends ResponseBase {
   private TopLevelEntityType entityType;
   private EntityInfo info;
   private Timestamp lastInteractedAt;
+  @JsonProperty(value = "owner")
+  private Long belongsToOrg;
   @OptionalPropInTS
   private Object globalOpts;
   @OptionalPropInTS
   private TourSettings settings;
+  @OptionalPropInTS
+  private List<Dataset> datasets;
 
   public static RespDemoEntity from(DemoEntity demoEntity) {
     try {
@@ -74,6 +82,12 @@ public class RespDemoEntity extends ResponseBase {
   public static RespDemoEntity from(DemoEntity demoEntity, EntityConfigKV entityConfigKV) {
     RespDemoEntity resp = from(demoEntity);
     resp.setGlobalOpts(entityConfigKV == null ? null : entityConfigKV.getConfigVal());
+    return resp;
+  }
+
+  public static RespDemoEntity from(DemoEntity demoEntity, Pair<EntityConfigKV, List<Dataset>> entityConfigKV) {
+    RespDemoEntity resp = from(demoEntity, entityConfigKV.getValue0());
+    resp.setDatasets(entityConfigKV.getValue1());
     return resp;
   }
 
