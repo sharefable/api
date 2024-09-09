@@ -32,9 +32,9 @@ public interface DemoEntityRepo extends CrudRepository<DemoEntity, Long> {
 
   @Query("SELECT new com.sharefable.api.common.TourWithConfig(t, e) " +
     "FROM DemoEntity t " +
-    "LEFT OUTER JOIN EntityConfigKV e ON t.belongsToOrg = e.entityId AND e.configType IN (:type1) " +
+    "LEFT OUTER JOIN EntityConfigKV e ON t.belongsToOrg = e.entityId AND e.configType IN (:type1, :type2) " +
     "WHERE t.rid = :rid AND t.deleted = :deleted AND t.entityType = :entityType ORDER BY t.id")
-  Optional<TourWithConfig> findTourWithConfigByRidAndDeletedAndEntityType(String rid, TourDeleted deleted, EntityConfigConfigType type1, TopLevelEntityType entityType);
+  List<TourWithConfig> findTourWithConfigByRidAndDeletedAndEntityType(String rid, TourDeleted deleted, EntityConfigConfigType type1, EntityConfigConfigType type2, TopLevelEntityType entityType);
 
   @Query(value = "SELECT new com.sharefable.api.common.TourWithConfig(t, e) " +
     "FROM DemoEntity t " +

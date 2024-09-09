@@ -146,6 +146,10 @@ public interface Utils {
     return str.trim().replaceAll("\\s+", " ");
   }
 
+  static String lowercase(String str) {
+    return str.toLowerCase();
+  }
+
   static boolean compareDisplayName(String oldName, String newName) {
     return oldName != null && newName != null &&
       normalizeWhitespace(oldName).equalsIgnoreCase(normalizeWhitespace(newName));

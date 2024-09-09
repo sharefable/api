@@ -234,20 +234,20 @@ public class WorkspaceController {
   }
 
   @RequestMapping(value = Routes.NEW_DATASET, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<RespDataset> getPresignedUrlForDataSet(@RequestBody ReqNewDataSet body, @AuthUser User user) {
-    ReqNewDataSet req = body.normalizeDisplayName();
+  public ApiResp<RespDataset> createNewDatasetAndGeneratePresignedUrl(@RequestBody ReqNewDataset body, @AuthUser User user) {
+    ReqNewDataset req = body.isValidDatasetName();
     RespDataset resp = wsService.createAndGetPreSignedUrlToUploadDataSet(user, req);
     return ApiResp.<RespDataset>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
   }
 
   @RequestMapping(value = Routes.PUBLISH_DATASET, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<RespDataset> publishDataset(@RequestBody ReqNewDataSet body, @AuthUser User user) {
+  public ApiResp<RespDataset> publishDataset(@RequestBody ReqNewDataset body, @AuthUser User user) {
     RespDataset resp = wsService.publishDataset(body, user);
     return ApiResp.<RespDataset>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
   }
 
   @RequestMapping(value = Routes.GET_ALL_DATASET, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
-  public ApiResp<RespDataset[]> getAllDataset(@PathVariable(value = "org_id") Long orgId) {
+  public ApiResp<RespDataset[]> getAllDatasets(@RequestParam("orgId") Long orgId) {
     List<RespDataset> resp = wsService.getAllDataset(orgId);
     return ApiResp.<RespDataset[]>builder().status(ApiResp.ResponseStatus.Success).data(resp.toArray(RespDataset[]::new)).build();
   }

@@ -72,7 +72,7 @@ public class S3Config {
       new FileConfig(MANIFEST_FILE, DATA_FILE_CACHE_POLICY.NoCache),
       new FileConfig(LEAD_ACTIVITY_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache),
       new FileConfig(DEMOHUB_DATA_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache),
-      new FileConfig(DATASET_FILE_NAME, DATA_FILE_CACHE_POLICY.NoCache, String::format));
+      new FileConfig(DATASET_FILE_NAME, DATA_FILE_CACHE_POLICY.Cache, String::format));
   }
 
   public static String getCachePolicyStr(DATA_FILE_CACHE_POLICY policy) {
@@ -96,7 +96,7 @@ public class S3Config {
       case PublishedDemoHub -> PATH_FOR_PUBLISHED_DEMO_HUB_ASSET;
       case PvtTourInputData -> PATH_FOR_PVT_TOUR_INPUT;
       case PvtTourLlmOpsAssets -> PATH_FOR_PVT_LLM_OPS;
-      case DataSet -> PATH_FOR_DATASET;
+      case Dataset -> PATH_FOR_DATASET;
     };
   }
 
@@ -114,7 +114,7 @@ public class S3Config {
       AssetFilePath.from(assetFilePath, getPrefixPath(AssetType.Analytics, "")).getS3UriToFile(),
       AssetFilePath.from(assetFilePath, getPrefixPath(AssetType.DemoHub, "")).getS3UriToFile(),
       AssetFilePath.from(assetFilePath, getPrefixPath(AssetType.PublishedDemoHub, "")).getS3UriToFile(),
-      AssetFilePath.from(assetFilePath, getPrefixPath(AssetType.DataSet, "")).getS3UriToFile()
+      AssetFilePath.from(assetFilePath, getPrefixPath(AssetType.Dataset, "")).getS3UriToFile()
 
     );
   }
@@ -185,7 +185,7 @@ public class S3Config {
     PublishedDemoHub,
     PvtTourInputData,
     PvtTourLlmOpsAssets,
-    DataSet
+    Dataset
   }
 
   public enum DATA_FILE_CACHE_POLICY {

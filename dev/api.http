@@ -904,10 +904,11 @@ Authorization: {{auth-header}}
 }
 
 ### Get all dataset
-GET {{api-host}}/v1/ds/1
+GET {{api-host}}/v1/f/ds?orgId=1
+Authorization: {{auth-header}}
 Content-Type: application/json
 
 ### Get a dataset
-GET {{api-host}}/v1/ds/
+GET {{api-host}}/v1/f/ds/Dataset1237
 Authorization: {{auth-header}}
 Content-Type: application/json

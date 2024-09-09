@@ -30,11 +30,6 @@ public class EntityConfigService {
 
   @Transactional(readOnly = true)
   public List<EntityConfigKV> getAllEntityConfigForAnOrg(ConfigEntityType configEntityType, Long entityId) {
-    List<EntityConfigKV> entityConfigType = entityConfigKVRepo.findEntityConfigKVSByEntityTypeAndEntityId(configEntityType, entityId);
-    if (entityConfigType.isEmpty()) {
-      log.warn("No entity config is found to update global opts");
-      return null;
-    }
-    return entityConfigType;
+    return entityConfigKVRepo.findEntityConfigKVSByEntityTypeAndEntityId(configEntityType, entityId);
   }
 }

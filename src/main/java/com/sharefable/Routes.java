@@ -107,7 +107,7 @@ public interface Routes {
   String DEDUCT_CREDIT = __BEHIND_LOGIN__ + "/deductcredit";
   String NEW_DATASET = __BEHIND_LOGIN__ + "/crtds";
   String PUBLISH_DATASET = __BEHIND_LOGIN__ + "/pubds";
-  String GET_ALL_DATASET = __BEHIND_LOGIN__ + "/ds/{org_id}";
+  String GET_ALL_DATASET = __BEHIND_LOGIN__ + "/ds";
   String GET_DATASET = __BEHIND_LOGIN__ + "/ds/{name}";
 
   /* === Demo Hub === */

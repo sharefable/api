@@ -3,6 +3,7 @@ package com.sharefable.api.transport.resp;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.sharefable.api.common.Dataset;
 import com.sharefable.api.transport.GenerateTSDef;
+import com.sharefable.api.transport.OptionalPropInTS;
 import io.sentry.Sentry;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
@@ -21,6 +22,7 @@ public class RespDataset {
   private String name;
   private Integer lastPublishedVersion;
   private Timestamp lastPublishedDate;
+  @OptionalPropInTS
   private RespUploadUrl presignedUrl;
 
   public static RespDataset from(Dataset dataset) {

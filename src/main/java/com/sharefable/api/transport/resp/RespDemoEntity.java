@@ -2,10 +2,8 @@ package com.sharefable.api.transport.resp;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.sharefable.api.common.Dataset;
-import com.sharefable.api.common.EntityInfo;
-import com.sharefable.api.common.TopLevelEntityType;
-import com.sharefable.api.common.Utils;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sharefable.api.common.*;
 import com.sharefable.api.config.S3Config;
 import com.sharefable.api.entity.DemoEntity;
 import com.sharefable.api.entity.EntityConfigKV;
@@ -85,10 +83,25 @@ public class RespDemoEntity extends ResponseBase {
     return resp;
   }
 
-  public static RespDemoEntity from(DemoEntity demoEntity, Pair<EntityConfigKV, List<Dataset>> entityConfigKV) {
-    RespDemoEntity resp = from(demoEntity, entityConfigKV.getValue0());
-    resp.setDatasets(entityConfigKV.getValue1());
+  public static RespDemoEntity from(DemoEntity demoEntity, List<EntityConfigKV> entityConfigKV) {
+    Pair<EntityConfigKV, List<Dataset>> separatedEntityConfig = separateEntityConfigKV(entityConfigKV);
+    RespDemoEntity resp = from(demoEntity, separatedEntityConfig.getValue0());
+    resp.setDatasets(separatedEntityConfig.getValue1());
     return resp;
+  }
+
+  public static Pair<EntityConfigKV, List<Dataset>> separateEntityConfigKV(List<EntityConfigKV> entityConfigKV) {
+    ObjectMapper objectMapper = new ObjectMapper();
+    EntityConfigKV globalOpts = entityConfigKV.stream().filter((entityConfig) -> entityConfig.getConfigType() == EntityConfigConfigType.GLOBAL_OPTS)
+      .findFirst()
+      .orElse(null);
+
+    List<Dataset> publishedDatasets = entityConfigKV.stream()
+      .filter(entityConfig -> entityConfig.getConfigType() == EntityConfigConfigType.DATASET)
+      .map(entityConfig -> objectMapper.convertValue(entityConfig.getConfigVal(), Dataset.class))
+      .filter(dataset -> dataset.getLastPublishedDate() != null)
+      .toList();
+    return Pair.with(globalOpts, publishedDatasets);
   }
 
   private static RespDemoEntity Empty() {
