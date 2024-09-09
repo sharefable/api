@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2024-09-06 16:08:44.
+// Generated using typescript-generator version 2.35.1025 on 2024-09-09 15:14:24.
 
 export interface Activity extends ActivityBase {
 }
@@ -380,7 +380,7 @@ export interface ReqMediaProcessing {
     assn: ReqEntityAssetAssn;
 }
 
-export interface ReqNewDataSet {
+export interface ReqNewDataset {
     name: string;
 }
 
@@ -517,10 +517,12 @@ export interface RespCommonConfig extends ResponseBase {
     demoHubAssetPath: string;
     pubDemoHubAssetPath: string;
     pubTourAssetPath: string;
+    datasetAssetPath: string;
     dataFileName: string;
     loaderFileName: string;
     editFileName: string;
     manifestFileName: string;
+    datasetFileName: string;
     latestSchemaVersion: SchemaVersion;
 }
 
@@ -532,7 +534,7 @@ export interface RespDataset {
     name: string;
     lastPublishedVersion: number;
     lastPublishedDate: Date;
-    presignedUrl: RespUploadUrl;
+    presignedUrl?: RespUploadUrl;
 }
 
 export interface RespDemoEntity extends ResponseBase {
