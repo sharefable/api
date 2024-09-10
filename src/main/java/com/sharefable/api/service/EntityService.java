@@ -668,6 +668,6 @@ public class EntityService extends ServiceBase {
 
   @Transactional
   public List<EntityConfigKV> getEntityConfigKV(Long orgId) {
-    return entityConfigService.getAllEntityConfigForAnOrg(ConfigEntityType.Org, orgId);
+    return entityConfigService.getEntityConfigForAnOrg(ConfigEntityType.Org, orgId, Set.of(EntityConfigConfigType.GLOBAL_OPTS, EntityConfigConfigType.DATASET));
   }
 }

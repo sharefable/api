@@ -30,7 +30,7 @@ public class EntityConfigService {
   }
 
   @Transactional(readOnly = true)
-  public List<EntityConfigKV> getAllEntityConfigForAnOrg(ConfigEntityType configEntityType, Long entityId) {
-    return entityConfigKVRepo.findEntityConfigKVSByEntityTypeAndEntityIdAndConfigTypeIn(configEntityType, entityId, Set.of(EntityConfigConfigType.GLOBAL_OPTS, EntityConfigConfigType.DATASET));
+  public List<EntityConfigKV> getEntityConfigForAnOrg(ConfigEntityType configEntityType, Long entityId, Set<EntityConfigConfigType> entityConfigConfigTypes) {
+    return entityConfigKVRepo.findEntityConfigKVSByEntityTypeAndEntityIdAndConfigTypeIn(configEntityType, entityId, entityConfigConfigTypes);
   }
 }
