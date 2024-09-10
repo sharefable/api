@@ -130,8 +130,7 @@ public class EntityService extends ServiceBase {
     List<TourWithConfig> maybeTourWithConfig = demoEntityRepo.findTourWithConfigByRidAndDeletedAndEntityType(
       rid,
       shouldGetDeletedTour ? TourDeleted.DELETED : TourDeleted.ACTIVE,
-      EntityConfigConfigType.GLOBAL_OPTS,
-      EntityConfigConfigType.DATASET,
+      Set.of(EntityConfigConfigType.GLOBAL_OPTS, EntityConfigConfigType.DATASET),
       type
     );
 
@@ -632,7 +631,7 @@ public class EntityService extends ServiceBase {
 
   @Transactional
   public RespDemoEntity getTourById(Long id) {
-    List<TourWithConfig> maybeTourWithConfig = demoEntityRepo.findTourWithConfigById(id, EntityConfigConfigType.GLOBAL_OPTS, EntityConfigConfigType.DATASET);
+    List<TourWithConfig> maybeTourWithConfig = demoEntityRepo.findTourWithConfigById(id, Set.of(EntityConfigConfigType.GLOBAL_OPTS, EntityConfigConfigType.DATASET));
     DemoEntity demoEntity = maybeTourWithConfig.get(0).getDemoEntity();
     List<EntityConfigKV> entityConfigKVS = maybeTourWithConfig.stream().map(TourWithConfig::getEntityConfigKV).toList();
     return RespDemoEntity.from(demoEntity, entityConfigKVS);

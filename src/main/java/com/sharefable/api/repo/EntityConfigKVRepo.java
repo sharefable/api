@@ -31,8 +31,9 @@ public interface EntityConfigKVRepo extends CrudRepository<EntityConfigKV, Long>
     Set<String> configKey
   );
 
-  List<EntityConfigKV> findEntityConfigKVSByEntityTypeAndEntityId(
+  List<EntityConfigKV> findEntityConfigKVSByEntityTypeAndEntityIdAndConfigTypeIn(
     ConfigEntityType entityType,
-    Long entityId
+    Long entityId,
+    Set<EntityConfigConfigType> configType
   );
 }

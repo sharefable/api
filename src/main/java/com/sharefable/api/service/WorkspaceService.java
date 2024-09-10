@@ -608,16 +608,15 @@ public class WorkspaceService extends ServiceBase {
   }
 
   @Transactional
-  public RespDataset publishDataset(ReqNewDataset body, User user) {
-    String datasetName = Utils.lowercase(body.name());
+  public RespDataset publishDataset(ReqNewDataset req, User user) {
     Map<String, EntityConfigKV> entityConfigKVMap = convertEntityConfigListToMap(user.getBelongsToOrg());
 
-    if (!entityConfigKVMap.containsKey(datasetName)) {
-      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Dataset not found for name " + body.name() + " ,so won't be able to publish");
+    if (!entityConfigKVMap.containsKey(req.name())) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Dataset not found for name " + req.name() + " ,so won't be able to publish");
     }
 
-    EntityConfigKV entityConfigKV = entityConfigKVMap.get(datasetName);
-    Dataset dataset = mapper.convertValue(entityConfigKVMap.get(datasetName).getConfigVal(), Dataset.class);
+    EntityConfigKV entityConfigKV = entityConfigKVMap.get(req.name());
+    Dataset dataset = mapper.convertValue(entityConfigKVMap.get(req.name()).getConfigVal(), Dataset.class);
     Integer nextVersion = dataset.getLastPublishedVersion() + 1;
 
     dataset.setLastPublishedDate(Utils.getCurrentUtcTimestamp());
@@ -625,10 +624,10 @@ public class WorkspaceService extends ServiceBase {
     entityConfigKV.setConfigVal(dataset);
 
     AssetFilePath fromDatasetFilePath = s3Config.getQualifiedPathFor(
-      S3Config.AssetType.Dataset, user.getBelongsToOrg().toString(), S3Config.getEntityFiles().datasetFile().filename(0, body.name()));
+      S3Config.AssetType.Dataset, user.getBelongsToOrg().toString(), S3Config.getEntityFiles().datasetFile().filename(0, req.name()));
 
     AssetFilePath toDatasetFilePath = s3Config.getQualifiedPathFor(
-      S3Config.AssetType.Dataset, user.getBelongsToOrg().toString(), S3Config.getEntityFiles().datasetFile().filename(nextVersion, body.name()));
+      S3Config.AssetType.Dataset, user.getBelongsToOrg().toString(), S3Config.getEntityFiles().datasetFile().filename(nextVersion, req.name()));
     s3Service.copy(fromDatasetFilePath, toDatasetFilePath, Map.of(
       HttpHeaders.CONTENT_TYPE, "application/json",
       HttpHeaders.CACHE_CONTROL, S3Config.getCachePolicyStr(S3Config.getEntityFiles().datasetFile().cachePolicy())));
@@ -648,31 +647,33 @@ public class WorkspaceService extends ServiceBase {
 
   @Transactional
   public RespDataset getDataset(String name, Long orgId) {
-    List<EntityConfigKV> entityConfig = entityConfigKVRepo.findEntityConfigKVSByEntityTypeAndEntityIdAndConfigType(
-      ConfigEntityType.Org, orgId, EntityConfigConfigType.DATASET
+    List<EntityConfigKV> entityConfig = entityConfigKVRepo.findEntityConfigKVSByEntityTypeAndEntityIdAndConfigTypeAndConfigKey(
+      ConfigEntityType.Org, orgId, EntityConfigConfigType.DATASET, name
     );
 
-    return entityConfig.stream()
-      .filter(entityConfigKV -> entityConfigKV.getConfigKey().equals(name.toLowerCase()))
-      .map(entity -> RespDataset.from(mapper.convertValue(entity.getConfigVal(), Dataset.class)))
-      .findFirst()
-      .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No dataset present for the requested name " + name));
+    if (entityConfig.isEmpty()) {
+      throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No dataset present for the requested name " + name);
+    }
+    try {
+      return RespDataset.from(mapper.convertValue(entityConfig.get(0).getConfigVal(), Dataset.class));
+    } catch (Exception e) {
+      throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Probably the dataset does not contain value but key exists" + name);
+    }
   }
 
   @Transactional
-  public RespDataset createAndGetPreSignedUrlToUploadDataSet(User user, ReqNewDataset req) {
+  public RespDataset createAndGetPreSignedUrlToUploadDataSet(ReqNewDataset req, User user) {
     try {
-      String lowerCasedName = Utils.lowercase(req.name());
       Map<String, EntityConfigKV> entityConfigKVMap = convertEntityConfigListToMap(user.getBelongsToOrg());
 
       Dataset dataset;
 
-      if (entityConfigKVMap.isEmpty() || !entityConfigKVMap.containsKey(lowerCasedName)) {
+      if (entityConfigKVMap.isEmpty() || !entityConfigKVMap.containsKey(req.name())) {
         EntityConfigKV entityConfigKV = createDataSet(req.name(), user.getBelongsToOrg());
         dataset = mapper.convertValue(entityConfigKV.getConfigVal(), Dataset.class);
       } else {
         log.info("Dataset already exists, so only generating presigned url");
-        dataset = mapper.convertValue(entityConfigKVMap.get(lowerCasedName).getConfigVal(), Dataset.class);
+        dataset = mapper.convertValue(entityConfigKVMap.get(req.name()).getConfigVal(), Dataset.class);
       }
 
       AssetFilePath filePath = s3Config.getQualifiedPathFor(
@@ -702,7 +703,7 @@ public class WorkspaceService extends ServiceBase {
       .entityId(orgId)
       .entityType(ConfigEntityType.Org)
       .configType(EntityConfigConfigType.DATASET)
-      .configKey(name.toLowerCase())
+      .configKey(name)
       .configVal(dataset)
       .build();
 

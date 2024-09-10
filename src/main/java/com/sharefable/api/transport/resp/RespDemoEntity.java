@@ -27,6 +27,7 @@ import java.util.Map;
 @Slf4j
 @GenerateTSDef
 public class RespDemoEntity extends ResponseBase {
+  private static ObjectMapper mapper = new ObjectMapper();
   private Long id;
   private String rid;
   private String assetPrefixHash;
@@ -91,14 +92,13 @@ public class RespDemoEntity extends ResponseBase {
   }
 
   public static Pair<EntityConfigKV, List<Dataset>> separateEntityConfigKV(List<EntityConfigKV> entityConfigKV) {
-    ObjectMapper objectMapper = new ObjectMapper();
     EntityConfigKV globalOpts = entityConfigKV.stream().filter((entityConfig) -> entityConfig.getConfigType() == EntityConfigConfigType.GLOBAL_OPTS)
       .findFirst()
       .orElse(null);
 
     List<Dataset> publishedDatasets = entityConfigKV.stream()
       .filter(entityConfig -> entityConfig.getConfigType() == EntityConfigConfigType.DATASET)
-      .map(entityConfig -> objectMapper.convertValue(entityConfig.getConfigVal(), Dataset.class))
+      .map(entityConfig -> mapper.convertValue(entityConfig.getConfigVal(), Dataset.class))
       .filter(dataset -> dataset.getLastPublishedDate() != null)
       .toList();
     return Pair.with(globalOpts, publishedDatasets);

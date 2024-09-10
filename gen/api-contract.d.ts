@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2024-09-09 15:14:24.
+// Generated using typescript-generator version 2.35.1025 on 2024-09-10 13:45:59.
 
 export interface Activity extends ActivityBase {
 }

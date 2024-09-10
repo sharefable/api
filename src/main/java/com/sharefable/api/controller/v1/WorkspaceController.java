@@ -235,8 +235,8 @@ public class WorkspaceController {
 
   @RequestMapping(value = Routes.NEW_DATASET, method = RequestMethod.POST, produces = MediaType.APPLICATION_JSON_VALUE)
   public ApiResp<RespDataset> createNewDatasetAndGeneratePresignedUrl(@RequestBody ReqNewDataset body, @AuthUser User user) {
-    ReqNewDataset req = body.isValidDatasetName();
-    RespDataset resp = wsService.createAndGetPreSignedUrlToUploadDataSet(user, req);
+    ReqNewDataset req = body.normalizeDisplayName();
+    RespDataset resp = wsService.createAndGetPreSignedUrlToUploadDataSet(req, user);
     return ApiResp.<RespDataset>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
   }
 
@@ -254,7 +254,7 @@ public class WorkspaceController {
 
   @RequestMapping(value = Routes.GET_DATASET, method = RequestMethod.GET, produces = MediaType.APPLICATION_JSON_VALUE)
   public ApiResp<RespDataset> getAllDataset(@PathVariable(value = "name") String name, @AuthUser User user) {
-    RespDataset resp = wsService.getDataset(name, user.getBelongsToOrg());
+    RespDataset resp = wsService.getDataset(name.toLowerCase(), user.getBelongsToOrg());
     return ApiResp.<RespDataset>builder().status(ApiResp.ResponseStatus.Success).data(resp).build();
   }
 }

@@ -886,12 +886,12 @@ Authorization: {{auth-header}}
 }
 
 ### Create new dataset
-POST {{api-host}}/v1/f/crtds
+POST {{api-host}}/v1/f/newds
 Content-Type: application/json
 Authorization: {{auth-header}}
 
 {
-  "name": "dataset00"
+  "name": "Dataset90"
 }
 
 ### Publish dataset
@@ -900,7 +900,7 @@ Content-Type: application/json
 Authorization: {{auth-header}}
 
 {
-  "name": "dataset_6"
+  "name": "dataset90"
 }
 
 ### Get all dataset

@@ -10,15 +10,14 @@ import org.springframework.web.server.ResponseStatusException;
 @Slf4j
 public record ReqNewDataset(String name) {
   public ReqNewDataset normalizeDisplayName() {
-    return new ReqNewDataset(Utils.normalizeWhitespace(name()));
+    return new ReqNewDataset(isValidDatasetName(Utils.normalizeWhitespace(name()).toLowerCase()));
   }
 
-  public ReqNewDataset isValidDatasetName() {
-    ReqNewDataset dataset = normalizeDisplayName();
-    if (!(dataset.name().length() <= 60 && dataset.name().matches("^[a-zA-Z0-9_]+$"))) {
-      log.error("The Dataset name is not valid {}", dataset.name());
+  public String isValidDatasetName(String name) {
+    if (!(name.length() <= 60 && name.matches("^[a-zA-Z0-9_]+$"))) {
+      log.error("The Dataset name is not valid {}", name);
       throw new ResponseStatusException(HttpStatus.NOT_ACCEPTABLE, "The Dataset name is not valid");
     }
-    return dataset;
+    return name;
   }
 }

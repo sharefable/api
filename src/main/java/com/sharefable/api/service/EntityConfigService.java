@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Set;
 
 @Service
 @Slf4j
@@ -30,6 +31,6 @@ public class EntityConfigService {
 
   @Transactional(readOnly = true)
   public List<EntityConfigKV> getAllEntityConfigForAnOrg(ConfigEntityType configEntityType, Long entityId) {
-    return entityConfigKVRepo.findEntityConfigKVSByEntityTypeAndEntityId(configEntityType, entityId);
+    return entityConfigKVRepo.findEntityConfigKVSByEntityTypeAndEntityIdAndConfigTypeIn(configEntityType, entityId, Set.of(EntityConfigConfigType.GLOBAL_OPTS, EntityConfigConfigType.DATASET));
   }
 }
