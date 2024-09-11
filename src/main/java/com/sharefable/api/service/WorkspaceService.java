@@ -677,7 +677,7 @@ public class WorkspaceService extends ServiceBase {
       }
 
       AssetFilePath filePath = s3Config.getQualifiedPathFor(
-        S3Config.AssetType.Dataset, user.getBelongsToOrg().toString(), S3Config.getEntityFiles().datasetFile().filename(dataset.getLastPublishedVersion(), dataset.getName()));
+        S3Config.AssetType.Dataset, user.getBelongsToOrg().toString(), S3Config.getEntityFiles().datasetFile().filename(0, dataset.getName()));
       URL url = s3Service.preSignedUrl(filePath, "application/json");
       RespUploadUrl respUploadUrl = RespUploadUrl.builder()
         .url(url.toString())
