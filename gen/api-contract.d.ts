@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2024-09-10 13:45:59.
+// Generated using typescript-generator version 2.35.1025 on 2024-09-11 10:24:45.
 
 export interface Activity extends ActivityBase {
 }
@@ -531,9 +531,7 @@ export interface RespCustomField {
 }
 
 export interface RespDataset {
-    name: string;
-    lastPublishedVersion: number;
-    lastPublishedDate: Date;
+    dataset: Dataset;
     presignedUrl?: RespUploadUrl;
 }
 
