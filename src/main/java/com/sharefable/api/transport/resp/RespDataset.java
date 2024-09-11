@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.sharefable.api.common.Dataset;
 import com.sharefable.api.transport.GenerateTSDef;
 import com.sharefable.api.transport.OptionalPropInTS;
-import io.sentry.Sentry;
 import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 
@@ -22,24 +21,14 @@ public class RespDataset {
   private RespUploadUrl presignedUrl;
 
   public static RespDataset from(Dataset dataset) {
-    try {
-      RespDataset resp = new RespDataset();
-      resp.setDataset(dataset);
-      return resp;
-    } catch (Exception e) {
-      log.error("Can't convert entity to transport object. Error: " + e.getMessage());
-      Sentry.captureException(e);
-      return Empty();
-    }
+    RespDataset resp = new RespDataset();
+    resp.setDataset(dataset);
+    return resp;
   }
 
   public static RespDataset from(Dataset dataset, RespUploadUrl url) {
     RespDataset resp = from(dataset);
     resp.setPresignedUrl(url);
     return resp;
-  }
-
-  private static RespDataset Empty() {
-    return new RespDataset();
   }
 }
