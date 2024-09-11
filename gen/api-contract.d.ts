@@ -1,6 +1,6 @@
 /* tslint:disable */
 /* eslint-disable */
-// Generated using typescript-generator version 2.35.1025 on 2024-09-11 10:24:45.
+// Generated using typescript-generator version 2.35.1025 on 2024-09-11 14:02:41.
 
 export interface Activity extends ActivityBase {
 }
@@ -109,6 +109,7 @@ export interface Dataset {
     name: string;
     lastPublishedVersion: number;
     lastPublishedDate: Date;
+    description?: string;
 }
 
 export interface EntityInfo {
@@ -382,6 +383,7 @@ export interface ReqMediaProcessing {
 
 export interface ReqNewDataset {
     name: string;
+    description?: string;
 }
 
 export interface ReqNewInvite {
