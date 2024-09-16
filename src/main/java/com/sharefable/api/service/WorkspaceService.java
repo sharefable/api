@@ -668,17 +668,18 @@ public class WorkspaceService extends ServiceBase {
 
       Dataset dataset;
 
+      AssetFilePath filePath = s3Config.getQualifiedPathFor(
+        S3Config.AssetType.Dataset, user.getBelongsToOrg().toString(), S3Config.getEntityFiles().datasetFile().filename(0, req.name()));
+
       if (entityConfigKVMap.isEmpty() || !entityConfigKVMap.containsKey(req.name())) {
         EntityConfigKV entityConfigKV = createDataSet(req, user.getBelongsToOrg());
         dataset = mapper.convertValue(entityConfigKV.getConfigVal(), Dataset.class);
-        uploadTemplateFileToS3(user.getBelongsToOrg() + "_" + dataset.getName(), DATA_FILE_TYPE.DATASET);
+        uploadTemplateFileToS3(filePath, DATA_FILE_TYPE.DATASET);
       } else {
         log.info("Dataset already exists, so only generating presigned url");
         dataset = mapper.convertValue(entityConfigKVMap.get(req.name()).getConfigVal(), Dataset.class);
       }
 
-      AssetFilePath filePath = s3Config.getQualifiedPathFor(
-        S3Config.AssetType.Dataset, user.getBelongsToOrg().toString(), S3Config.getEntityFiles().datasetFile().filename(0, dataset.getName()));
       URL url = s3Service.preSignedUrl(filePath, "application/json");
       RespUploadUrl respUploadUrl = RespUploadUrl.builder()
         .url(url.toString())

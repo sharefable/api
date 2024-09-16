@@ -131,28 +131,39 @@ public abstract class ServiceBase implements DefaultThumbnail {
   @Transactional(propagation = Propagation.MANDATORY)
   public AssetFilePath uploadTemplateFileToS3(String prefixHash, DATA_FILE_TYPE type) {
     TemplateFile tFile = getTemplateFileLocFor(type);
+    String fileContent = getTemplateFileContent(tFile);
+    return uploadDataFileToS3(fileContent, prefixHash, tFile.toFile(), tFile.type());
+  }
+
+  public AssetFilePath uploadTemplateFileToS3(AssetFilePath assetFilePath, DATA_FILE_TYPE type) {
+    TemplateFile tFile = getTemplateFileLocFor(type);
+    String fileContent = getTemplateFileContent(tFile);
+    return uploadDataFileToS3(fileContent, assetFilePath, tFile.toFile());
+  }
+
+  public String getTemplateFileContent(TemplateFile tFile) {
     try (InputStream resourceAsStream = getClass().getResourceAsStream(tFile.fromPath())) {
       if (resourceAsStream == null) {
         log.error("No default data file is present while creating tour. Can't find schema file with path = {}", tFile.fromPath());
         throw new RuntimeException("Can't find schema file");
       }
-      String fileContent = IOUtils.toString(resourceAsStream, StandardCharsets.UTF_8);
-      return uploadDataFileToS3(fileContent, prefixHash, tFile.toFile(), tFile.type());
+      return IOUtils.toString(resourceAsStream, StandardCharsets.UTF_8);
     } catch (IOException e) {
       throw new RuntimeException(e);
     }
   }
 
-  public AssetFilePath uploadDataFileToS3(String content, String prefixHash, S3Config.FileConfig config, S3Config.AssetType assetType) {
-    String[] filePathInfo = prefixHash.split("_");
-    prefixHash = filePathInfo[0];
-
-    AssetFilePath assetFilePath = s3Config.getQualifiedPathFor(assetType, prefixHash, assetType == S3Config.AssetType.Dataset ? config.filename(0, filePathInfo[1]) : config.filename());
+  public AssetFilePath uploadDataFileToS3(String content, AssetFilePath assetFilePath, S3Config.FileConfig config) {
     Map<String, String> userDefinedMetadata = new HashMap<>(1);
     userDefinedMetadata.put(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);
     userDefinedMetadata.put(HttpHeaders.CACHE_CONTROL, S3Config.getCachePolicyStr(config.cachePolicy()));
     s3Service.upload(assetFilePath, content.getBytes(StandardCharsets.UTF_8), userDefinedMetadata);
     return assetFilePath;
+  }
+
+  public AssetFilePath uploadDataFileToS3(String content, String prefixHash, S3Config.FileConfig config, S3Config.AssetType assetType) {
+    AssetFilePath assetFilePath = s3Config.getQualifiedPathFor(assetType, prefixHash, config.filename());
+    return uploadDataFileToS3(content, assetFilePath, config);
   }
 
   public <T extends EntityBaseWithOwnership> T getEntityByRIdWithAuthValidation(Class<T> cls, String rid, User user) {
