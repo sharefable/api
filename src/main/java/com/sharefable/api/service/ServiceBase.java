@@ -36,6 +36,7 @@ public abstract class ServiceBase implements DefaultThumbnail {
   private static final String PATH_TO_SCHEMA_FILE_FOR_TOUR_EDITS = "/data-schema/v=%s/tour/edits.json";
   private static final String PATH_TO_SCHEMA_FILE_FOR_SCREEN_EDIT = "/data-schema/v=%s/screen/edits.json";
   private static final String PATH_TO_SCHEMA_FILE_FOR_DEMOHUB_INDEX = "/data-schema/v=%s/demoHub/index.json";
+  private static final String PATH_TO_SCHEMA_FILE_FOR_DATASET = "/data-schema/v=%s/org/dataset.json";
 
   private final S3Service s3Service;
   private final S3Config s3Config;
@@ -110,6 +111,12 @@ public abstract class ServiceBase implements DefaultThumbnail {
         S3Config.AssetType.Tour,
         S3Config.getEntityFiles().editFile()
       );
+
+      case DATASET -> new TemplateFile(
+        String.format(PATH_TO_SCHEMA_FILE_FOR_DATASET, schemaVersion),
+        S3Config.AssetType.Dataset,
+        S3Config.getEntityFiles().datasetFile()
+      );
     };
   }
 
@@ -137,7 +144,10 @@ public abstract class ServiceBase implements DefaultThumbnail {
   }
 
   public AssetFilePath uploadDataFileToS3(String content, String prefixHash, S3Config.FileConfig config, S3Config.AssetType assetType) {
-    AssetFilePath assetFilePath = s3Config.getQualifiedPathFor(assetType, prefixHash, config.filename());
+    String[] filePathInfo = prefixHash.split("_");
+    prefixHash = filePathInfo[0];
+
+    AssetFilePath assetFilePath = s3Config.getQualifiedPathFor(assetType, prefixHash, assetType == S3Config.AssetType.Dataset ? config.filename(0, filePathInfo[1]) : config.filename());
     Map<String, String> userDefinedMetadata = new HashMap<>(1);
     userDefinedMetadata.put(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);
     userDefinedMetadata.put(HttpHeaders.CACHE_CONTROL, S3Config.getCachePolicyStr(config.cachePolicy()));
@@ -184,7 +194,8 @@ public abstract class ServiceBase implements DefaultThumbnail {
     TOUR_LOADER,
     TOUR_EDITS,
     SCREEN_EDIT,
-    DEMO_HUB
+    DEMO_HUB,
+    DATASET
   }
 
   public record TemplateFile(String fromPath, S3Config.AssetType type, S3Config.FileConfig toFile) {
