@@ -919,7 +919,7 @@ Authorization: {{auth-header}}
 Content-Type: application/json
 
 ### Update a dataset description
-POST {{api-host}}/v1/f/ds/updt
+POST {{api-host}}/v1/f/ds/updtprop
 Authorization: {{auth-header}}
 Content-Type: application/json
 
