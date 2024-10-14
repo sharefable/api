@@ -696,7 +696,7 @@ public class WorkspaceService extends ServiceBase {
   }
 
   @Transactional
-  protected EntityConfigKV createDataSet(ReqNewDataset req, Long orgId) {
+  public EntityConfigKV createDataSet(ReqNewDataset req, Long orgId) {
     Dataset dataset = Dataset.builder()
       .name(req.name())
       .lastPublishedVersion(0)
