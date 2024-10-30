@@ -154,7 +154,7 @@ public class MediaProcessingService {
     if (StringUtils.isNotBlank(cdnPath)) {
       resp.setProcessedCdnPath(
         switch (sub) {
-          case CONVERT_TO_HLS -> String.format("%s_hls/master.m2u8", basePath);
+          case CONVERT_TO_HLS -> String.format("%s_hls/master.m3u8", basePath);
           case CONVERT_TO_WEBM -> String.format("%s.webm", basePath);
         }
       );
