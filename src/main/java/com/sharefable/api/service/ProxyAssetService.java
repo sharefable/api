@@ -116,7 +116,7 @@ public class ProxyAssetService {
         throw ex;
       }
     }
-    throw new RuntimeException("Could not complete request {}" + origin);
+    throw new RuntimeException("[This is not a valid state]. Could not complete request {}" + origin);
   }
 
 
