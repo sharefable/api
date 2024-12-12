@@ -670,4 +670,19 @@ public class EntityService extends ServiceBase {
   public List<EntityConfigKV> getEntityConfigKV(Long orgId) {
     return entityConfigService.getEntityConfigForAnOrg(ConfigEntityType.Org, orgId, Set.of(EntityConfigConfigType.GLOBAL_OPTS, EntityConfigConfigType.DATASET));
   }
+
+  public List<String> lockOrUnlockDemosInAccount(ReqLockUnlockDemo req) {
+    List<DemoEntity> demos = demoEntityRepo.findAllByBelongsToOrgAndDeleted(req.getOrgId(), TourDeleted.ACTIVE);
+    List<DemoEntity> tobeChangedDemos = demos.stream().filter(d -> d.getInfo().isLocked() != req.isShouldLock()).toList();
+
+    for (DemoEntity demo : tobeChangedDemos) {
+      demo.getInfo().setLocked(req.isShouldLock());
+    }
+    Iterable<DemoEntity> savedDemos = demoEntityRepo.saveAll(tobeChangedDemos);
+    List<String> savedDemoRids = new ArrayList<>(tobeChangedDemos.size());
+    for (DemoEntity savedDemo : savedDemos) {
+      savedDemoRids.add(savedDemo.getRid());
+    }
+    return savedDemoRids;
+  }
 }
